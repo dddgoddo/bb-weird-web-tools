@@ -71,5 +71,6 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), .05); update(clock.elapsedTime, dt); controls.update(); renderer.render(scene, camera); });
 </script>
+<script src="../shared/stats.js" defer></script>
 </body>
 </html>

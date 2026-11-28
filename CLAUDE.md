@@ -30,7 +30,7 @@
 - 隨機用 `Math.random()`；需要可重現（例如用名字產生）用簡單 hash 當種子
 - 匯出：PNG 用 `Media.download`，影片用 `Media.recorder`
 - 分享狀態可用 URL hash（參考 `tone/`、`palette3d/`）
-- 不要放任何金鑰、追蹤碼、外部 API 呼叫
+- 不要放任何金鑰、追蹤碼、外部 API 呼叫（唯一例外：`shared/stats.js` 的 GoatCounter 瀏覽統計，使用者要求加的；新頁面要保留 `</body>` 前的那行引用）
 - `head/` 的模型署名（Lee Perry-Smith, CC BY 3.0）必須保留
 
 ## 本地預覽
