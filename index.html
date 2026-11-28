@@ -6,7 +6,7 @@
 <title>怪怪網頁工具箱</title>
 <meta name="description" content="十五個免費、有點怪、但很好玩的瀏覽器小工具：照片特效、抖色、字元畫、沙畫、光絲、扭字、顆粒漸層、泡泡紙、音樂格子、果凍字、名字怪獸、藉口產生器、今日籤⋯⋯">
 <meta property="og:title" content="怪怪網頁工具箱">
-<meta property="og:description" content="二十一個免費又有點怪的瀏覽器小工具，包含 3D 樣機、立體字、配色、作品集展廳。不用安裝、不用註冊，檔案不會上傳。">
+<meta property="og:description" content="二十二個免費又有點怪的瀏覽器小工具，包含 3D 樣機、立體字、配色、作品集展廳。不用安裝、不用註冊，檔案不會上傳。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✺</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -39,7 +39,7 @@
 <body>
 <div class="wrap">
   <h1>怪怪網頁<br><em>工具箱</em></h1>
-  <p class="lede">二十一個超簡單、但好玩到不太合理的瀏覽器小工具，還有一整區 3D 和設計系必備工具。免費、不用註冊，所有東西都在你的裝置上跑，檔案不會上傳。</p>
+  <p class="lede">二十二個超簡單、但好玩到不太合理的瀏覽器小工具，還有一整區 3D 和設計系必備工具。免費、不用註冊，所有東西都在你的裝置上跑，檔案不會上傳。</p>
 
   <div class="filters" id="filters">
     <button data-f="all" class="on">全部</button>
@@ -53,6 +53,8 @@
   </div>
 
   <div class="grid">
+    <a class="card" data-cat="photo toy" href="sandevistan/"><span class="new">NEW</span><canvas data-demo="sandevistan"></canvas>
+      <div class="txt"><div><h2>斯安威斯坦</h2><p>對鏡頭皺眉，身後噴出彩虹殘影</p></div><span class="go">↗</span></div></a>
     <a class="card big" data-cat="3d student design" href="mockup/"><span class="new">NEW · 3D</span><canvas data-demo="mockup"></canvas>
       <div class="txt"><div><h2>樣機工作室</h2><p>上傳作品，套到海報、書、手機、包裝、馬克杯的 3D Mockup</p></div><span class="go">↗</span></div></a>
     <a class="card big" data-cat="3d student" href="gallery/"><span class="new">NEW · 3D</span><canvas data-demo="gallery"></canvas>
@@ -115,6 +117,15 @@ document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
 
   const sandCols = {};
   const draw = {
+    sandevistan(g, w, h, t) {
+      g.fillStyle = '#0b3d24'; g.fillRect(0, 0, w, h);
+      for (let i = 12; i >= 0; i--) {
+        const x = w / 2 + Math.sin((t - i * .09) * 2) * w * .3;
+        g.fillStyle = i ? `hsla(${(320 - i * 24 + 360) % 360}, 100%, 55%, ${.8 - i * .05})` : '#e8ecf0';
+        g.beginPath(); g.arc(x, h * .35, h * .14, 0, 7); g.fill();
+        g.beginPath(); g.ellipse(x, h, h * .3, h * .46, 0, 0, 7); g.fill();
+      }
+    },
     fx(g, w, h, t) {
       const grd = g.createLinearGradient(0, 0, w, h);
       grd.addColorStop(0, '#0a14ff'); grd.addColorStop(.5 + Math.sin(t) * .2, '#ff1f3d'); grd.addColorStop(1, '#fff04a');

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 工具名稱 — 一句話說明</title>
+<meta name="description" content="一句話說明這個 3D 工具。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #eee; font: 14px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  canvas { display: block; }
+  .ui { position: fixed; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; background: rgba(20,20,20,.7); backdrop-filter: blur(10px); padding: 14px; border-radius: 14px; width: 240px; }
+  .ui h1 { margin: 0; font-size: 18px; }
+  .ui a { color: #999; text-decoration: none; font-size: 12px; }
+  .ui label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  .ui input[type=range] { accent-color: #7cf; }
+  .ui button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 8px; cursor: pointer; background: #7cf; color: #111; }
+  .ui .row { display: flex; gap: 6px; } .ui .row button { flex: 1; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div class="ui">
+  <a href="../">← 所有工具</a>
+  <h1>🧊 3D 工具名稱</h1>
+  <label>速度 <input type="range" id="speed" min="0" max="3" step=".1" value="1"></label>
+  <label>顏色 <input type="color" id="color" value="#ff5a36"></label>
+  <div class="row"><button id="random">🎲 隨機</button><button id="png">⬇ PNG</button></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#151515');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 100);
+camera.position.set(0, 1.2, 6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// ===== 核心：場景內容 =====
+const mat = new THREE.MeshPhysicalMaterial({ color: $('color').value, roughness: .25, metalness: .1, clearcoat: 1 });
+const mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(1, .35, 200, 32), mat);
+scene.add(mesh);
+function update(t, dt) {
+  mesh.rotation.y += dt * +$('speed').value;
+  mesh.position.y = Math.sin(t * 2) * .1;
+}
+function randomize() {
+  mat.color.setHSL(Math.random(), .8, .55);
+  $('color').value = '#' + mat.color.getHexString();
+}
+$('color').oninput = e => mat.color.set(e.target.value);
+// ===== 核心結束 =====
+
+$('random').onclick = randomize;
+$('png').onclick = () => { const a = document.createElement('a'); a.download = 'export.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click(); };
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), .05); update(clock.elapsedTime, dt); controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

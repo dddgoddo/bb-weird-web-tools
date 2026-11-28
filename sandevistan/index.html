@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斯安威斯坦 — 皺眉就啟動殘影</title>
+<meta name="description" content="對著鏡頭皺眉，啟動電馭叛客風的彩色殘影。畫面只在你的裝置上處理。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+  :root { --bg: #07110d; --ink: #d8ffe9; --accent: #00c46a; --panel: #0d1c16; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 2px solid var(--ink); padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  aside h1 { margin: 0; font-size: 22px; }
+  aside a.back { color: #888; text-decoration: none; font-size: 13px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  label span { display: flex; justify-content: space-between; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  input[type=text], select { font: inherit; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; background: var(--panel); color: var(--ink); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; border: 2px solid var(--ink); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button.main { background: var(--accent); color: #fff; }
+  button:active { transform: translateY(1px); }
+  main { display: grid; place-items: center; padding: 20px; min-width: 0; min-height: 0; }
+  canvas#c { max-width: 100%; max-height: calc(100vh - 40px); border: 2px solid var(--ink); border-radius: 12px; background: #000; }
+  main.dragging { outline: 3px dashed var(--accent); outline-offset: -8px; }
+  .meter { position: relative; height: 12px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); }
+  .meter b { position: absolute; top: 0; bottom: 0; width: 3px; background: #ff3d8b; }
+  .note { font-size: 12px; opacity: .75; margin: 0; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+    aside { border-right: 0; border-bottom: 2px solid var(--ink); }
+    canvas#c { max-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a class="back" href="../">← 所有工具</a>
+    <h1>⚡ 斯安威斯坦</h1>
+    <div class="row">
+      <button class="main" id="cam">📷 開攝影機</button>
+      <button id="upload">📁 上傳影片</button>
+      <input type="file" id="file" accept="video/*" hidden>
+    </div>
+    <p class="note" id="status">現在是示範畫面。開攝影機後，皺眉就能啟動。</p>
+    <label><span>皺眉程度 <b id="frownV">—</b></span><div class="meter"><i id="level"></i><b id="mark"></b></div></label>
+    <label><span>啟動門檻 <b id="thV"></b></span><input type="range" id="th" min="5" max="80" value="35"></label>
+    <label><span>殘影數量 <b id="countV"></b></span><input type="range" id="count" min="4" max="24" value="14"></label>
+    <label><span>殘影間隔（毫秒）<b id="gapV"></b></span><input type="range" id="gap" min="30" max="200" value="80"></label>
+    <label><span>鬆開後持續（秒）<b id="holdV"></b></span><input type="range" id="hold" min="0" max="80" value="25"></label>
+    <label><span>綠色世界 <b id="greenV"></b></span><input type="range" id="green" min="0" max="100" value="70"></label>
+    <div class="row">
+      <button id="fire">⚡ 按住啟動（空白鍵）</button>
+      <button id="png">⬇ PNG</button>
+      <button id="rec">● 錄影</button>
+    </div>
+    <p class="note">影像只在你的裝置上處理，不會上傳。第一次啟用辨識需要連網下載模型（MediaPipe）。靈感：《電馭叛客：邊緣行者》。</p>
+  </aside>
+  <main><canvas id="c" width="960" height="540"></canvas></main>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), g = cv.getContext('2d');
+  const P = {};
+  const read = () => {
+    for (const k of ['th', 'count', 'gap', 'hold', 'green']) P[k] = +$(k).value;
+    $('thV').textContent = (P.th / 100).toFixed(2); $('countV').textContent = P.count; $('gapV').textContent = P.gap;
+    $('holdV').textContent = (P.hold / 10).toFixed(1); $('greenV').textContent = P.green + '%';
+    $('mark').style.left = P.th + '%';
+  };
+  document.querySelectorAll('input[type=range]').forEach(el => el.addEventListener('input', read));
+  read();
+
+  // ===== 核心：每一幀畫面（t 為秒數）=====
+  const make = () => document.createElement('canvas');
+  const frame = make(), person = make(), maskCv = make(), tintCv = make();
+  const trail = []; // { c, born }
+  let src = null, face = null, seg = null, loading = null;
+  let frown = 0, manual = false, until = 0, power = 0, lastShot = 0, lastTime = -1, lastT = 0;
+
+  function fit(c, w, h) { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; } return false; }
+  const say = s => { $('status').textContent = s; };
+
+  async function loadModels() {
+    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const model = 'https://storage.googleapis.com/mediapipe-models/';
+    const V = await import(base + '/vision_bundle.mjs');
+    const files = await V.FilesetResolver.forVisionTasks(base + '/wasm');
+    const create = async (Task, path, extra) => {
+      const opt = d => ({ baseOptions: { modelAssetPath: model + path, delegate: d }, runningMode: 'VIDEO', ...extra });
+      try { return await Task.createFromOptions(files, opt('GPU')); }
+      catch { return Task.createFromOptions(files, opt('CPU')); }
+    };
+    [face, seg] = await Promise.all([
+      create(V.FaceLandmarker, 'face_landmarker/face_landmarker/float16/1/face_landmarker.task', { outputFaceBlendshapes: true, numFaces: 1 }),
+      create(V.ImageSegmenter, 'image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite', { outputConfidenceMasks: true, outputCategoryMask: false })
+    ]);
+  }
+
+  function setSource(s) {
+    src = s; trail.length = 0; lastTime = -1; frown = 0; until = 0;
+    if (face && seg) return say('皺眉啟動！偵測不到時把門檻調低。');
+    say('辨識模型載入中…');
+    loading = loading || loadModels().then(() => say('皺眉啟動！偵測不到時把門檻調低。'))
+      .catch(e => { console.warn(e); loading = null; say('模型載入失敗（檢查網路）。仍可按住空白鍵啟動整張畫面的殘影。'); });
+  }
+
+  // 示範：一個左右移動的人影
+  function demo(t) {
+    fit(frame, 960, 540); fit(person, 960, 540);
+    const f = frame.getContext('2d'), p = person.getContext('2d');
+    const bg = f.createLinearGradient(0, 0, 0, 540); bg.addColorStop(0, '#2b3440'); bg.addColorStop(1, '#10141a');
+    f.fillStyle = bg; f.fillRect(0, 0, 960, 540);
+    f.strokeStyle = '#ffffff18'; f.lineWidth = 2;
+    for (let x = 60; x < 960; x += 120) f.strokeRect(x, 60, 80, 300);
+    const x = 480 + Math.sin(t * 2.2) * 270, bob = Math.abs(Math.sin(t * 8)) * 10;
+    p.clearRect(0, 0, 960, 540); p.fillStyle = '#c9ced6';
+    p.beginPath(); p.ellipse(x, 170 - bob, 56, 68, 0, 0, 7); p.fill();
+    p.beginPath(); p.roundRect(x - 110, 245 - bob, 220, 320, 90); p.fill();
+    p.fillStyle = '#20242b'; p.fillRect(x - 36, 155 - bob, 72, 12);
+    f.drawImage(person, 0, 0);
+  }
+
+  function grabVideo(now) {
+    const [sw, sh] = Media.size(src);
+    if (!sw || !sh) return false;
+    if (src.tagName === 'VIDEO') { if (src.currentTime === lastTime) return false; lastTime = src.currentTime; }
+    const k = Math.min(1, 960 / Math.max(sw, sh)), w = Math.round(sw * k), h = Math.round(sh * k);
+    fit(frame, w, h); fit(person, w, h);
+    const f = frame.getContext('2d');
+    f.save(); if (src.dataset.mirror) { f.translate(w, 0); f.scale(-1, 1); }
+    f.drawImage(src, 0, 0, w, h); f.restore();
+    if (face) {
+      const shapes = face.detectForVideo(frame, now).faceBlendshapes?.[0]?.categories;
+      const get = n => shapes?.find(c => c.categoryName === n)?.score || 0;
+      const raw = (get('browDownLeft') + get('browDownRight')) / 2;
+      frown += (raw - frown) * .5;
+    }
+    const p = person.getContext('2d');
+    p.clearRect(0, 0, w, h);
+    if (!seg) { p.drawImage(frame, 0, 0); return true; }
+    seg.segmentForVideo(frame, now, res => {
+      const m = res.confidenceMasks[res.confidenceMasks.length - 1], a = m.getAsFloat32Array();
+      fit(maskCv, m.width, m.height);
+      const mg = maskCv.getContext('2d'), img = mg.createImageData(m.width, m.height);
+      for (let i = 0; i < a.length; i++) img.data[i * 4 + 3] = Math.max(0, Math.min(1, (a[i] - .3) / .4)) * 255;
+      mg.putImageData(img, 0, 0);
+      p.drawImage(frame, 0, 0);
+      p.globalCompositeOperation = 'destination-in'; p.drawImage(maskCv, 0, 0, w, h);
+      p.globalCompositeOperation = 'source-over';
+    });
+    return true;
+  }
+
+  // 殘影顏色：新 → 舊 依序走洋紅、紫、藍、青、綠、黃、橘
+  const hueAt = k => (320 - k * 290 + 360) % 360;
+
+  function render(t) {
+    const now = performance.now(), dt = Math.min(.1, t - lastT); lastT = t;
+    if (src) grabVideo(now); else demo(t);
+    if (!frame.width) return;
+    const w = frame.width, h = frame.height;
+    fit(cv, w, h); fit(tintCv, w, h);
+
+    const triggered = manual || (src ? frown > P.th / 100 : t % 5 > 1.2);
+    if (triggered) until = now + (src ? P.hold * 100 : 0);
+    const on = triggered || now < until;
+    power += ((on ? 1 : 0) - power) * Math.min(1, dt * 10);
+
+    if (on && now - lastShot >= P.gap) {
+      lastShot = now;
+      const c = trail.length >= P.count ? trail.shift().c : make();
+      fit(c, w, h); const cg = c.getContext('2d'); cg.clearRect(0, 0, w, h); cg.drawImage(person, 0, 0);
+      trail.push({ c, born: now });
+    }
+    const life = P.count * P.gap;
+    while (trail.length && (trail.length > P.count || now - trail[0].born > life)) trail.shift();
+
+    g.drawImage(frame, 0, 0);
+    const k = power * P.green / 100;
+    if (k > .01) {
+      g.save();
+      g.globalCompositeOperation = 'multiply'; g.globalAlpha = k; g.fillStyle = '#35ff8a'; g.fillRect(0, 0, w, h);
+      g.restore();
+    }
+    const tg = tintCv.getContext('2d');
+    for (const s of trail) {
+      const age = Math.min(1, (now - s.born) / life);
+      tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, w, h); tg.drawImage(s.c, 0, 0);
+      tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = `hsla(${hueAt(age)}, 100%, 55%, .65)`; tg.fillRect(0, 0, w, h);
+      g.globalAlpha = seg || !src ? .85 * (1 - age * .6) : .3 * (1 - age); // 沒去背時淡一點
+      g.drawImage(tintCv, 0, 0);
+    }
+    g.globalAlpha = 1;
+    if (trail.length) g.drawImage(person, 0, 0); // 本人永遠在最前面
+    $('level').style.width = Math.min(100, frown * 100) + '%';
+    $('frownV').textContent = src && face ? frown.toFixed(2) : '—';
+  }
+
+  Media.bind({ fileInput: $('file'), dropTarget: document.querySelector('main'), camButton: $('cam'), onSource: setSource });
+  $('upload').onclick = () => $('file').click();
+  const fire = $('fire');
+  fire.addEventListener('pointerdown', e => { fire.setPointerCapture(e.pointerId); manual = true; });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => fire.addEventListener(n, () => { manual = false; }));
+  addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); manual = true; } });
+  addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); manual = false; } });
+  addEventListener('blur', () => { manual = false; });
+  // ===== 核心結束 =====
+
+  $('png').onclick = () => Media.download(cv, 'sandevistan.png');
+  $('rec').onclick = Media.recorder(cv, $('rec'), 'sandevistan.webm');
+  const t0 = performance.now();
+  (function loop(now) { render(Math.max(0, now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+})();
+</script>
+</body>
+</html>
