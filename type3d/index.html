@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>立體字 — 中英文都能用的 3D 文字產生器</title>
+<meta name="description" content="輸入文字就變成 3D 立體字，可以扭轉、波浪、換配色，輸出透明背景 PNG 或影片。支援中文。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🅰️</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: #1a1a1a; }
+  body { background: var(--bg, #f2ece1); }
+  canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: grab; }
+  canvas#gl:active { cursor: grabbing; }
+  .side { position: fixed; left: 16px; top: 16px; bottom: 16px; width: 280px; background: #fffffff0; border-radius: 18px; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px #0002; }
+  .side h1 { margin: 0; font-size: 24px; display: flex; justify-content: space-between; align-items: baseline; }
+  .side h1 a { font-size: 12px; font-weight: 400; color: #888; text-decoration: none; }
+  textarea { width: 100%; height: 64px; border: 1.5px solid #ddd; border-radius: 10px; padding: 8px 10px; font: 700 18px/1.25 inherit; resize: vertical; }
+  .lab { font-size: 11px; letter-spacing: .12em; color: #999; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { border: 1.5px solid #ddd; background: #fff; border-radius: 99px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  .chips button.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .pals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .pals button { height: 30px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+  .pals button.on { border-color: #1a1a1a; }
+  .r { display: grid; grid-template-columns: 54px 1fr 32px; gap: 8px; align-items: center; color: #555; }
+  .r output { text-align: right; color: #1a1a1a; }
+  input[type=range] { width: 100%; accent-color: #1a1a1a; }
+  .cols { display: flex; gap: 6px; align-items: center; color: #666; flex-wrap: wrap; }
+  input[type=color] { width: 30px; height: 26px; border: 1.5px solid #ddd; border-radius: 6px; padding: 0; background: none; cursor: pointer; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+  .btns button { border: 0; background: #eee; border-radius: 10px; padding: 9px; font: inherit; cursor: pointer; }
+  .btns .main { grid-column: 1 / -1; background: #1a1a1a; color: #fff; font-weight: 700; }
+  .recording { background: #e5383b !important; color: #fff; }
+  label.chk { display: flex; gap: 6px; align-items: center; color: #555; cursor: pointer; }
+  @media (max-width: 760px) { .side { top: auto; height: 46vh; right: 16px; width: auto; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="side">
+  <h1>立體字 <a href="../">← 所有工具</a></h1>
+  <div><div class="lab">文字（中英文都可以，可換行）</div><textarea id="text">好設計
+GOOD</textarea></div>
+  <div><div class="lab">字體</div><div class="chips" id="fonts">
+    <button class="on" data-f="900 {s}px 'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif">粗黑</button>
+    <button data-f="900 {s}px 'Songti TC','PMingLiU','Noto Serif TC',serif">明體</button>
+    <button data-f="900 {s}px 'Arial Black','Helvetica Neue',sans-serif">Grotesk</button>
+    <button data-f="italic 900 {s}px Georgia,'Times New Roman',serif">Serif 斜體</button>
+    <button data-f="700 {s}px ui-monospace,Consolas,monospace">等寬</button>
+  </div></div>
+  <div><div class="lab">配色</div><div class="pals" id="pals"></div></div>
+  <div class="cols">正面 <input type="color" id="front"> 側邊 <input type="color" id="sideA"><input type="color" id="sideB"> 背景 <input type="color" id="bg"></div>
+  <div><div class="lab">側面樣式</div><div class="chips" id="sides">
+    <button class="on" data-s="0">漸層</button><button data-s="1">條紋</button><button data-s="2">彩虹</button><button data-s="3">線框層</button>
+  </div></div>
+  <div class="r"><span>厚度</span><input type="range" id="depth" min="2" max="120" value="40"><output></output></div>
+  <div class="r"><span>扭轉</span><input type="range" id="twist" min="-100" max="100" value="0"><output></output></div>
+  <div class="r"><span>波浪</span><input type="range" id="wave" min="0" max="100" value="0"><output></output></div>
+  <div class="r"><span>彎曲</span><input type="range" id="bend" min="-100" max="100" value="0"><output></output></div>
+  <div class="r"><span>字距</span><input type="range" id="space" min="-20" max="60" value="4"><output></output></div>
+  <label class="chk"><input type="checkbox" id="float" checked> 漂浮擺動</label>
+  <label class="chk"><input type="checkbox" id="anim"> 扭轉／波浪動起來</label>
+  <label class="chk"><input type="checkbox" id="transparent"> 輸出透明背景</label>
+  <div class="btns">
+    <button class="main" id="png">下載 PNG（2 倍解析度）</button>
+    <button id="rec">● 錄影片</button>
+    <button id="reset">重設角度</button>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setClearColor(0, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+camera.position.set(0, 0, 13);
+
+const PALS = [
+  ['#ffffff', '#ff4d2e', '#7a1405', '#f2ece1'], ['#ffe14a', '#2f5bff', '#0b1a66', '#ffe9f2'], ['#ff7ac8', '#7b3cff', '#1d0a44', '#d6f5ff'],
+  ['#c8ff3d', '#111111', '#111111', '#2a2a2a'], ['#ffffff', '#c0c0c8', '#3a3a44', '#16161c'], ['#ffb3c7', '#ff5f8f', '#a1003f', '#fff4d6'],
+  ['#9ef0d8', '#1f8f7a', '#05332b', '#fbf4e4'], ['#ff6b35', '#ffd23f', '#3bceac', '#0e1116'],
+];
+const N = 90; // layers
+const tex = new THREE.CanvasTexture(document.createElement('canvas'));
+tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const U = {
+  uTex: { value: tex }, uLayers: { value: N }, uDepth: { value: .04 }, uTwist: { value: 0 }, uWave: { value: 0 }, uBend: { value: 0 }, uTime: { value: 0 },
+  uFront: { value: new THREE.Color() }, uSideA: { value: new THREE.Color() }, uSideB: { value: new THREE.Color() }, uSideMode: { value: 0 }, uTexel: { value: new THREE.Vector2() },
+};
+const geo = new THREE.PlaneGeometry(1, 1, 64, 32);
+const layerAttr = new Float32Array(N); for (let i = 0; i < N; i++) layerAttr[i] = i;
+geo.setAttribute('aLayer', new THREE.InstancedBufferAttribute(layerAttr, 1));
+const mat = new THREE.ShaderMaterial({
+  uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `
+    attribute float aLayer; uniform float uLayers, uDepth, uTwist, uWave, uBend, uTime; varying vec2 vUv; varying float vL;
+    void main(){
+      vUv = uv; vL = aLayer / (uLayers - 1.);
+      vec3 p = position * vec3(${'${W}'}, ${'${H}'}, 1.);
+      p.z = -aLayer * uDepth;
+      float a = uTwist * vL * 1.6 + uTwist * .25 * sin(uTime) ;
+      p.xy = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xy;
+      p.y += sin(p.x * .9 + vL * 6. + uTime * 2.) * uWave * .5;
+      p.x += sin(vL * 5. + uTime * 1.5) * uWave * .35;
+      p.z += -uBend * p.x * p.x * .06;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+    }`.replace('${W}', 'WIDTH').replace('${H}', 'HEIGHT'),
+  fragmentShader: `
+    uniform sampler2D uTex; uniform vec3 uFront, uSideA, uSideB; uniform int uSideMode; uniform vec2 uTexel; varying vec2 vUv; varying float vL;
+    vec3 hsv(float h){ return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); }
+    void main(){
+      float a = texture2D(uTex, vUv).a;
+      if (a < .5) discard;
+      if (vL < .001) {
+        // front face: subtle top-to-bottom sheen + inner edge light
+        float e = texture2D(uTex, vUv + uTexel * vec2(3., -3.)).a;
+        vec3 c = uFront * (1.08 - vUv.y * .0) * mix(.86, 1.06, vUv.y);
+        c = mix(c, vec3(1.), (1. - e) * .25);
+        gl_FragColor = vec4(c, 1.);
+        return;
+      }
+      if (uSideMode == 3) { if (mod(floor(vL * 90.), 6.) > .5) discard; }
+      vec3 c = mix(uSideA, uSideB, vL);
+      if (uSideMode == 1) c = mod(floor(vL * 12.), 2.) < .5 ? uSideA : uSideB;
+      if (uSideMode == 2) c = hsv(fract(vL * .9 + vUv.x * .1)) * .9 + .05;
+      // fake light: edges facing up-left are brighter
+      float up = texture2D(uTex, vUv + vec2(0., uTexel.y * 4.)).a, lf = texture2D(uTex, vUv - vec2(uTexel.x * 4., 0.)).a;
+      c *= .78 + (1. - up) * .3 + (1. - lf) * .12 - vL * .12;
+      gl_FragColor = vec4(c, 1.);
+    }`,
+});
+let mesh = null, W = 6, H = 3;
+function buildMesh() {
+  if (mesh) scene.remove(mesh);
+  const m = mat.clone(); m.uniforms = U;
+  m.vertexShader = mat.vertexShader.replace('WIDTH', W.toFixed(3)).replace('HEIGHT', H.toFixed(3));
+  mesh = new THREE.InstancedMesh(geo, m, N);
+  const id = new THREE.Matrix4(); for (let i = 0; i < N; i++) mesh.setMatrixAt(i, id);
+  mesh.frustumCulled = false; scene.add(mesh);
+}
+
+let font = document.querySelector('#fonts .on').dataset.f;
+function drawText() {
+  const lines = $('text').value.split('\n').filter((l, i, a) => l.trim() || a.length === 1);
+  const c = tex.image, g = c.getContext('2d');
+  const S = 300, sp = +$('space').value / 100;
+  g.font = font.replace('{s}', S);
+  const width = l => [...l].reduce((w, ch) => w + g.measureText(ch).width + S * sp, -S * sp);
+  const maxW = Math.max(...lines.map(width), S), lh = S * 1.05;
+  c.width = Math.ceil(maxW + 80); c.height = Math.ceil(lh * lines.length + 60);
+  g.font = font.replace('{s}', S); g.textBaseline = 'middle'; g.fillStyle = '#000';
+  lines.forEach((l, i) => { let x = (c.width - width(l)) / 2; const y = 30 + lh * (i + .5); for (const ch of l) { g.fillText(ch, x, y); x += g.measureText(ch).width + S * sp; } });
+  tex.needsUpdate = true;
+  U.uTexel.value.set(1 / c.width, 1 / c.height);
+  const aspect = c.width / c.height;
+  W = Math.min(7, 3.2 * aspect); H = W / aspect;
+  buildMesh();
+}
+
+/* ---------- UI ---------- */
+PALS.forEach((p, i) => { const b = document.createElement('button'); b.style.background = `linear-gradient(135deg, ${p[0]} 0 30%, ${p[1]} 30% 60%, ${p[3]} 60%)`; if (!i) b.classList.add('on'); b.onclick = () => { setPal(p); document.querySelectorAll('#pals button').forEach(x => x.classList.toggle('on', x === b)); }; $('pals').append(b); });
+function setPal(p) { [$('front').value, $('sideA').value, $('sideB').value, $('bg').value] = p; syncColors(); }
+function syncColors() { U.uFront.value.set($('front').value); U.uSideA.value.set($('sideA').value); U.uSideB.value.set($('sideB').value); document.body.style.setProperty('--bg', $('bg').value); }
+['front', 'sideA', 'sideB', 'bg'].forEach(id => $(id).oninput = syncColors);
+const P = {};
+['depth', 'twist', 'wave', 'bend', 'space'].forEach(id => { const el = $(id), o = el.parentElement.querySelector('output'); el.oninput = () => { P[id] = +el.value; o.textContent = el.value; if (id === 'space') drawText(); }; P[id] = +el.value; o.textContent = el.value; });
+document.querySelectorAll('#fonts button').forEach(b => b.onclick = () => { font = b.dataset.f; document.querySelectorAll('#fonts button').forEach(x => x.classList.toggle('on', x === b)); drawText(); });
+document.querySelectorAll('#sides button').forEach(b => b.onclick = () => { U.uSideMode.value = +b.dataset.s; document.querySelectorAll('#sides button').forEach(x => x.classList.toggle('on', x === b)); });
+$('text').oninput = drawText;
+
+/* ---------- orbit-ish drag ---------- */
+const rot = { x: -.25, y: .45, tx: -.25, ty: .45 }; let dragging = null;
+canvas.addEventListener('pointerdown', e => { dragging = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (!dragging) return; rot.ty += (e.clientX - dragging.x) * .006; rot.tx += (e.clientY - dragging.y) * .006; rot.tx = Math.max(-1.3, Math.min(1.3, rot.tx)); dragging = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerup', () => dragging = null);
+canvas.addEventListener('wheel', e => { camera.position.z = Math.max(6, Math.min(30, camera.position.z + e.deltaY * .01)); }, { passive: true });
+$('reset').onclick = () => { rot.tx = -.25; rot.ty = .45; camera.position.z = 13; };
+
+$('png').onclick = () => {
+  const pr = renderer.getPixelRatio(); renderer.setPixelRatio(pr * 2); resize(); renderer.render(scene, camera);
+  const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; const g = c.getContext('2d');
+  if (!$('transparent').checked) { g.fillStyle = $('bg').value; g.fillRect(0, 0, c.width, c.height); }
+  g.drawImage(canvas, 0, 0);
+  renderer.setPixelRatio(pr); resize();
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '3d-type.png'; a.click(); });
+};
+// recording: composite background so the video isn't transparent
+let rec = null;
+$('rec').onclick = () => {
+  if (rec) { rec.stop(); return; }
+  const out = document.createElement('canvas'), g = out.getContext('2d'); out.width = canvas.width; out.height = canvas.height;
+  const stream = out.captureStream(30), chunks = [];
+  rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm', videoBitsPerSecond: 10e6 });
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })); a.download = '3d-type.webm'; a.click(); rec = null; $('rec').textContent = '● 錄影片'; $('rec').classList.remove('recording'); };
+  rec.copy = () => { g.fillStyle = $('bg').value; g.fillRect(0, 0, out.width, out.height); g.drawImage(canvas, 0, 0); };
+  rec.start(); $('rec').textContent = '■ 停止'; $('rec').classList.add('recording');
+};
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+setPal(PALS[0]);
+drawText();
+const clock = new THREE.Clock();
+(function frame() {
+  const t = clock.getElapsedTime();
+  rot.x += (rot.tx - rot.x) * .1; rot.y += (rot.ty - rot.y) * .1;
+  const fl = $('float').checked;
+  mesh.rotation.set(rot.x + (fl ? Math.sin(t * .7) * .06 : 0), rot.y + (fl ? Math.sin(t * .5) * .12 : 0), 0);
+  mesh.position.set(innerWidth > 760 ? 1.3 : 0, fl ? Math.sin(t * .9) * .1 : 0, 0);
+  U.uDepth.value = P.depth / 1000 * 1.2; U.uTwist.value = P.twist / 100 * 1.2; U.uWave.value = P.wave / 100; U.uBend.value = P.bend / 100;
+  U.uTime.value = $('anim').checked ? t : 0;
+  renderer.render(scene, camera);
+  if (rec && rec.copy) rec.copy();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

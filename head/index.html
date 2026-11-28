@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 頭像主視覺 — 鉻金屬、抖色、粒子爆散的網站首頁模板</title>
+<meta name="description" content="一個會轉頭的 3D 頭像網站主視覺模板。可切換鉻金屬、抖色、網點、粒子爆散、彩虹材質，文字可直接編輯，也能上傳自己的 3D 模型。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗿</text></svg>">
+<style>
+  :root { --bg: #efefea; --fg: #111; --dot: #d4f53c; --muted: #8a8a84; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg);
+    font: 14px/1.4 "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  nav { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; padding: 18px 28px; gap: 28px; font-size: 13px; letter-spacing: .04em; z-index: 2; }
+  nav .logo { font-weight: 800; letter-spacing: .02em; font-size: 16px; }
+  nav .links { display: flex; gap: 26px; margin: 0 auto; }
+  nav .links span { opacity: .8; cursor: pointer; }
+  nav .cta { border: 1px solid currentColor; padding: 7px 14px; border-radius: 4px; }
+  nav a.back { color: inherit; opacity: .55; text-decoration: none; }
+  .h { position: fixed; z-index: 2; font-weight: 500; letter-spacing: -0.04em; line-height: .95; font-size: clamp(42px, 7.2vw, 120px); outline: none; }
+  .h:focus { outline: 1px dashed currentColor; outline-offset: 8px; }
+  #h1 { left: 28px; top: 21vh; }
+  #h2 { right: 28px; bottom: 12vh; text-align: right; }
+  .tag { position: fixed; z-index: 2; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; display: flex; gap: 8px; align-items: flex-start; }
+  .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); margin-top: 3px; box-shadow: 0 0 0 3px #0000000d; }
+  .tag b { display: block; font-weight: 700; }
+  .tag span { opacity: .65; }
+  #t1 { right: 20vw; top: 34vh; } #t2 { left: 22vw; bottom: 30vh; } #t3 { right: 16vw; top: 56vh; }
+  .intro { position: fixed; left: 28px; bottom: 26px; max-width: 280px; font-size: 12px; opacity: .75; z-index: 2; }
+  .panel { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center;
+    background: #111111e6; color: #eee; padding: 7px; border-radius: 12px; backdrop-filter: blur(12px); max-width: calc(100vw - 24px); font-size: 12px; }
+  .panel button, .panel label.btn { background: transparent; color: #ccc; border: 0; padding: 7px 10px; border-radius: 8px; font: inherit; cursor: pointer; white-space: nowrap; }
+  .panel button.on { background: #fff; color: #111; }
+  .panel .sep { width: 1px; height: 20px; background: #ffffff30; margin: 0 4px; }
+  .panel input[type=file] { display: none; }
+  .panel input[type=color] { width: 24px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .loading { position: fixed; inset: 0; display: grid; place-items: center; z-index: 4; font-size: 12px; letter-spacing: .2em; pointer-events: none; transition: opacity .6s; }
+  .hidepanel .panel { opacity: 0; pointer-events: none; }
+  .credit { position: fixed; right: 12px; bottom: 6px; font-size: 10px; opacity: .45; z-index: 2; }
+  .credit a { color: inherit; }
+  @media (max-width: 760px) { nav .links { display: none; } .tag { display: none; } #h1 { top: 14vh; } .intro { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="loading" id="loading">載入模型中⋯</div>
+<nav>
+  <div class="logo" contenteditable spellcheck="false">MODEL/01</div>
+  <div class="links"><span>計畫</span><span>資源</span><span>文章</span><span>價格</span></div>
+  <span class="cta">立即加入</span>
+  <a class="back" href="../">← 所有工具</a>
+</nav>
+<div class="h" id="h1" contenteditable spellcheck="false">新的<br>思考方式</div>
+<div class="h" id="h2" contenteditable spellcheck="false">為進化<br>而設計</div>
+<div class="tag" id="t1"><i></i><div><b>0.002s</b><span>神經反應時間</span></div></div>
+<div class="tag" id="t2"><i></i><div><b>V2.4</b><span>最新版本</span></div></div>
+<div class="tag" id="t3"><i></i><div><b>∞</b><span>可能性</span></div></div>
+<div class="intro" contenteditable spellcheck="false">智慧的新維度。為下一代的人機互動，打造更直覺的設計語言。</div>
+<div class="panel" id="panel">
+  <button data-m="chrome" class="on">鉻金屬</button>
+  <button data-m="dither">抖色</button>
+  <button data-m="halftone">網點藍</button>
+  <button data-m="particles">粒子爆散</button>
+  <button data-m="rainbow">彩虹</button>
+  <button data-m="clay">黏土</button>
+  <span class="sep"></span>
+  <button id="spin" class="on">轉頭</button>
+  <input type="color" id="accent" title="主色">
+  <label class="btn" for="file">上傳 .glb</label><input type="file" id="file" accept=".glb,.gltf">
+  <button id="png">下載 PNG</button>
+  <button id="hide">隱藏面板 (H)</button>
+</div>
+<div class="credit">頭部模型：Lee Perry-Smith，<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 7.2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+function studioEnv() {
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0xb8b8b8, side: THREE.BackSide })));
+  const strip = (w, h, x, y, z, ry, c = 0xffffff) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); m.rotateZ(ry); s.add(m); };
+  strip(3, 16, -6, 0, 6, 0, 0x000000); strip(1.2, 16, 7, 0, 3, 0, 0x000000); strip(16, 1.5, 0, 8, 2, 0, 0xffffff); strip(16, 1.2, 0, -5, 6, 0, 0x111111); strip(2, 14, 0, 0, -9, .3, 0x000000); strip(.6, 14, -9, 2, -2, 0, 0x222222); strip(5, 16, 3, 0, 8, 0, 0xffffff);
+  return pmrem.fromScene(s, 0).texture;
+}
+const chromeEnv = studioEnv();
+scene.environment = roomEnv;
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-4, 1, -3); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+const pivot = new THREE.Group(); scene.add(pivot);
+let mesh = null, points = null, mode = 'chrome';
+
+/* ---------- themes per mode ---------- */
+const THEMES = {
+  chrome:    { bg: '#efefea', fg: '#111111', accent: '#d4f53c' },
+  dither:    { bg: '#efefea', fg: '#111111', accent: '#c9ef2f' },
+  halftone:  { bg: '#1f3dff', fg: '#ffffff', accent: '#ffffff' },
+  particles: { bg: '#efefea', fg: '#111111', accent: '#c4ec22' },
+  rainbow:   { bg: '#0c0c0f', fg: '#f2f2f2', accent: '#ff5bd1' },
+  clay:      { bg: '#f3d7c2', fg: '#3b1f14', accent: '#ff6b3d' },
+};
+let accent = new THREE.Color(THEMES.chrome.accent);
+
+/* ---------- materials ---------- */
+const mats = {
+  chrome: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.05, envMapIntensity: 1.6 }),
+  shade: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55 }),
+  rainbow: new THREE.MeshNormalMaterial(),
+  clay: new THREE.MeshStandardMaterial({ color: 0xff8a5c, metalness: 0, roughness: 0.9 }),
+};
+
+/* ---------- screen-space dither / halftone pass ---------- */
+const rt = new THREE.WebGLRenderTarget(2, 2, { samples: 4 });
+const post = new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false,
+  uniforms: { tScene: { value: rt.texture }, uRes: { value: new THREE.Vector2() }, uCell: { value: 6 }, uMode: { value: 0 },
+    uLight: { value: new THREE.Color('#c9ef2f') }, uDark: { value: new THREE.Color('#2c6418') }, uGamma: { value: 1.0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `
+    uniform sampler2D tScene; uniform vec2 uRes; uniform float uCell; uniform int uMode; uniform vec3 uLight; uniform vec3 uDark; uniform float uGamma;
+    float bayer(vec2 p){ p = mod(p, 4.); int i = int(p.x) + int(p.y) * 4;
+      float m[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return (m[i] + .5) / 16.; }
+    void main(){
+      vec2 cellId = floor(gl_FragCoord.xy / uCell);
+      vec2 center = (cellId + .5) * uCell;
+      vec4 c = texture2D(tScene, center / uRes);
+      if (c.a < .05) discard;
+      float l = pow(clamp(dot(c.rgb, vec3(.299,.587,.114)), 0., 1.), uGamma);
+      if (uMode == 0) {
+        gl_FragColor = vec4(l > bayer(cellId) ? uLight : uDark, 1.);
+      } else {
+        float r = sqrt(l) * uCell * .62;
+        if (distance(gl_FragCoord.xy, center) > r) discard;
+        gl_FragColor = vec4(uLight, 1.);
+      }
+    }`,
+});
+const postScene = new THREE.Scene();
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
+const postCam = new THREE.Camera();
+
+/* ---------- particle burst ---------- */
+const pMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uTime: { value: 0 }, uMouse: { value: new THREE.Vector3(99, 99, 99) }, uHover: { value: 0 }, uBurst: { value: 0 },
+    uSize: { value: 2.2 }, uColor: { value: new THREE.Color('#c4ec22') }, uPR: { value: renderer.getPixelRatio() } },
+  vertexShader: `
+    attribute vec3 aNormal; attribute float aRand;
+    uniform float uTime, uHover, uBurst, uSize, uPR; uniform vec3 uMouse;
+    varying float vA;
+    void main(){
+      vec3 p = position;
+      vec3 jitter = vec3(fract(aRand*13.13), fract(aRand*7.77), fract(aRand*3.31)) - .5;
+      vec3 dir = normalize(aNormal + jitter * 1.2);
+      float d = distance(p, uMouse);
+      float f = uHover * smoothstep(.75, 0., d);
+      p += dir * (f * (.35 + aRand * 1.1) + uBurst * (.6 + aRand * 3.5));
+      p += aNormal * .012 * sin(uTime * 2. + aRand * 60.);
+      vec4 mv = modelViewMatrix * vec4(p, 1.);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * uPR * (6. / -mv.z) * (1. + f * .6);
+      vA = 1. - uBurst * .35;
+    }`,
+  fragmentShader: `
+    uniform vec3 uColor; varying float vA;
+    void main(){ vec2 q = gl_PointCoord - .5; if (dot(q,q) > .25) discard; gl_FragColor = vec4(uColor, vA); }`,
+});
+
+/* ---------- model ---------- */
+function useGeometry(geo) {
+  geo = geo.index ? geo.toNonIndexed() : geo;
+  for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+  if (!geo.attributes.normal) geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  const box = geo.boundingBox, size = new THREE.Vector3(), c = new THREE.Vector3();
+  box.getSize(size); box.getCenter(c);
+  const s = 2.7 / Math.max(size.x, size.y, size.z);
+  geo.translate(-c.x, -c.y, -c.z); geo.scale(s, s, s);
+  geo.computeBoundingSphere();
+
+  if (mesh) { pivot.remove(mesh); mesh.geometry.dispose(); }
+  if (points) { pivot.remove(points); points.geometry.dispose(); }
+  mesh = new THREE.Mesh(geo, mats.chrome); pivot.add(mesh);
+
+  const sampler = new MeshSurfaceSampler(mesh).build();
+  const N = 45000, pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), rnd = new Float32Array(N);
+  const p = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i < N; i++) { sampler.sample(p, n); p.toArray(pos, i * 3); n.toArray(nor, i * 3); rnd[i] = Math.random(); }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pg.setAttribute('aNormal', new THREE.BufferAttribute(nor, 3));
+  pg.setAttribute('aRand', new THREE.BufferAttribute(rnd, 1));
+  points = new THREE.Points(pg, pMat); pivot.add(points);
+  setMode(mode);
+  $('loading').style.opacity = 0;
+}
+function fallbackGeometry() {
+  const g = new THREE.IcosahedronGeometry(1.2, 48), a = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); const k = 1 + .18 * Math.sin(v.x * 3) * Math.cos(v.y * 2.5) + .08 * Math.sin(v.z * 6 + v.y * 4); v.multiplyScalar(k); v.y *= 1.25; a.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+}
+function geometryFromGltf(gltf) {
+  const parts = [];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => { if (o.isMesh) { let g = o.geometry.clone().applyMatrix4(o.matrixWorld); g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (!g.attributes.normal) g.computeVertexNormals(); parts.push(g); } });
+  return parts.length === 1 ? parts[0] : mergeGeometries(parts, false);
+}
+const loader = new GLTFLoader();
+loader.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/LeePerrySmith/LeePerrySmith.glb',
+  gltf => useGeometry(geometryFromGltf(gltf)),
+  undefined,
+  () => { $('loading').textContent = '（模型載入失敗，改用抽象造型）'; useGeometry(fallbackGeometry()); setTimeout(() => $('loading').style.opacity = 0, 1500); });
+
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('loading').style.opacity = 1; $('loading').textContent = '讀取你的模型⋯';
+  f.arrayBuffer().then(buf => loader.parse(buf, '', gltf => useGeometry(geometryFromGltf(gltf)), err => { alert('這個檔案讀不了：' + err.message); $('loading').style.opacity = 0; }));
+};
+
+/* ---------- modes / UI ---------- */
+function applyTheme(t) {
+  document.documentElement.style.setProperty('--bg', t.bg);
+  document.documentElement.style.setProperty('--fg', t.fg);
+  document.documentElement.style.setProperty('--dot', accent.getStyle());
+  document.body.style.background = t.bg; document.documentElement.style.background = t.bg; document.body.style.color = t.fg;
+}
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const t = THEMES[m]; accent.set(t.accent); $('accent').value = '#' + accent.getHexString();
+  applyTheme(t); refreshColors();
+  if (!mesh) return;
+  mesh.visible = m !== 'particles'; points.visible = m === 'particles';
+  scene.environment = m === 'chrome' ? chromeEnv : roomEnv;
+  mesh.material = m === 'chrome' ? mats.chrome : m === 'rainbow' ? mats.rainbow : m === 'clay' ? mats.clay : mats.shade;
+}
+function refreshColors() {
+  pMat.uniforms.uColor.value.copy(accent);
+  post.uniforms.uLight.value.copy(accent);
+  post.uniforms.uDark.value.copy(accent).multiplyScalar(.28);
+  mats.clay.color.copy(accent).lerp(new THREE.Color('#ffffff'), .15);
+  document.documentElement.style.setProperty('--dot', accent.getStyle());
+}
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => setMode(b.dataset.m));
+$('accent').oninput = e => { accent.set(e.target.value); refreshColors(); };
+let spin = true; $('spin').onclick = () => { spin = !spin; $('spin').classList.toggle('on', spin); };
+const togglePanel = () => document.body.classList.toggle('hidepanel');
+$('hide').onclick = togglePanel;
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'h' && !e.target.isContentEditable) togglePanel(); });
+$('png').onclick = () => {
+  const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
+  const g = c.getContext('2d'); g.fillStyle = THEMES[mode].bg; g.fillRect(0, 0, c.width, c.height); g.drawImage(canvas, 0, 0);
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `head-${mode}.png`; a.click(); });
+};
+
+/* ---------- interaction ---------- */
+const mouse = new THREE.Vector2(), target = new THREE.Vector2(), ray = new THREE.Raycaster();
+let hovering = false, burstT = -10;
+addEventListener('pointermove', e => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+canvas.addEventListener('click', () => { burstT = clock.getElapsedTime(); });
+
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.position.z = w / h < 1 ? 9.5 : 7.2; camera.updateProjectionMatrix();
+  const pr = renderer.getPixelRatio(); rt.setSize(w * pr, h * pr);
+  post.uniforms.uRes.value.set(w * pr, h * pr); post.uniforms.uCell.value = (mode === 'halftone' ? 9 : 5) * pr;
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+function frame() {
+  const t = clock.getElapsedTime();
+  target.lerp(mouse, .06);
+  const auto = spin ? Math.sin(t * .35) * .55 : 0;
+  pivot.rotation.y = auto + target.x * .45;
+  pivot.rotation.x = -target.y * .18;
+  pivot.position.y = Math.sin(t * .8) * .04;
+
+  if (mesh) {
+    ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObject(mesh, false)[0];
+    hovering = !!hit;
+    if (hit) pMat.uniforms.uMouse.value.copy(mesh.worldToLocal(hit.point.clone()));
+  }
+  pMat.uniforms.uHover.value += ((hovering ? 1 : 0) - pMat.uniforms.uHover.value) * .08;
+  const bt = (t - burstT) / .45; pMat.uniforms.uBurst.value = bt > 0 && bt < 12 ? bt * Math.exp(1 - bt) : 0;
+  pMat.uniforms.uTime.value = t;
+
+  const pr = renderer.getPixelRatio(); post.uniforms.uCell.value = (mode === 'halftone' ? 9 : 5) * pr;
+  if (mode === 'dither' || mode === 'halftone') {
+    post.uniforms.uMode.value = mode === 'dither' ? 0 : 1;
+    post.uniforms.uGamma.value = mode === 'dither' ? 1.9 : 1.4;
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.clear(); renderer.render(postScene, postCam);
+  } else {
+    renderer.setRenderTarget(null); renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+setMode('chrome');
+frame();
+</script>
+</body>
+</html>

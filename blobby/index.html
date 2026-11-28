@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blobby 泡泡素描 — 畫出怪怪的有機形狀</title>
+<meta name="description" content="一個小小的復古畫板，畫出會晃動、會呼吸的有機形狀。可輸出 PNG 或 SVG。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫧</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font: 11px/1.3 Geneva, Tahoma, Verdana, sans-serif; color: #000;
+    background: #6c5cbf;
+    background-image: radial-gradient(#ffffff22 1px, transparent 1px), linear-gradient(160deg, #6c5cbf, #2c1f6b);
+    background-size: 4px 4px, 100% 100%;
+    display: grid; place-items: center; min-height: 100vh; padding: 20px;
+  }
+  .back { position: fixed; top: 10px; right: 14px; color: #fff; text-decoration: none; font-size: 12px; opacity: .8; }
+  .win { background: #e8e6df; border: 2px solid #000; box-shadow: 4px 4px 0 #000; width: min(760px, 100%); user-select: none; }
+  .menubar { display: flex; gap: 0; border-bottom: 2px solid #000; background: #fff; position: relative; }
+  .menu { position: relative; }
+  .menu > button { background: none; border: 0; font: inherit; padding: 4px 10px; cursor: pointer; }
+  .menu > button:hover, .menu.open > button { background: #000; color: #fff; }
+  .menu .drop { display: none; position: absolute; top: 100%; left: 0; background: #fff; border: 2px solid #000; box-shadow: 3px 3px 0 #000; min-width: 170px; z-index: 5; }
+  .menu.open .drop { display: block; }
+  .drop button { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; text-align: left; font: inherit; padding: 5px 10px; cursor: pointer; }
+  .drop button:hover { background: #000; color: #fff; }
+  .drop kbd { font: inherit; opacity: .6; }
+  .drop hr { border: 0; border-top: 1px dotted #000; margin: 2px 0; }
+  .title { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-bottom: 2px solid #000;
+    background: repeating-linear-gradient(#000 0 1px, #e8e6df 1px 3px); }
+  .title .box { width: 13px; height: 13px; border: 2px solid #000; background: #e8e6df; }
+  .title span { background: #e8e6df; padding: 0 8px; margin: 0 auto; font-weight: bold; letter-spacing: .05em; }
+
+  .body { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 10px; }
+  .tools { display: flex; flex-direction: column; gap: 8px; }
+  .toolgrid { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid #000; background: #fff; }
+  .toolgrid button { aspect-ratio: 1; border: 0; border-right: 1px solid #000; border-bottom: 1px solid #000; background: #fff; cursor: pointer; padding: 0; display: grid; place-items: center; }
+  .toolgrid button:nth-child(2n) { border-right: 0; }
+  .toolgrid button.on { background: #000; }
+  .toolgrid button.on svg { stroke: #fff; fill: none; }
+  .toolgrid svg { width: 22px; height: 22px; stroke: #000; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lbl { font-size: 10px; text-align: center; margin-top: -4px; }
+  .inks { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid #000; }
+  .inks button { height: 20px; border: 1px solid #000; cursor: pointer; }
+  .inks button.on { outline: 2px solid #fff; outline-offset: -5px; }
+  .small { border: 2px solid #000; background: #fff; font: inherit; padding: 4px 0; cursor: pointer; width: 100%; }
+  .small:active, .small.on { background: #000; color: #fff; }
+
+  .paper { border: 2px solid #000; background: #fff; padding: 6px; box-shadow: inset 2px 2px 0 #0002; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; cursor: crosshair; touch-action: none; background: #f3f6ee; }
+
+  .sliders { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; border: 2px solid #000; padding: 8px 12px; background: #fff; }
+  .sl { display: grid; grid-template-columns: 90px 1fr 28px; align-items: center; gap: 6px; }
+  .sl output { text-align: right; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; background: transparent; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border: 1px solid #000; background: repeating-linear-gradient(90deg, #000 0 1px, #fff 1px 6px); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 16px; background: #fff; border: 2px solid #000; margin-top: -6px; }
+  input[type=range]::-moz-range-track { height: 6px; border: 1px solid #000; background: #fff; }
+  input[type=range]::-moz-range-thumb { width: 8px; height: 14px; background: #fff; border: 2px solid #000; border-radius: 0; }
+  .status { border-top: 2px solid #000; padding: 4px 8px; display: flex; justify-content: space-between; background: #fff; }
+  @media (max-width: 600px) { .body { grid-template-columns: 1fr; } .tools { flex-direction: row; flex-wrap: wrap; } .toolgrid { grid-template-columns: repeat(6, 1fr); } .sliders { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="back" href="../">← 所有工具</a>
+<div class="win">
+  <div class="menubar">
+    <div class="menu"><button>檔案</button><div class="drop">
+      <button data-act="new">新畫布 <kbd>N</kbd></button>
+      <hr><button data-act="png">存成 PNG <kbd>S</kbd></button>
+      <button data-act="svg">存成 SVG</button>
+      <button data-act="gif">錄製動畫（.webm）</button>
+    </div></div>
+    <div class="menu"><button>編輯</button><div class="drop">
+      <button data-act="undo">復原 <kbd>Z</kbd></button>
+      <button data-act="clear">全部清除</button>
+    </div></div>
+    <div class="menu"><button>形狀</button><div class="drop">
+      <button data-act="chaos">製造混亂 <kbd>R</kbd></button>
+      <button data-act="garden">泡泡花園</button>
+      <button data-act="freeze">凍結／解凍 <kbd>Space</kbd></button>
+      <hr><button data-act="grid">格線開關 <kbd>G</kbd></button>
+      <button data-act="fill">填色開關 <kbd>F</kbd></button>
+      <button data-act="mirror">鏡像開關 <kbd>M</kbd></button>
+    </div></div>
+    <div class="menu"><button>說明</button><div class="drop">
+      <button data-act="about">關於 blobby</button>
+    </div></div>
+  </div>
+  <div class="title"><div class="box"></div><span>blobby — untitled.blob</span><div class="box"></div></div>
+
+  <div class="body">
+    <div class="tools">
+      <div class="toolgrid" id="toolgrid">
+        <button data-tool="draw" class="on" title="自由畫（頭尾接近會自動封閉）"><svg viewBox="0 0 24 24"><path d="M4 18c3-8 6 2 9-6s5-4 7-6"/></svg></button>
+        <button data-tool="blob" title="蓋泡泡印章"><svg viewBox="0 0 24 24"><path d="M6 8c3-5 10-4 12 1s0 11-6 10-9-6-6-11z"/></svg></button>
+        <button data-tool="scribble" title="亂塗"><svg viewBox="0 0 24 24"><path d="M4 14c4-8 7 6 9-2s-7-3-4 3 9 2 11-6"/></svg></button>
+        <button data-tool="spiral" title="螺旋"><svg viewBox="0 0 24 24"><path d="M12 12c1 0 2 1 1 2s-4 0-4-3 3-5 6-4 5 5 3 8-8 5-11 1"/></svg></button>
+        <button data-tool="star" title="軟軟星星"><svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 1-5 4 2 7-5-4-5 4 2-7-5-4 6-1z"/></svg></button>
+        <button data-tool="erase" title="橡皮擦"><svg viewBox="0 0 24 24"><path d="M5 15l7-8 7 6-5 6H9z M9 19h11"/></svg></button>
+      </div>
+      <div class="inks" id="inks"></div>
+      <button class="small" id="fillBtn">填色</button>
+      <button class="small" id="mirrorBtn">鏡像</button>
+      <button class="small" id="undoBtn">復原</button>
+    </div>
+
+    <div class="paper"><canvas id="c" width="1200" height="900"></canvas></div>
+
+    <div class="sliders">
+      <div class="sl"><span>泡泡大小</span><input type="range" id="size" min="20" max="400" value="140"><output></output></div>
+      <div class="sl"><span>晃動</span><input type="range" id="wobble" min="0" max="60" value="14"><output></output></div>
+      <div class="sl"><span>平滑度</span><input type="range" id="smooth" min="0" max="100" value="70"><output></output></div>
+      <div class="sl"><span>線條粗細</span><input type="range" id="weight" min="1" max="24" value="4"><output></output></div>
+      <div class="sl"><span>點數</span><input type="range" id="points" min="5" max="60" value="16"><output></output></div>
+      <div class="sl"><span>速度</span><input type="range" id="speed" min="0" max="100" value="35"><output></output></div>
+    </div>
+  </div>
+  <div class="status"><span id="status">隨便畫點什麼，它會開始呼吸。</span><span id="count">0 個形狀</span></div>
+</div>
+
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const $ = id => document.getElementById(id);
+  const INKS = ['#111111', '#e8402e', '#2853d6', '#1f9b55', '#f2a300', '#c03ad0'];
+  let ink = INKS[0], tool = 'draw', fill = false, mirror = false, grid = true, frozen = false;
+  let shapes = [], current = null, t = 0;
+  let seedCounter = 1;
+  const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+
+  // ---- UI wiring
+  INKS.forEach((c, i) => {
+    const b = document.createElement('button'); b.style.background = c; if (!i) b.classList.add('on');
+    b.onclick = () => { ink = c; document.querySelectorAll('#inks button').forEach(x => x.classList.toggle('on', x === b)); };
+    $('inks').append(b);
+  });
+  document.querySelectorAll('#toolgrid button').forEach(b => b.onclick = () => {
+    tool = b.dataset.tool;
+    document.querySelectorAll('#toolgrid button').forEach(x => x.classList.toggle('on', x === b));
+    say({ draw: '畫一個圈，它會自己封閉成泡泡。', blob: '點一下蓋出泡泡。', scribble: '拖曳來亂塗。', spiral: '點一下畫出螺旋。', star: '點一下畫出軟軟的星星。', erase: '拖過形狀就能擦掉。' }[tool]);
+  });
+  const S = {};
+  ['size', 'wobble', 'smooth', 'weight', 'points', 'speed'].forEach(id => {
+    const el = $(id), o = el.parentElement.querySelector('output');
+    const f = () => { S[id] = +el.value; o.textContent = el.value; };
+    el.addEventListener('input', f); f();
+  });
+  const toggle = (name) => {
+    if (name === 'fill') { fill = !fill; $('fillBtn').classList.toggle('on', fill); }
+    if (name === 'mirror') { mirror = !mirror; $('mirrorBtn').classList.toggle('on', mirror); }
+    if (name === 'grid') grid = !grid;
+  };
+  $('fillBtn').onclick = () => toggle('fill');
+  $('mirrorBtn').onclick = () => toggle('mirror');
+  $('undoBtn').onclick = () => act('undo');
+  function say(s) { $('status').textContent = s; }
+
+  document.querySelectorAll('.menu > button').forEach(b => b.onclick = e => {
+    const m = b.parentElement, open = m.classList.contains('open');
+    document.querySelectorAll('.menu').forEach(x => x.classList.remove('open'));
+    if (!open) m.classList.add('open'); e.stopPropagation();
+  });
+  document.querySelectorAll('.menu > button').forEach(b => b.onmouseenter = () => {
+    if (document.querySelector('.menu.open')) { document.querySelectorAll('.menu').forEach(x => x.classList.remove('open')); b.parentElement.classList.add('open'); }
+  });
+  document.addEventListener('click', () => document.querySelectorAll('.menu').forEach(x => x.classList.remove('open')));
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act));
+
+  const recToggle = (() => { const fake = document.createElement('button'); fake.textContent = 'rec'; return Media.recorder(cv, fake, 'blobby-loop.webm'); })();
+  let recording = false;
+  function act(a) {
+    if (a === 'new' || a === 'clear') { shapes = []; say('換了一張新紙。'); }
+    if (a === 'undo') shapes.pop();
+    if (a === 'png') { const keep = grid; Media.download(cv, 'blobby.png'); }
+    if (a === 'svg') exportSVG();
+    if (a === 'gif') { recToggle(); recording = !recording; say(recording ? '錄影中⋯ 再按一次「檔案 → 錄製動畫」停止。' : '影片已存檔。'); }
+    if (a === 'chaos') chaos();
+    if (a === 'garden') garden();
+    if (a === 'freeze') { frozen = !frozen; say(frozen ? '凍結了。' : '又活過來了。'); }
+    if (a === 'grid' || a === 'fill' || a === 'mirror') toggle(a);
+    if (a === 'about') alert('blobby 泡泡素描\n\n畫怪怪有機形狀的小畫板。\n你畫的每個東西都會一直晃動。\n\n快捷鍵：Z 復原 · R 混亂 · F 填色 · M 鏡像 · G 格線 · S 存檔 · 空白鍵 凍結');
+    updateCount();
+  }
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    const map = { z: 'undo', r: 'chaos', f: 'fill', m: 'mirror', g: 'grid', s: 'png', n: 'new' };
+    if (e.code === 'Space') { e.preventDefault(); act('freeze'); }
+    else if (map[k] && !e.metaKey && !e.ctrlKey) act(map[k]);
+    else if ((e.metaKey || e.ctrlKey) && k === 'z') { e.preventDefault(); act('undo'); }
+  });
+  function updateCount() { $('count').textContent = shapes.length + ' 個形狀'; }
+
+  // ---- shape factories
+  function mk(pts, closed, extra = {}) {
+    return { pts, closed, ink, fill: fill && closed, weight: S.weight, wobble: S.wobble, smooth: S.smooth / 100, speed: S.speed / 100, seed: seedCounter++ * 13.37, ...extra };
+  }
+  function blobPts(cx, cy, r, n) {
+    const pts = [], ph = rnd(10);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2;
+      const rr = r * (0.7 + 0.3 * Math.sin(a * 2 + ph) + rnd(-0.18, 0.18));
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * rnd(0.75, 1.05)]);
+    }
+    return pts;
+  }
+  function spiralPts(cx, cy, r) {
+    const pts = [], turns = rnd(2, 4.5), n = Math.round(turns * 14);
+    for (let i = 0; i < n; i++) { const k = i / n, a = k * turns * Math.PI * 2; pts.push([cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k]); }
+    return pts;
+  }
+  function starPts(cx, cy, r) {
+    const n = Math.round(rnd(4, 9)) * 2, pts = [], rot = rnd(6);
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rot, rr = i % 2 ? r * rnd(0.35, 0.55) : r; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+    return pts;
+  }
+  function resample(pts, n) {
+    const L = [0];
+    for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = L[L.length - 1]; if (!total) return pts;
+    const out = []; let j = 0;
+    for (let k = 0; k < n; k++) {
+      const d = k / (n - 1) * total;
+      while (j < L.length - 2 && L[j + 1] < d) j++;
+      const f = (d - L[j]) / ((L[j + 1] - L[j]) || 1);
+      out.push([pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f]);
+    }
+    return out;
+  }
+  function add(s) {
+    shapes.push(s);
+    if (mirror) shapes.push({ ...s, pts: s.pts.map(([x, y]) => [W - x, y]), seed: s.seed + 99 });
+    updateCount();
+  }
+  function chaos() {
+    const keep = { ink };
+    for (let i = 0; i < 6; i++) {
+      ink = INKS[(Math.random() * INKS.length) | 0];
+      const r = rnd(1);
+      const cx = rnd(150, W - 150), cy = rnd(150, H - 150);
+      if (r < 0.4) add(mk(scribblePts(cx, cy, rnd(80, 260), 140), false));
+      else if (r < 0.7) add(mk(blobPts(cx, cy, rnd(40, 200), S.points), true));
+      else if (r < 0.85) add(mk(spiralPts(cx, cy, rnd(60, 200)), false));
+      else add(mk(starPts(cx, cy, rnd(50, 160)), true));
+    }
+    ink = keep.ink;
+  }
+  function garden() {
+    const keepFill = fill; fill = true;
+    for (let i = 0; i < 14; i++) { ink = INKS[i % INKS.length]; add(mk(blobPts(rnd(80, W - 80), rnd(80, H - 80), rnd(30, 120), Math.round(rnd(8, 18))), true)); }
+    fill = keepFill; ink = INKS[0];
+  }
+  function scribblePts(cx, cy, r, n) {
+    const pts = []; let x = cx, y = cy, a = rnd(6);
+    for (let i = 0; i < n; i++) {
+      a += rnd(-1.4, 1.4); x += Math.cos(a) * r * 0.12; y += Math.sin(a) * r * 0.12;
+      x += (cx - x) * 0.06; y += (cy - y) * 0.06; pts.push([x, y]);
+    }
+    return pts;
+  }
+
+  // ---- pointer input
+  function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+  let scribbleState = null;
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    const [x, y] = pos(e);
+    if (tool === 'draw') current = { raw: [[x, y]] };
+    else if (tool === 'blob') add(mk(blobPts(x, y, S.size * rnd(0.6, 1.1), S.points), true));
+    else if (tool === 'spiral') add(mk(spiralPts(x, y, S.size), false));
+    else if (tool === 'star') add(mk(starPts(x, y, S.size * 0.8), true));
+    else if (tool === 'scribble') { scribbleState = { x, y, a: rnd(6) }; current = { raw: [[x, y]], scribble: true }; }
+    else if (tool === 'erase') erase(x, y);
+  });
+  cv.addEventListener('pointermove', e => {
+    const [x, y] = pos(e);
+    if (tool === 'erase' && e.buttons) erase(x, y);
+    if (!current) return;
+    if (current.scribble) {
+      const s = scribbleState;
+      for (let k = 0; k < 3; k++) {
+        s.a += rnd(-1.6, 1.6);
+        s.x += Math.cos(s.a) * S.size * 0.12 + (x - s.x) * 0.25; s.y += Math.sin(s.a) * S.size * 0.12 + (y - s.y) * 0.25;
+        current.raw.push([s.x, s.y]);
+      }
+    } else {
+      const last = current.raw[current.raw.length - 1];
+      if (Math.hypot(x - last[0], y - last[1]) > 3) current.raw.push([x, y]);
+    }
+  });
+  const finish = () => {
+    if (!current) return;
+    const raw = current.raw;
+    if (raw.length > 2) {
+      if (current.scribble) add(mk(raw, false, { smooth: Math.min(S.smooth / 100, 0.6) }));
+      else {
+        const start = raw[0], end = raw[raw.length - 1];
+        let len = 0; for (let i = 1; i < raw.length; i++) len += Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]);
+        const closed = Math.hypot(start[0] - end[0], start[1] - end[1]) < Math.max(60, len * 0.2);
+        const n = Math.max(4, Math.min(raw.length, Math.round(S.points * Math.max(1, len / 600))));
+        let pts = resample(raw, closed ? n + 1 : n);
+        if (closed) pts.pop();
+        add(mk(pts, closed));
+      }
+    }
+    current = null;
+  };
+  cv.addEventListener('pointerup', finish);
+  cv.addEventListener('pointercancel', finish);
+  function erase(x, y) {
+    const before = shapes.length;
+    shapes = shapes.filter(s => !s.pts.some(([px, py]) => Math.hypot(px - x, py - y) < 30));
+    if (shapes.length !== before) updateCount();
+  }
+
+  // ---- rendering
+  function live(s, time) {
+    return s.pts.map(([x, y], i) => {
+      const a = s.seed + i * 1.7, w = s.wobble;
+      return [x + Math.sin(time * (0.6 + s.speed * 3) + a) * w + Math.sin(time * 1.3 + a * 2.1) * w * 0.4,
+              y + Math.cos(time * (0.5 + s.speed * 3) + a * 1.3) * w + Math.cos(time * 1.1 + a * 0.7) * w * 0.4];
+    });
+  }
+  // Catmull-Rom → cubic bezier commands
+  function curve(pts, closed, tension) {
+    const n = pts.length, cmds = [];
+    if (n < 2) return cmds;
+    const k = tension / 6 * 1.0;
+    const P = i => closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))];
+    const segs = closed ? n : n - 1;
+    for (let i = 0; i < segs; i++) {
+      const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+      cmds.push([p1[0] + (p2[0] - p0[0]) * k, p1[1] + (p2[1] - p0[1]) * k, p2[0] - (p3[0] - p1[0]) * k, p2[1] - (p3[1] - p1[1]) * k, p2[0], p2[1]]);
+    }
+    return cmds;
+  }
+  function trace(ctx, pts, closed, tension) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (const c of curve(pts, closed, tension)) ctx.bezierCurveTo(...c);
+    if (closed) ctx.closePath();
+  }
+  const hatch = {};
+  function hatchFor(col) {
+    if (hatch[col]) return hatch[col];
+    const p = document.createElement('canvas'); p.width = p.height = 10;
+    const h = p.getContext('2d'); h.strokeStyle = col; h.lineWidth = 2;
+    h.beginPath(); h.moveTo(0, 10); h.lineTo(10, 0); h.moveTo(-5, 5); h.lineTo(5, -5); h.moveTo(5, 15); h.lineTo(15, 5); h.stroke();
+    return (hatch[col] = g.createPattern(p, 'repeat'));
+  }
+
+  function draw() {
+    g.fillStyle = '#f3f6ee'; g.fillRect(0, 0, W, H);
+    if (grid) {
+      g.strokeStyle = '#b9cdb0'; g.lineWidth = 1;
+      g.beginPath();
+      for (let x = 0; x <= W; x += 30) { g.moveTo(x + .5, 0); g.lineTo(x + .5, H); }
+      for (let y = 0; y <= H; y += 30) { g.moveTo(0, y + .5); g.lineTo(W, y + .5); }
+      g.stroke();
+      g.strokeStyle = '#8fae84'; g.beginPath();
+      for (let x = 0; x <= W; x += 150) { g.moveTo(x + .5, 0); g.lineTo(x + .5, H); }
+      for (let y = 0; y <= H; y += 150) { g.moveTo(0, y + .5); g.lineTo(W, y + .5); }
+      g.stroke();
+    }
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const s of shapes) {
+      const pts = live(s, t);
+      trace(g, pts, s.closed, s.smooth * 1.0 + 0.0001);
+      if (s.fill) { g.fillStyle = hatchFor(s.ink); g.fill(); }
+      g.strokeStyle = s.ink; g.lineWidth = s.weight; g.stroke();
+    }
+    if (current && current.raw.length > 1) {
+      g.strokeStyle = ink; g.lineWidth = S.weight; g.setLineDash([6, 6]);
+      g.beginPath(); current.raw.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+      if (mirror) { g.beginPath(); current.raw.forEach(([x, y], i) => i ? g.lineTo(W - x, y) : g.moveTo(W - x, y)); g.stroke(); }
+      g.setLineDash([]);
+    }
+    if (mirror) { g.strokeStyle = '#e8402e55'; g.lineWidth = 1; g.setLineDash([4, 8]); g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.stroke(); g.setLineDash([]); }
+  }
+
+  function exportSVG() {
+    const f = n => n.toFixed(1);
+    let body = '';
+    for (const s of shapes) {
+      const pts = live(s, t);
+      let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+      for (const c of curve(pts, s.closed, s.smooth + 0.0001)) d += ` C${c.map(f).join(' ')}`;
+      if (s.closed) d += 'Z';
+      body += `<path d="${d}" fill="${s.fill ? s.ink + '33' : 'none'}" stroke="${s.ink}" stroke-width="${s.weight}" stroke-linecap="round" stroke-linejoin="round"/>\n`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">\n<rect width="100%" height="100%" fill="#f3f6ee"/>\n${body}</svg>`;
+    Media.saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'blobby.svg');
+  }
+
+  // starter doodle so the page isn't empty
+  ink = INKS[0];
+  add(mk(scribblePts(W * 0.5, H * 0.5, 260, 160), false, { smooth: 0.6 }));
+  ink = INKS[1]; add(mk(blobPts(W * 0.25, H * 0.3, 110, 14), true, { fill: true }));
+  ink = INKS[2]; add(mk(spiralPts(W * 0.78, H * 0.68, 150), false));
+  ink = INKS[0];
+
+  let last = performance.now();
+  (function loop(now) {
+    if (!frozen) t += (now - last) / 1000;
+    last = now;
+    draw();
+    requestAnimationFrame(loop);
+  })(last);
+})();
+</script>
+</body>
+</html>

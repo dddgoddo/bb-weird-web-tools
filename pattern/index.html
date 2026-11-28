@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>磚紋 — 隨機磁磚圖案產生器</title>
+<meta name="description" content="用簡單的磁磚隨機拼出迷宮、曲線和幾何圖案，點一下就能轉動，可下載 SVG。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #ece7dc; color: #1d1d1d; font: 13px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 1fr 290px; height: 100vh; }
+  main { display: grid; place-items: center; padding: 28px; overflow: hidden; }
+  #art { width: min(100%, calc(100vh - 56px)); aspect-ratio: 1; box-shadow: 0 24px 60px #0003; border-radius: 6px; cursor: pointer; }
+  #art g.t { transition: transform .35s cubic-bezier(.5, 1.6, .5, 1); }
+  #art g.t:hover { opacity: .85; }
+  .side { background: #fffdf8; border-left: 2px solid #1d1d1d; padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .side h1 { margin: 0; font-size: 26px; display: flex; justify-content: space-between; align-items: baseline; }
+  .side h1 a { font-size: 12px; color: #777; text-decoration: none; font-weight: 400; }
+  .side p { margin: -8px 0 0; color: #777; }
+  .lab { font-size: 11px; letter-spacing: .12em; color: #888; margin-bottom: 6px; }
+  .styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .styles button { aspect-ratio: 1; border: 2px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; padding: 4px; display: grid; place-items: center; font-size: 10px; }
+  .styles button svg { width: 100%; height: 70%; }
+  .styles button.on { border-color: #1d1d1d; }
+  .r { display: grid; grid-template-columns: 56px 1fr 30px; gap: 8px; align-items: center; color: #555; }
+  .r output { text-align: right; }
+  input[type=range] { width: 100%; accent-color: #1d1d1d; }
+  .cols { display: flex; gap: 8px; align-items: center; color: #555; flex-wrap: wrap; }
+  input[type=color] { width: 34px; height: 28px; border: 2px solid #1d1d1d; border-radius: 6px; padding: 0; background: none; cursor: pointer; }
+  .pal { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pal button { display: flex; border: 2px solid #1d1d1d; border-radius: 6px; overflow: hidden; padding: 0; cursor: pointer; height: 22px; }
+  .pal i { width: 14px; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+  .btns button { border: 2px solid #1d1d1d; background: #fff; border-radius: 8px; padding: 9px; font: inherit; cursor: pointer; }
+  .btns button:hover, .btns .main, .btns .on { background: #1d1d1d; color: #fff; }
+  .btns .main { grid-column: 1 / -1; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; height: auto; } .side { border-left: 0; border-top: 2px solid #1d1d1d; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <main><svg id="art" xmlns="http://www.w3.org/2000/svg"></svg></main>
+  <div class="side">
+    <h1>磚紋 <a href="../">← 所有工具</a></h1>
+    <p>點任何一格就會轉動它</p>
+    <div><div class="lab">磁磚樣式</div><div class="styles" id="styles"></div></div>
+    <div class="r"><span>格數</span><input type="range" id="n" min="3" max="40" value="12"><output></output></div>
+    <div class="r"><span>線寬</span><input type="range" id="sw" min="2" max="50" value="16"><output></output></div>
+    <div class="r"><span>亮色比例</span><input type="range" id="acc" min="0" max="100" value="18"><output></output></div>
+    <div><div class="lab">配色</div><div class="pal" id="pal"></div></div>
+    <div class="cols">線 <input type="color" id="fg" value="#1d1d1d"> 底 <input type="color" id="bg" value="#f4efe4"> 亮色 <input type="color" id="ac" value="#ff5a36"></div>
+    <div class="btns">
+      <button class="main" id="svg">下載 SVG</button>
+      <button id="png">下載 PNG</button>
+      <button id="reroll">🎲 重新洗牌</button>
+      <button id="flip">自動翻轉</button>
+      <button id="wave">掀起波浪</button>
+    </div>
+  </div>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const art = $('art');
+  const NS = 'http://www.w3.org/2000/svg';
+  // each tile drawn inside a 100×100 box; rotations happen around the centre
+  const TILES = {
+    arcs: { name: '曲線', draw: (sw) => `<path d="M50 0 A50 50 0 0 1 0 50 M100 50 A50 50 0 0 0 50 100" fill="none" stroke="var(--fg)" stroke-width="${sw}" stroke-linecap="round"/>` },
+    maze: { name: '迷宮', draw: (sw) => `<path d="M0 0 L100 100" stroke="var(--fg)" stroke-width="${sw}" stroke-linecap="square"/>` },
+    tri: { name: '三角', draw: () => `<path d="M0 0 H100 L0 100Z" fill="var(--fg)"/>` },
+    quarter: { name: '四分圓', draw: () => `<path d="M0 0 H100 A100 100 0 0 1 0 100Z" fill="var(--fg)"/>` },
+    pipes: { name: '水管', draw: (sw) => `<path d="M50 0 V50 H100 M0 50 H${Math.max(0, 50 - sw * 1.2)}" stroke="var(--fg)" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+    half: { name: '半圓', draw: () => `<path d="M0 100 A50 50 0 0 1 100 100Z" fill="var(--fg)"/>` },
+    rings: { name: '圓圈', draw: (sw) => `<circle cx="0" cy="0" r="50" fill="none" stroke="var(--fg)" stroke-width="${sw}"/><circle cx="100" cy="100" r="50" fill="none" stroke="var(--fg)" stroke-width="${sw}"/>` },
+    mix: { name: '混搭', draw: null },
+  };
+  const MIXABLE = ['arcs', 'tri', 'quarter', 'half', 'maze'];
+  const PALS = [['#1d1d1d', '#f4efe4', '#ff5a36'], ['#0b3d91', '#f2f4ff', '#ffcc00'], ['#f4efe4', '#1d1d1d', '#ff3d8b'], ['#2d6a4f', '#d8f3dc', '#ff7b00'], ['#5b2a86', '#ffe8f4', '#00c2a8'], ['#ffffff', '#ff5a36', '#1d1d1d'], ['#3c2a21', '#e5d3b3', '#d5573b']];
+  let style = 'arcs', grid = [], flipTimer = null;
+
+  Object.entries(TILES).forEach(([k, t]) => {
+    const b = document.createElement('button'); b.dataset.s = k; if (k === style) b.classList.add('on');
+    const inner = t.draw ? t.draw(14) : TILES.arcs.draw(14) + '<g transform="translate(100 0)">' + TILES.tri.draw() + '</g>';
+    b.innerHTML = `<svg viewBox="${k === 'mix' ? '0 0 200 100' : '0 0 100 100'}" style="--fg:#1d1d1d;overflow:hidden">${inner}</svg>${t.name}`;
+    b.onclick = () => { style = k; document.querySelectorAll('#styles button').forEach(x => x.classList.toggle('on', x === b)); reroll(); };
+    $('styles').append(b);
+  });
+  PALS.forEach(p => { const b = document.createElement('button'); b.innerHTML = p.map(c => `<i style="background:${c}"></i>`).join(''); b.onclick = () => { [$('fg').value, $('bg').value, $('ac').value] = p; render(); }; $('pal').append(b); });
+  const P = {};
+  ['n', 'sw', 'acc'].forEach(id => { const el = $(id), o = el.parentElement.querySelector('output'); el.oninput = () => { P[id] = +el.value; o.textContent = el.value; id === 'sw' ? render() : reroll(); }; P[id] = +el.value; o.textContent = el.value; });
+  ['fg', 'bg', 'ac'].forEach(id => $(id).oninput = render);
+
+  function reroll() {
+    const n = P.n; grid = [];
+    for (let i = 0; i < n * n; i++) grid.push({ rot: (Math.random() * 4 | 0) * 90, type: style === 'mix' ? MIXABLE[Math.random() * MIXABLE.length | 0] : style, accent: Math.random() * 100 < P.acc });
+    render();
+  }
+  function render() {
+    const n = P.n, S = 100, sw = P.sw;
+    art.setAttribute('viewBox', `0 0 ${n * S} ${n * S}`);
+    let s = `<rect width="${n * S}" height="${n * S}" fill="${$('bg').value}"/>`;
+    grid.forEach((c, i) => {
+      const x = (i % n) * S, y = Math.floor(i / n) * S;
+      const col = c.accent ? $('ac').value : $('fg').value;
+      s += `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="0 0 100 100" overflow="hidden"><g class="t" data-i="${i}" style="--fg:${col};transform-origin:50px 50px;transform:rotate(${c.rot}deg)">${TILES[c.type].draw(sw)}<rect width="100" height="100" fill="transparent"/></g></svg>`;
+    });
+    art.innerHTML = s;
+  }
+  art.addEventListener('click', e => {
+    const g = e.target.closest('g.t'); if (!g) return;
+    const c = grid[+g.dataset.i]; c.rot += 90; g.style.transform = `rotate(${c.rot}deg)`;
+  });
+  function spin(i) { const c = grid[i]; c.rot += 90; const g = art.querySelector(`g.t[data-i="${i}"]`); if (g) g.style.transform = `rotate(${c.rot}deg)`; }
+  $('reroll').onclick = reroll;
+  $('flip').onclick = () => {
+    if (flipTimer) { clearInterval(flipTimer); flipTimer = null; $('flip').classList.remove('on'); return; }
+    $('flip').classList.add('on');
+    flipTimer = setInterval(() => { for (let k = 0; k < Math.max(1, grid.length / 40); k++) spin(Math.random() * grid.length | 0); }, 120);
+  };
+  $('wave').onclick = () => { const n = P.n; for (let d = 0; d < n * 2; d++) setTimeout(() => { for (let x = 0; x < n; x++) { const y = d - x; if (y >= 0 && y < n) spin(y * n + x); } }, d * 70); };
+
+  // Export: bake the rotations into plain SVG transforms so any editor opens it
+  function exportSVG() {
+    const n = P.n, S = 100;
+    let s = `<svg xmlns="${NS}" viewBox="0 0 ${n * S} ${n * S}" width="${n * S}" height="${n * S}"><rect width="100%" height="100%" fill="${$('bg').value}"/>`;
+    grid.forEach((c, i) => {
+      const x = (i % n) * S, y = Math.floor(i / n) * S, col = c.accent ? $('ac').value : $('fg').value;
+      s += `<svg x="${x}" y="${y}" width="${S}" height="${S}" viewBox="0 0 100 100" overflow="hidden"><g transform="rotate(${c.rot % 360} 50 50)">${TILES[c.type].draw(P.sw).replaceAll('var(--fg)', col)}</g></svg>`;
+    });
+    return s + '</svg>';
+  }
+  $('svg').onclick = () => Media.saveBlob(new Blob([exportSVG()], { type: 'image/svg+xml' }), 'pattern.svg');
+  $('png').onclick = () => {
+    const img = new Image(), url = URL.createObjectURL(new Blob([exportSVG()], { type: 'image/svg+xml' }));
+    img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 2000; c.getContext('2d').drawImage(img, 0, 0, 2000, 2000); Media.download(c, 'pattern.png'); URL.revokeObjectURL(url); };
+    img.src = url;
+  };
+  reroll();
+})();
+</script>
+</body>
+</html>

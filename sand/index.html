@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沙畫 — 用會流動的沙子畫畫</title>
+<meta name="description" content="倒沙、倒水、蓋牆，看彩色沙子慢慢堆成一幅風景。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #f6efe2; color: #3b2f22; font: 14px/1.4 ui-rounded, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header span { color: #8a7660; }
+  header a { margin-left: auto; color: #8a7660; text-decoration: none; }
+  .stage { flex: 1; display: grid; place-items: center; padding: 0 18px; min-height: 0; }
+  canvas { image-rendering: pixelated; width: min(calc(100vw - 36px), calc((100vh - 150px) * 1.444)); height: auto; border-radius: 14px; box-shadow: 0 20px 50px #6b4f2a33; cursor: crosshair; touch-action: none; background: #fffaf0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; padding: 14px; }
+  .pill { display: flex; gap: 4px; background: #fff; border-radius: 99px; padding: 4px; box-shadow: 0 2px 10px #6b4f2a1a; }
+  .pill button { border: 0; background: none; padding: 7px 13px; border-radius: 99px; font: inherit; color: inherit; cursor: pointer; }
+  .pill button.on { background: #3b2f22; color: #fff; }
+  .pill label { display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+  input[type=range] { width: 90px; accent-color: #c7793a; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header><h1>⏳ 沙畫</h1><span>按住滑鼠倒沙，顏色會自己慢慢變</span><a href="../">← 所有工具</a></header>
+  <div class="stage"><canvas id="c"></canvas></div>
+  <div class="bar">
+    <div class="pill" id="mat">
+      <button data-m="1" class="on">🏖️ 沙</button>
+      <button data-m="2">💧 水</button>
+      <button data-m="3">🪨 石牆</button>
+      <button data-m="4">🌱 種子</button>
+      <button data-m="0">🧽 橡皮擦</button>
+    </div>
+    <div class="pill" id="pal">
+      <button data-p="desert" class="on">沙漠</button>
+      <button data-p="rainbow">彩虹</button>
+      <button data-p="sunset">夕陽</button>
+      <button data-p="ocean">海洋</button>
+      <button data-p="candy">糖果</button>
+    </div>
+    <div class="pill"><label>筆刷 <input type="range" id="brush" min="1" max="14" value="4"></label><label>流量 <input type="range" id="flow" min="1" max="10" value="5"></label></div>
+    <div class="pill">
+      <button id="wind">🌬️ 起風</button>
+      <button id="clear">清空</button>
+      <button id="save">存成 PNG</button>
+    </div>
+  </div>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const W = 260, H = 180;
+  const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer);
+  const EMPTY = 0, SAND = 1, WATER = 2, STONE = 3, SEED = 4, PLANT = 5;
+  const type = new Uint8Array(W * H), color = new Uint32Array(W * H), moved = new Uint8Array(W * H);
+  const BG = 0xfff0faff; // ABGR of #fffaf0
+  const cl = v => Math.max(0, Math.min(255, v | 0));
+  const abgr = (r, g, b) => ((255 << 24) | (cl(b) << 16) | (cl(g) << 8) | cl(r)) >>> 0;
+  const PAL = {
+    desert: ['#e9c27a', '#d99a4e', '#c46f3a', '#f2d8a7', '#b5542f'],
+    rainbow: ['#ff5a5f', '#ffb84d', '#ffe66d', '#5fd38d', '#4cb6ff', '#9b7bff'],
+    sunset: ['#2d1e5a', '#7a2f7d', '#d14a6a', '#f57f4a', '#ffc65c'],
+    ocean: ['#073b4c', '#118ab2', '#06d6a0', '#a8e6cf', '#f1faee'],
+    candy: ['#ff9ecd', '#ffd1e8', '#b8e0ff', '#c6f7c3', '#fff3a3'],
+  };
+  let mat = SAND, pal = 'desert', hueT = 0, wind = 0, down = false, mx = 0, my = 0;
+  const hex = h => Media.hex(h);
+  function sandColor() {
+    const p = PAL[pal], t = (hueT / 600) % p.length, k = Math.floor(t), f = t - k;
+    const a = hex(p[k]), b = hex(p[(k + 1) % p.length]), n = (Math.random() - .5) * 26;
+    return abgr(a[0] + (b[0] - a[0]) * f + n, a[1] + (b[1] - a[1]) * f + n, a[2] + (b[2] - a[2]) * f + n);
+  }
+  const waterColor = () => abgr(70 + Math.random() * 20, 150 + Math.random() * 20, 230, 255);
+  const stoneColor = () => { const v = 90 + Math.random() * 30; return abgr(v, v * .95, v * .9); };
+
+  function paint(cx, cy) {
+    const r = +document.getElementById('brush').value, flow = +document.getElementById('flow').value / 10;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy > r * r) continue;
+      const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const i = y * W + x;
+      if (mat === EMPTY) { type[i] = EMPTY; continue; }
+      if (mat === STONE) { type[i] = STONE; color[i] = stoneColor(); continue; }
+      if (type[i] !== EMPTY || Math.random() > flow * 0.7) continue;
+      type[i] = mat;
+      color[i] = mat === SAND ? sandColor() : mat === WATER ? waterColor() : abgr(120, 90, 40);
+    }
+    hueT += 1;
+  }
+  const swap = (a, b) => { const t = type[a], c = color[a]; type[a] = type[b]; color[a] = color[b]; type[b] = t; color[b] = c; moved[b] = 1; };
+
+  function step() {
+    moved.fill(0);
+    for (let y = H - 2; y >= 0; y--) {
+      const ltr = Math.random() < .5;
+      for (let xx = 0; xx < W; xx++) {
+        const x = ltr ? xx : W - 1 - xx, i = y * W + x, t = type[i];
+        if (!t || t === STONE || t === PLANT || moved[i]) continue;
+        const below = i + W, d = Math.random() < .5 ? -1 : 1;
+        const can = (j, xx2) => xx2 >= 0 && xx2 < W && (type[j] === EMPTY || (t !== WATER && type[j] === WATER));
+        if (t === SAND || t === SEED) {
+          if (t === SEED && y < H - 1 && (type[below] === SAND) && Math.random() < .02) { type[i] = PLANT; color[i] = abgr(60, 160, 70); grow(x, y); continue; }
+          if (can(below, x)) swap(i, below);
+          else if (can(below + d, x + d)) swap(i, below + d);
+          else if (can(below - d, x - d)) swap(i, below - d);
+          else if (wind && Math.random() < .15 && can(i + wind, x + wind)) swap(i, i + wind);
+        } else if (t === WATER) {
+          if (type[below] === EMPTY) swap(i, below);
+          else if (x + d >= 0 && x + d < W && type[below + d] === EMPTY) swap(i, below + d);
+          else if (x + d >= 0 && x + d < W && type[i + d] === EMPTY) swap(i, i + d);
+          else if (x - d >= 0 && x - d < W && type[i - d] === EMPTY) swap(i, i - d);
+        }
+      }
+    }
+  }
+  function grow(x, y) {
+    let h = 4 + (Math.random() * 14) | 0, cx = x;
+    for (let k = 1; k <= h; k++) {
+      cx += Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) : 0;
+      const yy = y - k; if (yy < 0 || cx < 0 || cx >= W) break;
+      const i = yy * W + cx; if (type[i] && type[i] !== WATER) break;
+      type[i] = PLANT; color[i] = k === h ? abgr(255, 110 + Math.random() * 100, 160) : abgr(50 + k * 3, 140 + Math.random() * 40, 60);
+    }
+  }
+  function render() {
+    for (let i = 0; i < W * H; i++) px[i] = type[i] ? color[i] : BG;
+    g.putImageData(img, 0, 0);
+  }
+
+  const pos = e => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * W) | 0, ((e.clientY - r.top) / r.height * H) | 0]; };
+  cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); [mx, my] = pos(e); });
+  cv.addEventListener('pointermove', e => { [mx, my] = pos(e); });
+  addEventListener('pointerup', () => down = false);
+  document.querySelectorAll('#mat button').forEach(b => b.onclick = () => { mat = +b.dataset.m; document.querySelectorAll('#mat button').forEach(x => x.classList.toggle('on', x === b)); });
+  document.querySelectorAll('#pal button').forEach(b => b.onclick = () => { pal = b.dataset.p; document.querySelectorAll('#pal button').forEach(x => x.classList.toggle('on', x === b)); });
+  document.getElementById('clear').onclick = () => type.fill(0);
+  document.getElementById('wind').onclick = e => { wind = wind ? 0 : (Math.random() < .5 ? -1 : 1); e.target.classList.toggle('on', !!wind); };
+  document.getElementById('save').onclick = () => {
+    const big = document.createElement('canvas'); big.width = W * 6; big.height = H * 6;
+    const bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(cv, 0, 0, big.width, big.height);
+    Media.download(big, 'sand.png');
+  };
+
+  // starter dune
+  for (let x = 0; x < W; x++) { const h = 14 + Math.sin(x / 30) * 8 + Math.sin(x / 11) * 3; for (let y = H - 1; y > H - h; y--) { type[y * W + x] = SAND; hueT = (H - y) * 40; color[y * W + x] = sandColor(); } }
+  hueT = 0;
+  (function loop() { if (down) paint(mx, my); step(); step(); render(); requestAnimationFrame(loop); })();
+})();
+</script>
+</body>
+</html>

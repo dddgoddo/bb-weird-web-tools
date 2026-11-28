@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藉口產生器 — 永遠不缺理由</title>
+<meta name="description" content="遲到、沒交作業、不想出門、已讀不回……一鍵產生一個完全不可信的藉口。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🙇</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #fef3c7; color: #3f2d0c; font: 16px/1.6 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; }
+  .top { width: min(640px, 100%); display: flex; align-items: baseline; gap: 12px; }
+  .top h1 { margin: 0; font-size: 28px; }
+  .top a { margin-left: auto; color: #a07a2c; text-decoration: none; font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chips button { border: 2px solid #3f2d0c; background: #fff; border-radius: 99px; padding: 6px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .chips button.on { background: #3f2d0c; color: #fef3c7; }
+  .card { width: min(640px, 100%); background: #fff; border: 3px solid #3f2d0c; border-radius: 22px; padding: 32px 32px 24px; box-shadow: 8px 8px 0 #3f2d0c; position: relative; min-height: 230px; }
+  .card .q { font-size: 60px; line-height: 1; position: absolute; top: -10px; left: 18px; color: #f59e0b; font-family: Georgia, serif; }
+  #text { font-size: 22px; font-weight: 700; min-height: 110px; }
+  #text::after { content: "▍"; animation: blink 1s steps(1) infinite; color: #f59e0b; }
+  #text.done::after { content: ""; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .meter { margin-top: 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #7c5a1c; }
+  .meter .bar { flex: 1; height: 12px; background: #fde68a; border-radius: 99px; overflow: hidden; }
+  .meter .fill { height: 100%; background: #ef4444; width: 0; transition: width .8s cubic-bezier(.3, 1.5, .5, 1); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .actions button { border: 3px solid #3f2d0c; background: #f59e0b; color: #3f2d0c; padding: 12px 22px; border-radius: 14px; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #3f2d0c; }
+  .actions button:active { transform: translateY(4px); box-shadow: 0 1px 0 #3f2d0c; }
+  .actions .alt { background: #fff; }
+  label.chaos { display: flex; gap: 10px; align-items: center; color: #7c5a1c; font-size: 14px; }
+  input[type=range] { accent-color: #f59e0b; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #3f2d0c; color: #fef3c7; padding: 8px 16px; border-radius: 99px; opacity: 0; transition: .3s; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>🙇 藉口產生器</h1><a href="../">← 所有工具</a></div>
+  <div class="chips" id="cats">
+    <button data-c="late" class="on">⏰ 遲到</button>
+    <button data-c="homework">📚 沒交作業</button>
+    <button data-c="home">🛋️ 不想出門</button>
+    <button data-c="read">💬 已讀不回</button>
+    <button data-c="diet">🍰 破戒吃甜食</button>
+    <button data-c="gym">🏋️ 沒去健身房</button>
+  </div>
+  <div class="card"><span class="q">“</span><div id="text"></div>
+    <div class="meter">可信度 <div class="bar"><div class="fill" id="fill"></div></div> <span id="pct">0%</span></div>
+  </div>
+  <label class="chaos">離譜程度 <input type="range" id="chaos" min="0" max="3" value="1"> <span id="chaosL">有點扯</span></label>
+  <div class="actions">
+    <button id="go">🎲 再給我一個</button>
+    <button class="alt" id="copy">📋 複製</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const OPEN = ['真的很抱歉，', '我發誓這是真的：', '你絕對不會相信，', '先說，這完全不是我的錯。', '事情是這樣的，', '我只說一次，', '請你冷靜聽我說，'];
+  const WHO = ['我家的貓', '隔壁的阿伯', '一隻迷路的鴿子', '我的鬧鐘', '一個自稱來自未來的人', '我阿嬤', '捷運上的陌生人', '一台很有個性的公車', '我的影子', '一顆滾來滾去的橘子', '我家的掃地機器人', '樓下便利商店的店員', '一隻很有禮貌的蟑螂', '我前世的自己'];
+  const EVENT = {
+    late: ['把我的鞋子藏起來了', '突然開始跟我聊人生', '堅持要我陪它看完日出', '在門口擋住不讓我出門', '把我的悠遊卡吃掉了', '帶我繞了三圈才找到路', '把所有時鐘都調慢了二十分鐘'],
+    homework: ['把我的作業當成晚餐吃了', '把檔案存成了 .exe', '把我的筆電拿去當砧板', '把作業折成紙飛機飛走了', '說這份作業太完美，世界還沒準備好', '把整份報告改成注音文', '把作業拿去包了雞排'],
+    home: ['宣布今天是全國躺平日', '把我家的門封印了', '說外面的空氣今天不太新鮮', '預言我出門會踩到口香糖', '黏在我身上不肯下來', '讓我的棉被產生了奇怪的引力', '說今天出門會被路人說好話（太危險）'],
+    read: ['把我的手機設成了飛航模式', '把你的訊息翻譯成了文言文', '說回訊息會讓水逆加重', '偷偷用我的手機玩了整晚的遊戲', '把我的手指頭催眠了', '說要冷靜三天才能回', '把聊天室的字體調成了白色'],
+    diet: ['把蛋糕塞進我嘴裡就跑了', '說今天吃的熱量會自動退貨', '告訴我甜點是用空氣做的', '用蛋糕擋住了我回家的路', '說不吃的話蛋糕會很傷心', '把沙拉變成了布丁'],
+    gym: ['把健身房搬到了另一個城市', '說我的肌肉今天要放假', '把我的運動鞋綁成了蝴蝶結', '說流汗會讓靈魂變輕飄走', '在健身房門口跳了一段很長的舞', '把啞鈴全部換成了棉花糖'],
+  };
+  const EXTRA = ['，而且還下起了一場只下在我頭上的雨', '，然後全世界的紅燈同時亮起', '，接著我的手機自己唱起了國歌', '，同時有三隻貓在旁邊鼓掌', '，然後我被捲入了一場鄰居之間的猜拳大賽', '，而且那天的月亮看起來特別可疑', '，然後我不小心考上了魔法學校', '，接著一群鴿子幫我開了一場記者會'];
+  const CLOSE = ['所以我真的沒辦法。', '我已經盡力了。', '下次一定不會了（大概）。', '請原諒我，也原諒它。', '證據我晚點補給你。', '這件事我們就不要再提了。', '我現在還在處理善後。', '你可以問它，但它不會承認。'];
+  const CHAOS = ['還算正常', '有點扯', '很扯', '完全離譜'];
+  let cat = 'late', current = '', typing = null;
+  const pick = a => a[Math.random() * a.length | 0];
+
+  function generate() {
+    const chaos = +$('chaos').value;
+    let s = pick(OPEN) + pick(WHO) + pick(EVENT[cat]);
+    const extras = [...EXTRA].sort(() => Math.random() - .5).slice(0, chaos);
+    s += extras.join('') + '，' + pick(CLOSE);
+    current = s;
+    const pct = Math.max(1, Math.round(Math.random() * (60 - chaos * 18)));
+    $('fill').style.width = pct + '%'; $('pct').textContent = pct + '%';
+    type(s);
+  }
+  function type(s) {
+    clearInterval(typing); const el = $('text'); el.textContent = ''; el.classList.remove('done'); let i = 0;
+    const chars = [...s];
+    typing = setInterval(() => { el.textContent += chars[i++] || ''; if (i >= chars.length) { clearInterval(typing); el.classList.add('done'); } }, 32);
+  }
+  document.querySelectorAll('#cats button').forEach(b => b.onclick = () => { cat = b.dataset.c; document.querySelectorAll('#cats button').forEach(x => x.classList.toggle('on', x === b)); generate(); });
+  $('chaos').oninput = () => $('chaosL').textContent = CHAOS[$('chaos').value];
+  $('go').onclick = generate;
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(current); toast('已複製，祝你好運 🙏'); } catch { toast('複製失敗，請手動選取'); } };
+  addEventListener('keydown', e => { if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); generate(); } });
+  function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2000); }
+  generate();
+})();
+</script>
+</body>
+</html>

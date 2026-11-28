@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怪怪網頁工具箱</title>
+<meta name="description" content="十五個免費、有點怪、但很好玩的瀏覽器小工具：照片特效、抖色、字元畫、沙畫、光絲、扭字、顆粒漸層、泡泡紙、音樂格子、果凍字、名字怪獸、藉口產生器、今日籤⋯⋯">
+<meta property="og:title" content="怪怪網頁工具箱">
+<meta property="og:description" content="二十一個免費又有點怪的瀏覽器小工具，包含 3D 樣機、立體字、配色、作品集展廳。不用安裝、不用註冊，檔案不會上傳。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✺</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #f3efe6; color: #141414; font: 15px/1.6 "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-size: clamp(48px, 9vw, 112px); line-height: 1; letter-spacing: -0.03em; margin: 0 0 18px; font-weight: 900; }
+  h1 em { font-style: normal; display: inline-block; transform: rotate(-4deg); background: #141414; color: #f3efe6; padding: 0 .14em; border-radius: .08em; }
+  .lede { max-width: 560px; font-size: 18px; color: #444; margin: 0 0 40px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filters button { border: 2px solid #141414; background: none; border-radius: 99px; padding: 5px 14px; font: inherit; cursor: pointer; }
+  .filters button.on { background: #141414; color: #f3efe6; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  a.card { position: relative; display: block; border: 2px solid #141414; border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none; background: #fff; transition: transform .15s, box-shadow .15s; }
+  a.card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 #141414; }
+  a.card.hidden { display: none; }
+  a.card.big { grid-column: span 1; }
+  @media (min-width: 961px) { a.card.big canvas { height: 240px; } }
+  .card canvas { display: block; width: 100%; height: 200px; border-bottom: 2px solid #141414; }
+  .card .txt { padding: 14px 16px 16px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+  .card h2 { margin: 0; font-size: 22px; }
+  .card h2 small { font-size: 12px; color: #999; font-weight: 500; margin-left: 6px; }
+  .card p { margin: 2px 0 0; color: #555; font-size: 14px; }
+  .card .go { font-size: 22px; }
+  .new { position: absolute; top: 12px; left: 12px; background: #ff4b1f; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; border: 2px solid #141414; }
+  footer { margin-top: 48px; color: #777; font-size: 13px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>怪怪網頁<br><em>工具箱</em></h1>
+  <p class="lede">二十一個超簡單、但好玩到不太合理的瀏覽器小工具，還有一整區 3D 和設計系必備工具。免費、不用註冊，所有東西都在你的裝置上跑，檔案不會上傳。</p>
+
+  <div class="filters" id="filters">
+    <button data-f="all" class="on">全部</button>
+    <button data-f="3d">🧊 3D</button>
+    <button data-f="student">🎓 設計系必備</button>
+    <button data-f="photo">照片／影片</button>
+    <button data-f="draw">畫畫</button>
+    <button data-f="design">設計素材</button>
+    <button data-f="toy">互動玩具</button>
+    <button data-f="gen">沒用生成器</button>
+  </div>
+
+  <div class="grid">
+    <a class="card big" data-cat="3d student design" href="mockup/"><span class="new">NEW · 3D</span><canvas data-demo="mockup"></canvas>
+      <div class="txt"><div><h2>樣機工作室</h2><p>上傳作品，套到海報、書、手機、包裝、馬克杯的 3D Mockup</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="3d student" href="gallery/"><span class="new">NEW · 3D</span><canvas data-demo="gallery"></canvas>
+      <div class="txt"><div><h2>作品集展廳</h2><p>把作品掛進一座可以走進去逛的 3D 美術館</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d student design" href="type3d/"><span class="new">NEW · 3D</span><canvas data-demo="type3d"></canvas>
+      <div class="txt"><div><h2>立體字</h2><p>中英文都能用的 3D 文字產生器</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d student design" href="palette3d/"><span class="new">NEW · 3D</span><canvas data-demo="palette3d"></canvas>
+      <div class="txt"><div><h2>配色宇宙</h2><p>3D 色彩空間配色＋對比檢查＋色盲模擬</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d student design" href="head/"><span class="new">NEW · 3D</span><canvas data-demo="head"></canvas>
+      <div class="txt"><div><h2>3D 頭像主視覺</h2><p>鉻金屬、抖色、粒子爆散的網站首頁模板</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d toy" href="jellyisle/"><span class="new">NEW · 3D</span><canvas data-demo="jellyisle"></canvas>
+      <div class="txt"><div><h2>果凍小島</h2><p>封在果凍裡的小島，會晃、會起漣漪</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="photo" href="fxbox/"><canvas data-demo="fx"></canvas>
+      <div class="txt"><div><h2>fxbox<small>特效盒</small></h2><p>照片與影片的特效遊樂場</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="photo student" href="onebit/"><canvas data-demo="dither"></canvas>
+      <div class="txt"><div><h2>onebit<small>一位元</small></h2><p>把照片變成顆粒感的抖色點陣圖</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="photo" href="glyph/"><canvas data-demo="ascii"></canvas>
+      <div class="txt"><div><h2>glyph<small>字元畫</small></h2><p>圖片和影片變成 ASCII 字元藝術</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="draw" href="blobby/"><canvas data-demo="blob"></canvas>
+      <div class="txt"><div><h2>blobby<small>泡泡素描</small></h2><p>畫出會呼吸的怪怪有機形狀</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="draw" href="sand/"><canvas data-demo="sand"></canvas>
+      <div class="txt"><div><h2>沙畫</h2><p>倒沙、倒水、種花，堆出一片風景</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="draw" href="silk/"><canvas data-demo="silk"></canvas>
+      <div class="txt"><div><h2>絲光</h2><p>隨手一畫就變成對稱的發光絲線</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="design student" href="warp/"><canvas data-demo="warp"></canvas>
+      <div class="txt"><div><h2>扭字</h2><p>把文字扭曲、融化成怪怪海報</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="design student" href="grain/"><canvas data-demo="grain"></canvas>
+      <div class="txt"><div><h2>顆粒漸層</h2><p>會流動的顆粒感漸層背景</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="design student" href="pattern/"><canvas data-demo="pattern"></canvas>
+      <div class="txt"><div><h2>磚紋</h2><p>隨機磁磚拼出迷宮與幾何圖案</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="toy" href="bubble/"><canvas data-demo="bubble"></canvas>
+      <div class="txt"><div><h2>泡泡紙</h2><p>捏不完的氣泡紙，有聲音</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="toy" href="tone/"><canvas data-demo="tone"></canvas>
+      <div class="txt"><div><h2>音階格子</h2><p>隨便點格子，就會變成好聽的音樂</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="toy" href="jelly/"><canvas data-demo="jelly"></canvas>
+      <div class="txt"><div><h2>果凍字</h2><p>可以戳、可以丟的 Q 彈文字</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="gen" href="monster/"><canvas data-demo="monster"></canvas>
+      <div class="txt"><div><h2>名字怪獸</h2><p>你的名字會變成哪隻像素怪獸？</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="gen" href="excuse/"><canvas data-demo="excuse"></canvas>
+      <div class="txt"><div><h2>藉口產生器</h2><p>遲到、已讀不回，永遠不缺理由</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="gen" href="fortune/"><canvas data-demo="fortune"></canvas>
+      <div class="txt"><div><h2>今日籤</h2><p>搖一支完全不準的籤</p></div><span class="go">↗</span></div></a>
+  </div>
+
+  <footer>做好玩的 · 你在這裡打開的東西都不會離開你的瀏覽器</footer>
+</div>
+
+<script>
+document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('a.card').forEach(c => c.classList.toggle('hidden', b.dataset.f !== 'all' && !c.dataset.cat.split(' ').includes(b.dataset.f)));
+  dispatchEvent(new Event('resize'));
+});
+
+/* animated previews on each card */
+(() => {
+  const demos = [...document.querySelectorAll('canvas[data-demo]')];
+  const fit = c => { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d); };
+  demos.forEach(fit); addEventListener('resize', () => demos.forEach(fit));
+
+  const sandCols = {};
+  const draw = {
+    fx(g, w, h, t) {
+      const grd = g.createLinearGradient(0, 0, w, h);
+      grd.addColorStop(0, '#0a14ff'); grd.addColorStop(.5 + Math.sin(t) * .2, '#ff1f3d'); grd.addColorStop(1, '#fff04a');
+      g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 90; i++) {
+        const x = (i * 97.3 % w), y = (i * 53.7 + t * 40) % h, r = 6 + (i % 5) * 4;
+        g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke();
+      }
+    },
+    dither(g, w, h, t) {
+      g.fillStyle = '#f2f0ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#111';
+      const s = 6, M = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+      for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) {
+        const dx = x - w / 2 - Math.cos(t) * w * .15, dy = y - h / 2 - Math.sin(t * 1.3) * h * .15;
+        const v = Math.min(1, Math.hypot(dx, dy) / (h * .7));
+        if (v > (M[(y / s) % 4][(x / s) % 4] + .5) / 16) g.fillRect(x, y, s, s);
+      }
+    },
+    blob(g, w, h, t) {
+      g.fillStyle = '#f3f6ee'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#c8d9c0'; g.lineWidth = 1; g.beginPath();
+      for (let x = 0; x < w; x += 24) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = 0; y < h; y += 24) { g.moveTo(0, y); g.lineTo(w, y); } g.stroke();
+      [['#111', .5, .5, .32], ['#e8402e', .25, .35, .18], ['#2853d6', .78, .62, .2]].forEach(([c, cx, cy, r], k) => {
+        g.strokeStyle = c; g.lineWidth = 5; g.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const a = i / 64 * Math.PI * 2, rr = h * r * (1 + .18 * Math.sin(a * 3 + t * 1.5 + k) + .1 * Math.sin(a * 5 - t * 2));
+          const x = w * cx + Math.cos(a) * rr, y = h * cy + Math.sin(a) * rr;
+          i ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      });
+    },
+    ascii(g, w, h, t) {
+      g.fillStyle = '#05060a'; g.fillRect(0, 0, w, h);
+      const set = ' .:-=+*#%@', s = 14 * (w / 500);
+      g.font = `${s * 1.3}px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let y = s; y < h; y += s * 1.4) for (let x = s / 2; x < w; x += s * .9) {
+        const v = (Math.sin(x * .02 + t) + Math.cos(y * .03 - t * .8) + 2) / 4;
+        g.fillStyle = `hsl(${190 + v * 120},100%,${40 + v * 30}%)`;
+        g.fillText(set[Math.floor(v * set.length * .999)], x, y);
+      }
+    },
+    sand(g, w, h, t) {
+      g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h);
+      const s = Math.max(3, w / 110), cols = ['#e9c27a', '#d99a4e', '#c46f3a', '#f2d8a7', '#b5542f'];
+      for (let x = 0; x < w; x += s) {
+        const base = h * .55 + Math.sin(x / w * 6 + 1) * h * .1 + Math.sin(x / w * 17) * h * .03;
+        for (let y = h; y > base; y -= s) { const band = Math.floor((h - y) / (h * .08) + Math.sin(x * .02) * 1.5); g.fillStyle = cols[((band % 5) + 5) % 5]; g.fillRect(x, y - s, s, s); }
+      }
+      g.fillStyle = '#c46f3a';
+      for (let i = 0; i < 40; i++) { const x = w * .5 + Math.sin(i * 3.1) * 8, y = ((t * 120 + i * 9) % (h * .55)); g.fillRect(x, y, s, s); }
+    },
+    silk(g, w, h, t) {
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.2;
+      const cx = w / 2, cy = h / 2;
+      for (let k = 0; k < 6; k++) for (let j = 0; j < 14; j++) {
+        g.strokeStyle = `hsla(${(t * 30 + j * 12) % 360},90%,65%,.35)`; g.beginPath();
+        for (let i = 0; i < 40; i++) {
+          const r = i * h * .012 + j * 2, a = k * Math.PI / 3 + Math.sin(i * .15 + t + j * .1) * .6;
+          const x = cx + Math.cos(a) * r * 1.3, y = cy + Math.sin(a) * r;
+          i ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        g.stroke();
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+    warp(g, w, h, t) {
+      g.fillStyle = '#ff4b1f'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#111'; g.font = `900 ${h * .42}px "PingFang TC","Microsoft JhengHei",sans-serif`; g.textBaseline = 'middle';
+      const txt = '扭字扭字', step = w / 60;
+      for (let x = 0; x < w; x += step) {
+        g.save(); g.beginPath(); g.rect(x, 0, step + 1, h); g.clip();
+        g.translate(0, Math.sin(x / w * 6 + t * 2) * h * .12);
+        g.fillText(txt, w * .04, h / 2); g.restore();
+      }
+    },
+    grain(g, w, h, t) {
+      const cols = ['#ff5f6d', '#ffc371', '#6a5af9', '#ff9ad5'];
+      g.fillStyle = '#2b1055'; g.fillRect(0, 0, w, h);
+      cols.forEach((c, i) => {
+        const x = w * (.5 + .35 * Math.sin(t * .5 + i * 1.7)), y = h * (.5 + .35 * Math.cos(t * .4 + i * 2.3)), r = w * .45;
+        const grd = g.createRadialGradient(x, y, 0, x, y, r); grd.addColorStop(0, c); grd.addColorStop(1, c + '00');
+        g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      });
+      for (let i = 0; i < w * h / 40; i++) { g.fillStyle = Math.random() < .5 ? '#ffffff18' : '#00000018'; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+    },
+    pattern(g, w, h, t) {
+      g.fillStyle = '#f4efe4'; g.fillRect(0, 0, w, h);
+      const s = h / 5; g.lineWidth = s * .16; g.lineCap = 'round';
+      for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) {
+        const k = Math.floor(Math.sin(x * 12.9 + y * 78.2) * 43758) & 1, flip = (Math.floor(t * 1.5 + (x + y) / s * .5)) & 1;
+        g.strokeStyle = (x / s + y / s) % 7 === 0 ? '#ff5a36' : '#1d1d1d';
+        g.beginPath();
+        if (k ^ flip) { g.arc(x, y, s / 2, 0, Math.PI / 2); g.moveTo(x + s, y + s / 2); g.arc(x + s, y + s, s / 2, -Math.PI / 2, Math.PI, true); }
+        else { g.arc(x + s, y, s / 2, Math.PI / 2, Math.PI); g.moveTo(x + s / 2, y + s); g.arc(x, y + s, s / 2, 0, -Math.PI / 2, true); }
+        g.stroke();
+      }
+    },
+    bubble(g, w, h, t) {
+      g.fillStyle = '#d6eef9'; g.fillRect(0, 0, w, h);
+      const s = h / 4;
+      for (let y = 0; y < 4; y++) for (let x = 0; x < w / s; x++) {
+        const cx = x * s + s / 2, cy = y * s + s / 2, popped = ((x * 7 + y * 3) % 11) < ((t * 2) % 11);
+        const grd = g.createRadialGradient(cx - s * .12, cy - s * .15, 1, cx, cy, s * .42);
+        grd.addColorStop(0, popped ? '#c4e3f2' : '#ffffff'); grd.addColorStop(1, popped ? '#b5d9ea' : '#9fcde5');
+        g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, s * (popped ? .36 : .42), 0, 7); g.fill();
+      }
+    },
+    tone(g, w, h, t) {
+      g.fillStyle = '#0b0b14'; g.fillRect(0, 0, w, h);
+      const C = 16, R = 8, cw = w / C, ch = h / R, col = Math.floor(t * 6) % C;
+      for (let x = 0; x < C; x++) for (let y = 0; y < R; y++) {
+        const on = ((x * 5 + y * 3) % 7 === 0) || (y === (x * 3) % R);
+        g.fillStyle = on ? (x === col ? '#fff' : '#b9bdff') : (x === col ? '#23233d' : '#1a1a2e');
+        g.beginPath(); g.roundRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4, 4); g.fill();
+      }
+    },
+    jelly(g, w, h, t) {
+      g.fillStyle = '#fff4e8'; g.fillRect(0, 0, w, h);
+      const cols = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c'], txt = 'Q彈果凍';
+      g.font = `900 ${h * .4}px "PingFang TC","Microsoft JhengHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      [...txt].forEach((c, i) => {
+        const x = w * (.2 + i * .2), y = h * .5 + Math.sin(t * 4 + i) * h * .08, s = 1 + Math.sin(t * 8 + i * 2) * .08;
+        g.save(); g.translate(x, y); g.scale(s, 2 - s); g.lineWidth = h * .03; g.strokeStyle = '#4a2c1d'; g.strokeText(c, 0, 0); g.fillStyle = cols[i]; g.fillText(c, 0, 0); g.restore();
+      });
+    },
+    monster(g, w, h, t) {
+      g.fillStyle = '#2a1f4a'; g.fillRect(0, 0, w, h);
+      const P = h / 14, ox = w / 2 - 5 * P, oy = h * .12 + Math.sin(t * 3) * P * .4;
+      const M = ['0011111100', '0111111110', '1112211221', '1113211321', '1111111111', '1114444111', '0111111110', '0110000110'];
+      M.forEach((row, y) => [...row].forEach((v, x) => { if (v === '0') return; g.fillStyle = { 1: '#7c5cff', 2: '#fff', 3: '#111', 4: '#2a0f1f' }[v]; g.fillRect(ox + x * P, oy + y * P * 1.3, P + .5, P * 1.3 + .5); }));
+    },
+    excuse(g, w, h, t) {
+      g.fillStyle = '#fef3c7'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#fff'; g.strokeStyle = '#3f2d0c'; g.lineWidth = 3; g.beginPath(); g.roundRect(w * .08, h * .18, w * .84, h * .62, 16); g.fill(); g.stroke();
+      const txt = '我家的貓把作業當成晚餐吃了⋯⋯', n = Math.floor(t * 8) % (txt.length + 12);
+      g.fillStyle = '#3f2d0c'; g.font = `700 ${h * .09}px "PingFang TC","Microsoft JhengHei",sans-serif`; g.textBaseline = 'middle';
+      g.fillText(txt.slice(0, n), w * .13, h * .45);
+      g.fillStyle = '#fde68a'; g.fillRect(w * .13, h * .62, w * .6, h * .05); g.fillStyle = '#ef4444'; g.fillRect(w * .13, h * .62, w * .6 * (.1 + .05 * Math.sin(t * 3)), h * .05);
+    },
+    fortune(g, w, h, t) {
+      const grd = g.createRadialGradient(w / 2, h * .3, 10, w / 2, h / 2, w * .7); grd.addColorStop(0, '#a3221f'); grd.addColorStop(1, '#5c0d10');
+      g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      g.save(); g.translate(w / 2, h * .95); g.rotate(Math.sin(t * 14) * .12 * (Math.sin(t) > 0 ? 1 : 0));
+      g.fillStyle = '#e8b98a'; for (let i = 0; i < 7; i++) g.fillRect(-h * .18 + i * h * .055, -h * .85, h * .03, h * .3);
+      g.fillStyle = '#b06a2c'; g.fillRect(-h * .22, -h * .6, h * .44, h * .6);
+      g.fillStyle = '#fbe9c6'; g.font = `700 ${h * .2}px "Songti TC","PMingLiU",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('籤', 0, -h * .3);
+      g.restore();
+    },
+    mockup(g, w, h, t) {
+      g.fillStyle = '#e9e4dc'; g.fillRect(0, 0, w, h);
+      g.save(); g.translate(w * .5, h * .55); g.transform(1, -.12, Math.sin(t * .6) * .25, 1, 0, 0);
+      g.fillStyle = '#00000022'; g.fillRect(-h * .3 + 14, -h * .38 + 14, h * .6, h * .8);
+      const grd = g.createLinearGradient(-h * .3, -h * .4, h * .3, h * .4); grd.addColorStop(0, '#ff5b2e'); grd.addColorStop(1, '#ffb13b');
+      g.fillStyle = '#1d1d1d'; g.fillRect(-h * .3 - 6, -h * .38 - 6, h * .6 + 12, h * .8 + 12); g.fillStyle = grd; g.fillRect(-h * .3, -h * .38, h * .6, h * .8);
+      g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(h * .08, -h * .12, h * .14, 0, 7); g.fill(); g.restore();
+    },
+    gallery(g, w, h, t) {
+      g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, w, h);
+      const cx = w / 2 + Math.sin(t * .5) * 20, cy = h * .45;
+      g.strokeStyle = '#333'; g.lineWidth = 1;
+      for (let i = 1; i < 9; i++) { const k = Math.pow(.72, i), z = (t * .6) % 1; const kk = k * Math.pow(.72, -z);
+        g.strokeRect(cx - w * .6 * kk, cy - h * .6 * kk, w * 1.2 * kk, h * 1.2 * kk);
+        g.fillStyle = '#fff'; g.fillRect(cx - w * .5 * kk, cy - h * .57 * kk, w * kk, 2);
+        g.fillStyle = ['#ff5b2e', '#2346ff', '#c8ff3d', '#ff7ac8'][i % 4]; const s = h * .35 * kk; g.fillRect(cx - w * .6 * kk + 4, cy - s * .7, s * .12, s); g.fillRect(cx + w * .6 * kk - 4 - s * .12, cy - s * .7, s * .12, s); }
+    },
+    type3d(g, w, h, t) {
+      g.fillStyle = '#f2ece1'; g.fillRect(0, 0, w, h);
+      g.font = `900 ${h * .42}px "PingFang TC","Microsoft JhengHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const dx = Math.cos(t) * .9 + 1.2, dy = Math.sin(t) * .5 + 1;
+      for (let i = 22; i > 0; i--) { g.fillStyle = `rgb(${200 - i * 4},${40 + i},${20})`; g.fillText('立體', w / 2 + i * dx, h / 2 + i * dy); }
+      g.fillStyle = '#fff'; g.fillText('立體', w / 2, h / 2);
+    },
+    palette3d(g, w, h, t) {
+      g.fillStyle = '#0e0e12'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 400; i++) { const a = i * 2.399 + t * .3, r = Math.sqrt(i / 400) * h * .4, y = ((i * 37) % 100) / 100;
+        g.fillStyle = `hsla(${(i * 2.399 * 57.3) % 360},${r / (h * .4) * 100}%,${30 + y * 50}%,.7)`; g.fillRect(w / 2 + Math.cos(a) * r * 1.4, h * .5 + Math.sin(a) * r * .45 - (y - .5) * h * .5, 2, 2); }
+      ['#ff5f6d', '#ffc371', '#6a5af9', '#2bd2c6', '#f7f7f7'].forEach((c, i) => { const a = i * 1.25 + t * .3; g.fillStyle = c; g.beginPath(); g.arc(w / 2 + Math.cos(a) * h * .45, h * .5 + Math.sin(a) * h * .16, h * .07, 0, 7); g.fill(); });
+    },
+    head(g, w, h, t) {
+      g.fillStyle = '#1f3dff'; g.fillRect(0, 0, w, h);
+      const s = 7, cx = w / 2 + Math.sin(t * .6) * 10;
+      for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) {
+        const nx = (x - cx) / (h * .26), ny = (y - h * .42) / (h * .34);
+        let v = 1 - (nx * nx + ny * ny); if (y > h * .68) v = Math.max(v, 1 - Math.pow((x - cx) / (h * .55), 2) - .2);
+        if (v <= 0) continue; const l = Math.max(.1, v * (.6 + .4 * Math.sin(nx * 2 + t * .6)));
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, s * .5 * Math.sqrt(l), 0, 7); g.fill();
+      }
+    },
+    jellyisle(g, w, h, t) {
+      const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#ffe9d6'); grd.addColorStop(1, '#d6e4ff'); g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      const cx = w / 2, cy = h * .45, s = h * .3, sk = Math.sin(t * 3) * s * .06;
+      // jelly block (two visible faces + top)
+      g.fillStyle = '#7fe3e8cc'; g.beginPath(); g.moveTo(cx - s * 1.8 + sk, cy); g.lineTo(cx + sk, cy + s * .9); g.lineTo(cx, cy + s * 1.9); g.lineTo(cx - s * 1.8, cy + s); g.fill();
+      g.fillStyle = '#5ccfd6cc'; g.beginPath(); g.moveTo(cx + sk, cy + s * .9); g.lineTo(cx + s * 1.8 + sk, cy); g.lineTo(cx + s * 1.8, cy + s); g.lineTo(cx, cy + s * 1.9); g.fill();
+      g.fillStyle = '#b4f1f3'; g.beginPath(); g.moveTo(cx + sk, cy - s * .9); g.lineTo(cx + s * 1.8 + sk, cy); g.lineTo(cx + sk, cy + s * .9); g.lineTo(cx - s * 1.8 + sk, cy); g.fill();
+      g.fillStyle = '#7cc56a'; g.beginPath(); g.ellipse(cx + sk, cy - s * .2, s * .6, s * .3, 0, 0, 7); g.fill();
+      [['#e2574c', -.2], ['#3f7fd6', .15], ['#ffd84a', .3]].forEach(([c, o]) => { g.fillStyle = c; g.fillRect(cx + sk + o * s * 1.4, cy - s * .55, s * .16, s * .18); });
+    },
+  };
+  (function loop(now) {
+    const t = now / 1000;
+    demos.forEach(c => { if (c.offsetParent) draw[c.dataset.demo](c.getContext('2d'), c.width, c.height, t); });
+    requestAnimationFrame(loop);
+  })(0);
+})();
+</script>
+</body>
+</html>

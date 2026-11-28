@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配色宇宙 — 在 3D 色彩空間裡配色</title>
+<meta name="description" content="在 3D 的 HSL 色彩空間裡看見你的配色。和諧規則、鎖定、對比檢查、色盲模擬、匯出 CSS，一次搞定。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0e12; color: #eee; font: 13px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  canvas#gl { position: fixed; left: 0; top: 0; width: calc(100vw - 300px); height: calc(100vh - 150px); }
+  .top { position: fixed; top: 16px; left: 20px; display: flex; gap: 12px; align-items: baseline; }
+  .top h1 { margin: 0; font-size: 22px; }
+  .top span { color: #888; }
+  .side { position: fixed; right: 0; top: 0; bottom: 150px; width: 300px; border-left: 1px solid #222; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: #121217; }
+  .side a { color: #888; text-decoration: none; align-self: flex-end; }
+  .lab { font-size: 11px; letter-spacing: .12em; color: #777; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { border: 1px solid #333; background: #1b1b22; color: #ccc; border-radius: 99px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  .chips button.on { background: #fff; color: #111; border-color: #fff; }
+  .btn { border: 0; background: #fff; color: #111; border-radius: 10px; padding: 10px; font: inherit; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn.soft { background: #1f1f27; color: #ddd; font-weight: 400; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 11px; }
+  td { text-align: center; padding: 0; }
+  td div { margin: 2px; border-radius: 6px; padding: 6px 0; font-weight: 700; }
+  td small { display: block; font-weight: 400; font-size: 9px; opacity: .85; }
+  .swatches { position: fixed; left: 0; right: 0; bottom: 0; height: 150px; display: flex; }
+  .sw { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; cursor: pointer; transition: flex .3s; }
+  .sw:hover { flex: 1.25; }
+  .sw .hex { font: 700 18px/1 ui-monospace, Consolas, monospace; letter-spacing: .03em; }
+  .sw .name { font-size: 11px; opacity: .75; margin-top: 4px; }
+  .sw .tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; opacity: 0; transition: opacity .2s; }
+  .sw:hover .tools { opacity: 1; }
+  .sw .tools button, .sw .tools label { border: 0; background: #0000002a; color: inherit; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; font-size: 14px; display: grid; place-items: center; }
+  .sw.locked .tools { opacity: 1; }
+  .sw input[type=color] { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+  .hint { position: fixed; left: 20px; bottom: 162px; color: #777; font-size: 12px; }
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #fff; color: #111; padding: 8px 16px; border-radius: 99px; opacity: 0; transition: .3s; z-index: 5; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 800px) { canvas#gl { width: 100vw; height: 45vh; } .side { top: 45vh; width: 100vw; border: 0; bottom: 150px; } .hint { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="top"><h1>🎨 配色宇宙</h1><span>你的配色，在 HSL 色彩空間裡的位置</span></div>
+<div class="hint">空白鍵：換一組 · 點色塊：複製色碼 · 🔒 鎖住喜歡的顏色 · 拖曳旋轉色彩空間</div>
+<div class="side">
+  <a href="../">← 所有工具</a>
+  <div><div class="lab">配色規則</div><div class="chips" id="rules">
+    <button data-r="analog" class="on">類比色</button><button data-r="comp">互補色</button><button data-r="triad">三角色</button>
+    <button data-r="split">分裂互補</button><button data-r="square">四方色</button><button data-r="mono">單色</button><button data-r="random">隨機</button>
+  </div></div>
+  <div><div class="lab">氛圍</div><div class="chips" id="moods">
+    <button data-m="any" class="on">不限</button><button data-m="pastel">粉嫩</button><button data-m="vivid">鮮豔</button><button data-m="earth">大地</button><button data-m="dark">暗黑</button><button data-m="neon">霓虹</button>
+  </div></div>
+  <button class="btn" id="gen">🎲 產生新配色（空白鍵）</button>
+  <div><div class="lab">色盲模擬</div><div class="chips" id="cb">
+    <button data-c="none" class="on">正常</button><button data-c="protan">紅色盲</button><button data-c="deutan">綠色盲</button><button data-c="tritan">藍色盲</button><button data-c="gray">灰階</button>
+  </div></div>
+  <div><div class="lab">文字對比檢查（WCAG）</div><table id="contrast"></table></div>
+  <div class="row"><button class="btn soft" id="css">複製 CSS 變數</button><button class="btn soft" id="png">下載色票 PNG</button></div>
+  <div class="row"><button class="btn soft" id="share">🔗 分享網址</button><button class="btn soft" id="spin">停止旋轉</button></div>
+</div>
+<div class="swatches" id="swatches"></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setClearColor('#0e0e12');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, .1, 100); camera.position.set(6.5, 4.2, 6.5);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = .8; controls.enablePan = false; controls.minDistance = 4; controls.maxDistance = 18;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 1.4)); const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(4, 6, 3); scene.add(dl);
+
+/* ---------- the HSL cylinder as a point cloud ---------- */
+const R = 2.2, HH = 3.6;
+{
+  const pts = [], cols = [], c = new THREE.Color();
+  for (let i = 0; i < 9000; i++) {
+    const h = Math.random(), s = Math.sqrt(Math.random()), l = Math.random();
+    const a = h * Math.PI * 2; pts.push(Math.cos(a) * s * R, (l - .5) * HH, Math.sin(a) * s * R);
+    c.setHSL(h, s, l, THREE.SRGBColorSpace); cols.push(c.r, c.g, c.b);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: .035, vertexColors: true, transparent: true, opacity: .55, depthWrite: false })));
+  const ringMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .15 });
+  [-.5, 0, .5].forEach(y => { const r = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 96 }, (_, i) => new THREE.Vector3(Math.cos(i / 96 * Math.PI * 2) * R, y * HH, Math.sin(i / 96 * Math.PI * 2) * R))), ringMat); scene.add(r); });
+  const axis = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -HH / 2 - .3, 0), new THREE.Vector3(0, HH / 2 + .3, 0)]), ringMat); scene.add(axis);
+}
+// axis labels as sprites
+function label(text, pos) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '28px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillStyle = '#888'; g.textAlign = 'center'; g.fillText(text, 128, 40);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(1.6, .4, 1); s.position.copy(pos); scene.add(s);
+}
+label('亮', new THREE.Vector3(0, HH / 2 + .6, 0)); label('暗', new THREE.Vector3(0, -HH / 2 - .6, 0)); label('飽和 →', new THREE.Vector3(R + .4, -HH / 2 - .2, 0));
+
+/* ---------- palette spheres ---------- */
+const N = 5;
+const balls = [], stems = [];
+for (let i = 0; i < N; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(.26, 32, 20), new THREE.MeshStandardMaterial({ roughness: .25, metalness: .05 })); scene.add(m); balls.push(m);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.34, .015, 8, 48), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .8 })); m.add(ring); m.userData.ring = ring;
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#fff', transparent: true, opacity: .35 })); scene.add(line); stems.push(line);
+}
+
+/* ---------- palette logic ---------- */
+let rule = 'analog', mood = 'any', cbMode = 'none';
+let pal = Array.from({ length: N }, () => ({ h: 0, s: .5, l: .5, locked: false }));
+const RULES = {
+  analog: [-40, -20, 0, 20, 40], comp: [0, 0, 180, 180, 15], triad: [0, 120, 240, 0, 120], split: [0, 150, 210, 0, 30],
+  square: [0, 90, 180, 270, 0], mono: [0, 0, 0, 0, 0],
+};
+const MOODS = {
+  any: [[.45, .9], [.18, .88]], pastel: [[.4, .75], [.72, .9]], vivid: [[.75, 1], [.45, .62]], earth: [[.2, .5], [.25, .7]], dark: [[.3, .7], [.08, .38]], neon: [[.9, 1], [.5, .62]],
+};
+const rnd = (a, b) => a + Math.random() * (b - a);
+function generate() {
+  const base = Math.random() * 360, [S, L] = MOODS[mood];
+  const offs = rule === 'random' ? Array.from({ length: N }, () => Math.random() * 360) : RULES[rule];
+  const ls = Array.from({ length: N }, (_, i) => L[0] + (L[1] - L[0]) * (i / (N - 1))).sort(() => Math.random() - .5);
+  pal = pal.map((p, i) => p.locked ? p : {
+    h: ((base + offs[i] + rnd(-6, 6)) % 360 + 360) % 360 / 360,
+    s: rule === 'mono' ? rnd(S[0], S[1]) * (.7 + i * .08) : rnd(S[0], S[1]),
+    l: rule === 'mono' ? L[0] + (L[1] - L[0]) * i / (N - 1) : ls[i], locked: false,
+  });
+  render();
+}
+const hex = p => '#' + new THREE.Color().setHSL(p.h, p.s, p.l, THREE.SRGBColorSpace).getHexString(THREE.SRGBColorSpace);
+const CB = {
+  protan: [.567, .433, 0, .558, .442, 0, 0, .242, .758], deutan: [.625, .375, 0, .7, .3, 0, 0, .3, .7], tritan: [.95, .05, 0, 0, .433, .567, 0, .475, .525], gray: [.299, .587, .114, .299, .587, .114, .299, .587, .114],
+};
+function sim(h) {
+  if (cbMode === 'none') return h;
+  const n = parseInt(h.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255, m = CB[cbMode];
+  const o = [0, 1, 2].map(k => Math.round(Math.min(255, m[k * 3] * r + m[k * 3 + 1] * g + m[k * 3 + 2] * b)));
+  return '#' + o.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function lum(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); }
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+function nameOf(p) {
+  const names = ['紅', '橘', '黃', '黃綠', '綠', '青綠', '青', '天藍', '藍', '靛', '紫', '洋紅'];
+  const n = names[Math.round(p.h * 12) % 12];
+  const pre = p.l < .22 ? '深' : p.l > .8 ? '淺' : p.s < .25 ? '灰' : p.s > .8 ? '亮' : '';
+  return pre + n;
+}
+
+function render() {
+  const sw = $('swatches'); sw.innerHTML = '';
+  pal.forEach((p, i) => {
+    const h = hex(p), shown = sim(h), dark = lum(shown) > .35;
+    const d = document.createElement('div'); d.className = 'sw' + (p.locked ? ' locked' : ''); d.style.background = shown; d.style.color = dark ? '#111' : '#fff';
+    d.innerHTML = `<div class="tools"><button title="鎖定">${p.locked ? '🔒' : '🔓'}</button><label title="微調">✎<input type="color" value="${h}"></label></div><div class="hex">${h.toUpperCase()}</div><div class="name">${nameOf(p)} · H${Math.round(p.h * 360)} S${Math.round(p.s * 100)} L${Math.round(p.l * 100)}</div>`;
+    d.onclick = e => { if (e.target.closest('.tools')) return; navigator.clipboard?.writeText(h.toUpperCase()); toast(`已複製 ${h.toUpperCase()}`); };
+    d.querySelector('button').onclick = () => { p.locked = !p.locked; render(); };
+    const inp = d.querySelector('input'); d.querySelector('label').onclick = e => { e.stopPropagation(); };
+    inp.oninput = () => { const c = new THREE.Color(inp.value).convertLinearToSRGB(); const hsl = new THREE.Color().setStyle(inp.value).getHSL({}, THREE.SRGBColorSpace); Object.assign(p, { h: hsl.h, s: hsl.s, l: hsl.l, locked: true }); render(); };
+    sw.append(d);
+    balls[i].material.color.set(shown);
+  });
+  // contrast matrix
+  const hs = pal.map(hex);
+  let t = '<tr><td></td>' + hs.map(h => `<td><div style="background:${sim(h)};height:14px;padding:0"></div></td>`).join('') + '</tr>';
+  hs.forEach(bg => { t += `<tr><td><div style="background:${sim(bg)};width:14px;height:28px;padding:0"></div></td>`; hs.forEach(fg => { const r = ratio(fg, bg), tag = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? '大字' : '✕'; t += `<td><div style="background:${sim(bg)};color:${sim(fg)}">Aa<small>${fg === bg ? '—' : r.toFixed(1) + ' ' + tag}</small></div></td>`; }); t += '</tr>'; });
+  $('contrast').innerHTML = t;
+  location.replace('#' + hs.map(h => h.slice(1)).join('-'));
+}
+function ballTarget(p) { const a = p.h * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * p.s * R, (p.l - .5) * HH, Math.sin(a) * p.s * R); }
+
+function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('show'), 1600); }
+const group = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); fn(b); });
+group('rules', b => { rule = b.dataset.r; generate(); });
+group('moods', b => { mood = b.dataset.m; generate(); });
+group('cb', b => { cbMode = b.dataset.c; render(); });
+$('gen').onclick = generate;
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); generate(); } });
+$('css').onclick = () => { const css = ':root {\n' + pal.map((p, i) => `  --color-${i + 1}: ${hex(p)};`).join('\n') + '\n}'; navigator.clipboard?.writeText(css); toast('CSS 變數已複製'); };
+$('share').onclick = () => { navigator.clipboard?.writeText(location.href); toast('網址已複製'); };
+$('spin').onclick = () => { controls.autoRotate = !controls.autoRotate; $('spin').textContent = controls.autoRotate ? '停止旋轉' : '開始旋轉'; };
+$('png').onclick = () => {
+  const c = document.createElement('canvas'); c.width = 1600; c.height = 1000; const g = c.getContext('2d');
+  g.fillStyle = '#fafaf7'; g.fillRect(0, 0, 1600, 1000);
+  pal.forEach((p, i) => { const h = hex(p), x = 80 + i * 292; g.fillStyle = h; g.beginPath(); g.roundRect(x, 80, 260, 640, 24); g.fill();
+    g.fillStyle = '#111'; g.font = '700 34px ui-monospace,Consolas,monospace'; g.fillText(h.toUpperCase(), x + 4, 790);
+    g.font = '24px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillStyle = '#666'; g.fillText(nameOf(p), x + 4, 830);
+    const rgb = new THREE.Color(h); g.fillText(`RGB ${Math.round(rgb.r * 255)} ${Math.round(rgb.g * 255)} ${Math.round(rgb.b * 255)}`, x + 4, 866); });
+  g.fillStyle = '#aaa'; g.font = '22px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillText('配色宇宙 · ' + document.querySelector('#rules .on').textContent, 80, 950);
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'palette.png'; a.click(); });
+};
+function resize() { const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+// load from URL hash if present
+const fromHash = location.hash.slice(1).split('-').filter(h => /^[0-9a-f]{6}$/i.test(h));
+if (fromHash.length === N) { pal = fromHash.map(h => { const hsl = new THREE.Color('#' + h).getHSL({}, THREE.SRGBColorSpace); return { h: hsl.h, s: hsl.s, l: hsl.l, locked: false }; }); render(); } else generate();
+
+const clock = new THREE.Clock();
+(function frame() {
+  const t = clock.getElapsedTime();
+  pal.forEach((p, i) => {
+    const b = balls[i], tgt = ballTarget(p); b.position.lerp(tgt, .08);
+    b.userData.ring.visible = p.locked; b.userData.ring.lookAt(camera.position); b.userData.ring.rotation.z = t;
+    const pos = stems[i].geometry.attributes.position; pos.setXYZ(0, 0, b.position.y, 0); pos.setXYZ(1, b.position.x, b.position.y, b.position.z); pos.needsUpdate = true;
+    b.scale.setScalar(1 + Math.sin(t * 2 + i) * .04);
+  });
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
