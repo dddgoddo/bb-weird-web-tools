@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名字怪獸 — 你的名字會變成哪隻怪獸？</title>
+<meta name="description" content="輸入名字，生成一隻專屬於你的像素怪獸和完全沒用的能力值。同一個名字永遠是同一隻。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #2a1f4a; color: #fff; font: 15px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background-image: radial-gradient(#ffffff12 1px, transparent 1px); background-size: 18px 18px; }
+  .app { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+  .top { display: flex; gap: 12px; align-items: baseline; }
+  .top h1 { margin: 0; font-size: 26px; }
+  .top a { color: #b8a9e8; text-decoration: none; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  input { border: 3px solid #fff; background: #1a1233; color: #fff; padding: 10px 16px; border-radius: 12px; font: inherit; font-size: 18px; width: 220px; outline: none; }
+  button { border: 3px solid #fff; background: #ffd23f; color: #2a1f4a; padding: 10px 16px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #fff; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #fff; }
+  button.alt { background: #1a1233; color: #fff; }
+  canvas { width: min(420px, 92vw); height: auto; border-radius: 22px; box-shadow: 0 20px 60px #0008; }
+  .hint { color: #b8a9e8; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>👾 名字怪獸</h1><a href="../">← 所有工具</a></div>
+  <form id="f"><input id="name" placeholder="輸入你的名字" maxlength="16" value="小明"><button>召喚！</button><button type="button" class="alt" id="rand">🎲 隨機名字</button><button type="button" class="alt" id="dl">下載卡片</button></form>
+  <canvas id="c" width="600" height="840"></canvas>
+  <div class="hint">同一個名字永遠會召喚出同一隻怪獸，叫朋友也來試試看</div>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
+  function hash(s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (const ch of s) { const c = ch.codePointAt(0); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); return h1 >>> 0; }
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const pick = (r, a) => a[r() * a.length | 0];
+
+  const ADJ = ['毛茸茸的', '黏答答的', '害羞的', '愛睡覺的', '暴躁的', '閃亮亮的', '軟趴趴的', '神秘的', '會發光的', '超級小的', '吵鬧的', '優雅的', '迷路的', '很餓的'];
+  const PLACE = ['深海', '夜市', '雲端', '火山', '冰箱', '便利商店', '月球', '捷運', '圖書館', '宇宙', '下水道', '珍奶店'];
+  const NOUN = ['果凍獸', '史萊姆', '小惡魔', '毛球怪', '觸手怪', '泡泡精', '石頭人', '幽靈', '蘑菇怪', '龍寶寶', '團子', '外星人'];
+  const SKILLS = ['在你最需要的時候睡著', '把所有襪子變成單隻', '對著冰箱發呆 3 小時', '精準預測下雨（只在雨後）', '用眼神讓泡麵變軟', '假裝自己是抱枕', '每次都選到最慢的那排結帳', '讓 Wi-Fi 少一格', '把手機掉在臉上', '在群組已讀不回', '隨時隨地找到插座', '聞到 3 公里外的雞排', '讓所有影片卡在 99%', '模仿貓咪叫聲（不像）'];
+  const WEAK = ['怕被摸肚子', '看到香菜會哭', '星期一', '有人說「我們聊一下」', '手機剩 1% 電', '突然的電話', '自己的影子', '太早起床', '數學', '找不到遙控器'];
+  const STATS = ['攻擊力', '可愛度', '懶惰值', '宵夜機率', '對香菜好感', '社恐指數'];
+
+  function monster(name) {
+    const r = rng(hash(name.trim() || '?'));
+    const N = 14, half = 7, grid = [];
+    for (let y = 0; y < N; y++) { grid[y] = []; for (let x = 0; x < half; x++) { const dx = (half - x) / half, dy = Math.abs(y - N * .55) / N; grid[y][x] = r() < 0.85 - dx * 0.55 - dy * 1.1 + 0.25 ? 1 : 0; } }
+    for (let it = 0; it < 2; it++) { const n = grid.map(row => row.slice()); for (let y = 0; y < N; y++) for (let x = 0; x < half; x++) { let c = 0; for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + 1; xx++) { const mx = xx >= half ? N - 1 - xx : xx; if (yy >= 0 && yy < N && mx >= 0) c += grid[yy][mx] || 0; } n[y][x] = c >= 5 ? 1 : c <= 2 ? 0 : grid[y][x]; } grid.splice(0, N, ...n); }
+    const full = grid.map(row => [...row, ...row.slice().reverse()]);
+    const hue = r() * 360;
+    const eyes = pick(r, [1, 2, 2, 2, 3, 2]);
+    const horns = r() < .45, antenna = !horns && r() < .4, feet = r() < .7;
+    const stats = STATS.map(s => [s, Math.round(r() * 100)]);
+    return { full, hue, eyes, horns, antenna, feet, species: pick(r, ADJ) + pick(r, PLACE) + pick(r, NOUN), skill: pick(r, SKILLS), weak: pick(r, WEAK), stats, no: (hash(name) % 999) + 1, mouth: pick(r, ['smile', 'fang', 'o', 'flat']) };
+  }
+
+  let M = null, nm = '';
+  function summon() { nm = $('name').value.trim() || '無名氏'; M = monster(nm); }
+  function draw(t) {
+    if (!M) return;
+    const W = cv.width, H = cv.height, hue = M.hue;
+    g.fillStyle = `hsl(${hue},60%,92%)`; g.fillRect(0, 0, W, H);
+    g.fillStyle = `hsl(${hue},55%,82%)`; g.beginPath(); g.roundRect(30, 30, W - 60, 420, 24); g.fill();
+    // stars
+    g.fillStyle = `hsla(${hue},70%,98%,.9)`; for (let i = 0; i < 18; i++) { const x = 50 + (i * 97) % (W - 100), y = 50 + (i * 53) % 380, s = 2 + (i % 3) * 1.5 + Math.sin(t * 2 + i) * 1.2; g.fillRect(x, y, s, s); }
+    g.fillStyle = '#2a1f4a'; g.font = '800 26px "PingFang TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'left'; g.fillText(`No.${String(M.no).padStart(3, '0')}`, 54, 76);
+    // sprite
+    const P = 22, N = 14, ox = W / 2 - N * P / 2, bob = Math.sin(t * 3) * 6, oy = 105 + bob;
+    const body = `hsl(${hue},70%,58%)`, dark = `hsl(${hue},60%,25%)`, light = `hsl(${hue},80%,75%)`;
+    const at = (x, y) => y >= 0 && y < N && x >= 0 && x < N && M.full[y][x];
+    if (M.horns) { g.fillStyle = '#fff3c4'; [[3, -1], [3, -2], [10, -1], [10, -2]].forEach(([x, y]) => g.fillRect(ox + x * P, oy + (y + 2) * P, P, P)); }
+    if (M.antenna) { g.fillStyle = dark; g.fillRect(ox + 6.5 * P, oy, P, 2 * P); g.fillStyle = '#ff4d6d'; g.fillRect(ox + 6 * P, oy - P + Math.sin(t * 6) * 3, P * 2, P); }
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!at(x, y)) continue;
+      const edge = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
+      g.fillStyle = edge ? dark : (y > N * .6 && x > 3 && x < 10 ? light : body);
+      g.fillRect(ox + x * P, oy + y * P + 2 * P, P + .5, P + .5);
+    }
+    if (M.feet) { g.fillStyle = dark; g.fillRect(ox + 3 * P, oy + 16 * P + Math.max(0, -bob) * .5, 2 * P, P); g.fillRect(ox + 9 * P, oy + 16 * P + Math.max(0, bob) * .5, 2 * P, P); }
+    // eyes + blink
+    const blink = (t % 3.2) < .12;
+    const ex = M.eyes === 1 ? [6.5] : M.eyes === 2 ? [4.5, 8.5] : [3.5, 6.5, 9.5];
+    ex.forEach(x => {
+      const cx = ox + x * P, cy = oy + 7 * P;
+      g.fillStyle = '#fff'; if (blink) g.fillRect(cx - P * .2, cy + P * .7, P * 1.4, P * .3); else { g.fillRect(cx - P * .2, cy, P * 1.4, P * 1.6); g.fillStyle = '#111'; g.fillRect(cx + P * .3 + Math.sin(t) * 3, cy + P * .5, P * .7, P * .8); }
+    });
+    g.fillStyle = '#2a0f1f'; const my = oy + 10.3 * P, mx = ox + 5.5 * P;
+    if (M.mouth === 'smile') { g.fillRect(mx, my, P * 3, P * .5); g.fillRect(mx - P * .5, my - P * .5, P * .5, P * .5); g.fillRect(mx + P * 3, my - P * .5, P * .5, P * .5); }
+    else if (M.mouth === 'fang') { g.fillRect(mx, my, P * 3, P * .8); g.fillStyle = '#fff'; g.fillRect(mx + P * .3, my + P * .8, P * .5, P * .6); g.fillRect(mx + P * 2.2, my + P * .8, P * .5, P * .6); }
+    else if (M.mouth === 'o') g.fillRect(mx + P, my - P * .3, P, P * (1 + Math.abs(Math.sin(t * 2)) * .5));
+    else g.fillRect(mx + P * .5, my, P * 2, P * .4);
+
+    // text
+    g.textAlign = 'center'; g.fillStyle = '#2a1f4a';
+    g.font = '900 44px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillText(nm, W / 2, 510);
+    g.font = '600 22px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillStyle = `hsl(${hue},45%,35%)`; g.fillText(M.species, W / 2, 545);
+    g.textAlign = 'left'; g.font = '600 17px "PingFang TC","Microsoft JhengHei",sans-serif';
+    M.stats.forEach(([s, v], i) => {
+      const x = 50 + (i % 2) * 260, y = 585 + Math.floor(i / 2) * 42;
+      g.fillStyle = '#2a1f4a'; g.fillText(s, x, y);
+      g.fillStyle = `hsl(${hue},40%,82%)`; g.beginPath(); g.roundRect(x + 100, y - 14, 130, 16, 8); g.fill();
+      g.fillStyle = `hsl(${hue},70%,50%)`; g.beginPath(); g.roundRect(x + 100, y - 14, Math.max(16, 130 * v / 100), 16, 8); g.fill();
+    });
+    g.fillStyle = '#2a1f4a'; g.font = '600 18px "PingFang TC","Microsoft JhengHei",sans-serif';
+    g.fillText('⚡ 特殊技能：' + M.skill, 50, 735);
+    g.fillText('💔 弱點：' + M.weak, 50, 772);
+    g.fillStyle = `hsl(${hue},30%,55%)`; g.font = '14px "PingFang TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'right'; g.fillText('名字怪獸 · 怪怪網頁工具箱', W - 40, 815);
+  }
+  const NAMES = ['阿明', '小美', '豆花', '王大頭', '珍珠', '咕嚕', '阿嬤', '小籠包', '布丁', 'Kevin', '老闆', '貓貓', '雞排', '芋圓'];
+  $('f').onsubmit = e => { e.preventDefault(); summon(); };
+  $('name').oninput = summon;
+  $('rand').onclick = () => { $('name').value = NAMES[Math.random() * NAMES.length | 0] + (Math.random() < .4 ? Math.floor(Math.random() * 99) : ''); summon(); };
+  $('dl').onclick = () => Media.download(cv, `monster-${nm}.png`);
+  summon();
+  (function loop(now) { draw(now / 1000); requestAnimationFrame(loop); })(0);
+})();
+</script>
+</body>
+</html>

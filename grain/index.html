@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顆粒漸層 — 會流動的顆粒感漸層產生器</title>
+<meta name="description" content="做出有顆粒質感、會慢慢流動的漸層背景，下載 PNG、影片或複製 CSS。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌈</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0d0d; color: #fff; font: 13px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  #out { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; }
+  body.framed #out { inset: 40px 340px 40px 40px; width: calc(100vw - 380px); height: calc(100vh - 80px); object-fit: contain; }
+  .panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 300px; overflow-y: auto; background: #ffffff1f; backdrop-filter: blur(24px) saturate(1.4);
+    border: 1px solid #ffffff30; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; text-shadow: 0 1px 2px #0004; }
+  .panel h1 { margin: 0; font-size: 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .panel h1 a { font-size: 12px; color: #fffc; text-decoration: none; font-weight: 400; }
+  .lab { font-size: 11px; letter-spacing: .12em; opacity: .75; margin-bottom: 6px; }
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .presets button { height: 34px; border-radius: 10px; border: 2px solid #fff6; cursor: pointer; }
+  .presets button:hover { border-color: #fff; }
+  .cols { display: flex; gap: 6px; }
+  input[type=color] { flex: 1; height: 32px; border: 2px solid #fff6; border-radius: 8px; padding: 0; background: none; cursor: pointer; }
+  .r { display: grid; grid-template-columns: 56px 1fr 30px; gap: 8px; align-items: center; }
+  .r output { text-align: right; }
+  input[type=range] { width: 100%; accent-color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button, .btn { background: #ffffff26; border: 1px solid #ffffff40; color: #fff; padding: 7px 10px; border-radius: 10px; font: inherit; cursor: pointer; }
+  .chips button.on { background: #fff; color: #111; text-shadow: none; }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+  .btns .main { grid-column: 1 / -1; background: #fff; color: #111; font-weight: 700; text-shadow: none; }
+  .recording { background: #ff2e55 !important; color: #fff !important; }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: #fff; color: #111; padding: 8px 14px; border-radius: 99px; opacity: 0; transition: .2s; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 700px) { .panel { top: auto; left: 12px; right: 12px; width: auto; height: 50vh; } body.framed #out { inset: 0; width: 100vw; height: 50vh; } }
+</style>
+</head>
+<body>
+<canvas id="out"></canvas>
+<div class="panel">
+  <h1>顆粒漸層 <a href="../">← 所有工具</a></h1>
+  <div><div class="lab">配色靈感</div><div class="presets" id="presets"></div></div>
+  <div><div class="lab">自訂顏色</div><div class="cols" id="cols"></div></div>
+  <div class="r"><span>柔和度</span><input type="range" id="soft" min="2" max="24" value="10"><output></output></div>
+  <div class="r"><span>顆粒</span><input type="range" id="grain" min="0" max="100" value="38"><output></output></div>
+  <div class="r"><span>流速</span><input type="range" id="speed" min="0" max="100" value="25"><output></output></div>
+  <div class="r"><span>色塊大小</span><input type="range" id="size" min="20" max="120" value="62"><output></output></div>
+  <div><div class="lab">輸出尺寸</div><div class="chips" id="sizes">
+    <button data-s="screen" class="on">全螢幕</button>
+    <button data-s="1080x1080">方形</button>
+    <button data-s="1080x1920">手機桌布</button>
+    <button data-s="2560x1440">電腦桌布</button>
+  </div></div>
+  <div class="btns">
+    <button class="btn main" id="png">下載 PNG</button>
+    <button class="btn" id="shuffle">🎲 換個樣子</button>
+    <button class="btn" id="css">複製 CSS</button>
+    <button class="btn" id="rec">● 錄影片</button>
+    <button class="btn" id="hide">隱藏面板</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const out = $('out'), g = out.getContext('2d');
+  const low = document.createElement('canvas'), lg = low.getContext('2d');
+  const PRESETS = [
+    ['#ff5f6d', '#ffc371', '#6a5af9', '#ff9ad5', '#2b1055'],
+    ['#00c9ff', '#92fe9d', '#0061ff', '#e0f7ff', '#003049'],
+    ['#f72585', '#7209b7', '#3a0ca3', '#4cc9f0', '#ffd6ff'],
+    ['#ffe29f', '#ffa99f', '#ff719a', '#fdfcfb', '#e2d1c3'],
+    ['#0f0c29', '#302b63', '#24243e', '#ff6a00', '#ee0979'],
+    ['#d4fc79', '#96e6a1', '#2af598', '#009efd', '#f9f871'],
+    ['#ff0f7b', '#f89b29', '#fff200', '#00f0ff', '#1a1a1a'],
+    ['#e6dada', '#274046', '#c9d6ff', '#e2e2e2', '#8e9eab'],
+  ];
+  let colors = PRESETS[0].slice(), size = 'screen', seed = Math.random() * 100;
+  PRESETS.forEach(p => { const b = document.createElement('button'); b.style.background = `linear-gradient(135deg, ${p.join(',')})`; b.onclick = () => { colors = p.slice(); syncCols(); }; $('presets').append(b); });
+  const inputs = colors.map((c, i) => { const el = document.createElement('input'); el.type = 'color'; el.oninput = () => colors[i] = el.value; $('cols').append(el); return el; });
+  const syncCols = () => inputs.forEach((el, i) => el.value = colors[i]);
+  syncCols();
+  const P = {};
+  ['soft', 'grain', 'speed', 'size'].forEach(id => { const el = $(id), o = el.parentElement.querySelector('output'); const f = () => { P[id] = +el.value; o.textContent = el.value; }; el.oninput = f; f(); });
+  document.querySelectorAll('#sizes button').forEach(b => b.onclick = () => { size = b.dataset.s; document.querySelectorAll('#sizes button').forEach(x => x.classList.toggle('on', x === b)); document.body.classList.toggle('framed', size !== 'screen'); resize(); });
+  $('shuffle').onclick = () => { seed = Math.random() * 100; const p = colors.slice().sort(() => Math.random() - .5); colors = p; syncCols(); };
+  $('png').onclick = () => Media.download(out, 'grain-gradient.png');
+  $('rec').onclick = Media.recorder(out, $('rec'), 'grain-gradient.webm');
+  $('hide').onclick = () => { document.querySelector('.panel').style.display = 'none'; toast('按任意鍵叫回面板'); };
+  addEventListener('keydown', () => document.querySelector('.panel').style.display = '');
+  function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 1600); }
+
+  // tileable noise for the grain
+  const noise = document.createElement('canvas'); noise.width = noise.height = 256;
+  { const n = noise.getContext('2d'), d = n.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } n.putImageData(d, 0, 0); }
+  let pattern = null;
+
+  let W, H;
+  function resize() {
+    if (size === 'screen') { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth * d | 0; H = innerHeight * d | 0; }
+    else [W, H] = size.split('x').map(Number);
+    out.width = W; out.height = H; pattern = g.createPattern(noise, 'repeat');
+  }
+  resize(); addEventListener('resize', () => size === 'screen' && resize());
+
+  let blobs = [];
+  function blobAt(i, t) {
+    const s = seed + i * 7.31, sp = P.speed / 100;
+    return {
+      x: .5 + .38 * Math.sin(s + t * sp * .9 + Math.sin(t * sp * .3 + i)),
+      y: .5 + .38 * Math.cos(s * 1.7 + t * sp * .7 + Math.cos(t * sp * .4 + i * 2)),
+      r: (P.size / 100) * (.6 + .3 * Math.sin(s * 3 + t * sp * .5)),
+      c: colors[i % colors.length],
+    };
+  }
+  function render(t) {
+    const k = P.soft;
+    const lw = Math.max(8, W / k / 4 | 0), lh = Math.max(8, H / k / 4 | 0);
+    low.width = lw; low.height = lh;
+    lg.fillStyle = colors[colors.length - 1]; lg.fillRect(0, 0, lw, lh);
+    blobs = [];
+    for (let i = 0; i < colors.length; i++) {
+      const b = blobAt(i, t); blobs.push(b);
+      const R = b.r * Math.max(lw, lh);
+      const grd = lg.createRadialGradient(b.x * lw, b.y * lh, 0, b.x * lw, b.y * lh, R);
+      grd.addColorStop(0, b.c); grd.addColorStop(1, b.c + '00');
+      lg.fillStyle = grd; lg.fillRect(0, 0, lw, lh);
+    }
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.drawImage(low, 0, 0, W, H);
+    if (P.grain) {
+      g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = P.grain / 100 * .55;
+      g.translate((Math.random() * 256) | 0, (Math.random() * 256) | 0);
+      g.fillStyle = pattern; g.fillRect(-256, -256, W + 512, H + 512); g.restore();
+    }
+  }
+  $('css').onclick = async () => {
+    const layers = blobs.map(b => `radial-gradient(circle at ${(b.x * 100).toFixed(0)}% ${(b.y * 100).toFixed(0)}%, ${b.c} 0%, transparent ${(b.r * 100).toFixed(0)}%)`);
+    const css = `background-color: ${colors[colors.length - 1]};\nbackground-image:\n  ${layers.join(',\n  ')};`;
+    try { await navigator.clipboard.writeText(css); toast('CSS 已複製（不含顆粒）'); } catch { prompt('複製這段 CSS：', css); }
+  };
+  (function loop(now) { render(now / 1000); requestAnimationFrame(loop); })(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日籤 — 搖一支完全不準的籤</title>
+<meta name="description" content="搖搖籤筒，抽一支今天的籤。宜、忌、幸運物，全部都不太準。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏮</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #7a1418; color: #fbe9c6; font: 16px/1.6 "Songti TC", "PMingLiU", "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+    background-image: radial-gradient(circle at 50% 30%, #a3221f, #5c0d10 70%); }
+  .app { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; }
+  .top { display: flex; align-items: baseline; gap: 14px; }
+  .top h1 { margin: 0; font-size: 30px; letter-spacing: .2em; }
+  .top a { color: #e8b98a; text-decoration: none; font-size: 14px; font-family: system-ui, sans-serif; }
+  .hint { color: #e8b98a; font-size: 14px; }
+  .stage { position: relative; width: 240px; height: 300px; cursor: pointer; user-select: none; }
+  .cup { position: absolute; left: 50px; bottom: 0; width: 140px; height: 190px; background: linear-gradient(90deg, #8a4b1c, #c47a35 40%, #8a4b1c); border-radius: 10px 10px 20px 20px; border: 4px solid #3b1d08; z-index: 2; transform-origin: 50% 100%; }
+  .cup::before { content: "籤"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; color: #fbe9c6; text-shadow: 0 2px 0 #3b1d08; }
+  .sticks { position: absolute; left: 62px; bottom: 150px; width: 116px; height: 120px; transform-origin: 50% 200%; }
+  .sticks i { position: absolute; bottom: 0; width: 9px; height: 110px; background: linear-gradient(#f3d9a4, #d9a85c); border: 1.5px solid #6b3d12; border-radius: 3px; }
+  .shake { animation: shake .12s linear infinite alternate; }
+  @keyframes shake { from { transform: rotate(-9deg) translateY(-4px); } to { transform: rotate(9deg) translateY(2px); } }
+  .fly { position: absolute; left: 115px; bottom: 170px; width: 12px; height: 120px; background: linear-gradient(#f3d9a4, #d9a85c); border: 1.5px solid #6b3d12; border-radius: 3px; z-index: 3; animation: fly 0.9s cubic-bezier(.3, .6, .4, 1) forwards; }
+  @keyframes fly { 0% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-160px) rotate(200deg); } 100% { transform: translate(120px, 150px) rotate(440deg); opacity: 0; } }
+  .paper { display: none; width: min(420px, 100%); background: #fbf1dc; color: #4a1a0b; border: 6px double #a3221f; border-radius: 6px; padding: 22px 26px; box-shadow: 0 20px 50px #0007; animation: unroll .6s ease-out; }
+  .paper.show { display: block; }
+  @keyframes unroll { from { transform: scaleY(.1); opacity: 0; } }
+  .paper .no { text-align: center; letter-spacing: .3em; color: #a3221f; }
+  .paper .grade { text-align: center; font-size: 46px; font-weight: 900; letter-spacing: .15em; margin: 2px 0 6px; color: #a3221f; }
+  .paper .poem { text-align: center; font-size: 18px; letter-spacing: .12em; border-top: 1px solid #d9b98a; border-bottom: 1px solid #d9b98a; padding: 10px 0; margin-bottom: 12px; }
+  .paper .rows { display: grid; grid-template-columns: 60px 1fr; gap: 6px 10px; font-size: 15px; font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .paper .rows b { color: #a3221f; }
+  .btns { display: flex; gap: 10px; }
+  .btns button { background: #fbe9c6; color: #7a1418; border: 0; padding: 10px 18px; border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btns button.alt { background: transparent; color: #fbe9c6; border: 2px solid #fbe9c6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>🏮 今日籤</h1><a href="../">← 所有工具</a></div>
+  <div class="hint" id="hint">誠心默念你的問題，然後按住籤筒搖一搖（手機可以直接甩）</div>
+  <div class="stage" id="stage">
+    <div class="sticks" id="sticks"></div>
+    <div class="cup" id="cup"></div>
+  </div>
+  <div class="paper" id="paper"></div>
+  <div class="btns" id="btns" style="display:none"><button id="again">再抽一次</button><button class="alt" id="save">存成圖片</button></div>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  for (let i = 0; i < 13; i++) { const s = document.createElement('i'); s.style.left = (i * 8.5) + 'px'; s.style.height = (95 + Math.random() * 25) + 'px'; s.style.transform = `rotate(${(i - 6) * 2}deg)`; $('sticks').append(s); }
+  const GRADES = [['大吉', 10], ['中吉', 14], ['小吉', 16], ['吉', 14], ['末吉', 10], ['平', 10], ['小凶', 6], ['凶', 3], ['大凶', 1], ['中吉偏辣', 5], ['吉（限時）', 5], ['大吉但要排隊', 4], ['凶中帶萌', 2]];
+  const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  const POEM_A = ['月照珍奶杯中影', '春風吹過便利店', '雲開見日找車位', '一碗滷肉配夕陽', '捷運門開又關上', '手機電量百分一', '貓咪踩過鍵盤上', '雞排香氣滿街飄'];
+  const POEM_B = ['好事近在冰箱旁', '貴人就在隔壁桌', '耐心等待外送來', '莫忘今晚要洗衣', '回頭便是充電器', '心想事成看緣分', '早睡早起不可能', '萬事順利別太急'];
+  const YI = ['跟植物說話', '吃一顆茶葉蛋', '把襪子配成對', '對陌生的貓眨眼', '整理手機相簿', '午睡 20 分鐘', '請朋友喝飲料', '多喝水（真的）', '大聲唱歌（獨處時）', '提早五分鐘出門', '買一個沒用的小東西', '把桌面整理乾淨'];
+  const JI = ['相信星座', '半夜點炸雞', '跟電腦吵架', '打開購物車', '傳訊息給前任', '看留言區', '在會議上說「我補充一下」', '把手機帶進廁所太久', '熬夜追劇', '說「我五分鐘就好」', '在群組問「有人在嗎」', '吃最後一塊（會被記住）'];
+  const LUCKY = ['橡皮擦', '香蕉', '藍色的筆', '左腳的襪子', '一把傘', '超商集點貼紙', '舊的發票', '耳機', '一顆鈕扣', '芭樂', '計算機', '迴紋針'];
+  const COLOR = ['芋頭紫', '珍奶棕', '抹茶綠', '鹹蛋黃', '夜市紅', '天空藍', '豆花白', '芝麻黑'];
+  const pick = a => a[Math.random() * a.length | 0];
+  function grade() { const total = GRADES.reduce((a, g) => a + g[1], 0); let r = Math.random() * total; for (const [g, w] of GRADES) { if ((r -= w) < 0) return g; } return '吉'; }
+  let F = null, shaking = false, shakeTimer = null;
+
+  function draw() {
+    const n = 1 + (Math.random() * 100 | 0);
+    const numTxt = n === 100 ? '一百' : (n >= 10 ? (n >= 20 ? NUM[Math.floor(n / 10) - 1] : '') + '十' + (n % 10 ? NUM[n % 10 - 1] : '') : NUM[n - 1]);
+    const yi = [...YI].sort(() => Math.random() - .5).slice(0, 3), ji = [...JI].sort(() => Math.random() - .5).slice(0, 3);
+    F = { no: `第 ${numTxt} 籤`, grade: grade(), poem: [pick(POEM_A), pick(POEM_B)], yi, ji, lucky: pick(LUCKY), color: pick(COLOR), num: (Math.random() * 99 | 0) + 1 };
+    $('paper').innerHTML = `<div class="no">${F.no}</div><div class="grade">${F.grade}</div><div class="poem">${F.poem[0]}<br>${F.poem[1]}</div>
+      <div class="rows"><b>宜</b><span>${F.yi.join('、')}</span><b>忌</b><span>${F.ji.join('、')}</span><b>幸運物</b><span>${F.lucky}</span><b>幸運色</b><span>${F.color}</span><b>幸運數字</b><span>${F.num}</span></div>`;
+  }
+  function startShake() { if (shaking || F) return; shaking = true; $('cup').classList.add('shake'); $('sticks').classList.add('shake'); $('hint').textContent = '搖⋯ 搖⋯ 搖⋯'; clearTimeout(shakeTimer); shakeTimer = setTimeout(stopShake, 1800); }
+  function stopShake() {
+    if (!shaking) return; shaking = false; clearTimeout(shakeTimer);
+    $('cup').classList.remove('shake'); $('sticks').classList.remove('shake');
+    const f = document.createElement('div'); f.className = 'fly'; $('stage').append(f); setTimeout(() => f.remove(), 900);
+    draw();
+    setTimeout(() => { $('paper').classList.add('show'); $('btns').style.display = 'flex'; $('hint').textContent = '神明說：僅供參考'; $('paper').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 750);
+  }
+  $('stage').addEventListener('pointerdown', startShake);
+  addEventListener('pointerup', () => shaking && setTimeout(stopShake, 300));
+  addEventListener('devicemotion', e => { const a = e.accelerationIncludingGravity; if (a && Math.abs(a.x) + Math.abs(a.y) > 30) startShake(); });
+  $('again').onclick = () => { F = null; $('paper').classList.remove('show'); $('btns').style.display = 'none'; $('hint').textContent = '再誠心一次，按住籤筒搖一搖'; };
+  $('save').onclick = () => {
+    const c = document.createElement('canvas'), W = 600, H = 780; c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#fbf1dc'; g.fillRect(0, 0, W, H); g.strokeStyle = '#a3221f'; g.lineWidth = 6; g.strokeRect(14, 14, W - 28, H - 28); g.lineWidth = 2; g.strokeRect(26, 26, W - 52, H - 52);
+    g.textAlign = 'center'; g.fillStyle = '#a3221f';
+    const serif = '"Songti TC","PMingLiU","Noto Serif TC",serif', sans = '"PingFang TC","Microsoft JhengHei",sans-serif';
+    g.font = `26px ${serif}`; g.fillText(F.no, W / 2, 90);
+    g.font = `900 84px ${serif}`; g.fillText(F.grade, W / 2, 200);
+    g.fillStyle = '#4a1a0b'; g.font = `30px ${serif}`; g.fillText(F.poem[0], W / 2, 290); g.fillText(F.poem[1], W / 2, 336);
+    g.textAlign = 'left'; g.font = `22px ${sans}`;
+    [['宜', F.yi.join('、')], ['忌', F.ji.join('、')], ['幸運物', F.lucky], ['幸運色', F.color], ['幸運數字', F.num]].forEach(([k, v], i) => {
+      g.fillStyle = '#a3221f'; g.fillText(k, 60, 430 + i * 56); g.fillStyle = '#4a1a0b'; g.fillText(String(v), 170, 430 + i * 56);
+    });
+    g.fillStyle = '#b08a5a'; g.font = `16px ${sans}`; g.textAlign = 'center'; g.fillText('今日籤 · 僅供參考 · 怪怪網頁工具箱', W / 2, H - 50);
+    Media.download(c, 'fortune.png');
+  };
+})();
+</script>
+</body>
+</html>

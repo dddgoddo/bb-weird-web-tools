@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fxbox 特效盒 — 免費的照片與影片特效遊樂場</title>
+<meta name="description" content="丟一張照片、一段影片或打開攝影機，套上漸層映射、網點、像素排序、故障風等特效。全部在瀏覽器裡執行。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<style>
+  :root {
+    --bg: #0c0c10; --panel: #15151c; --line: #26262f; --text: #e9e9f0; --dim: #8a8a99;
+    --accent: #c6ff3d; --accent2: #ff3d9a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .app { display: grid; grid-template-columns: 230px 1fr 270px; grid-template-rows: 52px 1fr; height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.04em; }
+  .logo b { color: var(--accent); }
+  .tag { color: var(--dim); }
+  header .spacer { flex: 1; }
+  header a { color: var(--dim); text-decoration: none; }
+  header a:hover { color: var(--text); }
+
+  aside { background: var(--panel); overflow-y: auto; padding: 12px; }
+  aside.left { border-right: 1px solid var(--line); }
+  aside.right { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+  h3 { margin: 4px 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); font-weight: 600; }
+
+  .fx-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fx { background: #0f0f14; border: 1px solid var(--line); border-radius: 10px; padding: 5px; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
+  .fx canvas { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 6px; background: #000; }
+  .fx span { display: block; margin-top: 4px; font-size: 11px; }
+  .fx:hover { border-color: #444; }
+  .fx.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+  main { position: relative; display: grid; place-items: center; overflow: hidden; padding: 24px;
+    background: radial-gradient(circle at 50% 40%, #1a1a24, var(--bg) 70%); }
+  main.dragging::after { content: "放開就好"; position: absolute; inset: 12px; border: 2px dashed var(--accent); border-radius: 16px;
+    display: grid; place-items: center; font-size: 28px; color: var(--accent); background: rgba(0,0,0,.5); }
+  #out { max-width: 100%; max-height: calc(100vh - 100px); box-shadow: 0 30px 80px rgba(0,0,0,.6); border-radius: 4px; image-rendering: auto; }
+  .compare { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 12px;
+    background: rgba(0,0,0,.5); padding: 6px 12px; border-radius: 99px; user-select: none; }
+
+  .params { display: flex; flex-direction: column; gap: 12px; }
+  .row label { display: flex; justify-content: space-between; color: var(--dim); margin-bottom: 4px; font-size: 12px; }
+  .row label output { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row.color { display: flex; align-items: center; justify-content: space-between; }
+  .row.color label { margin: 0; }
+  input[type=color] { width: 44px; height: 26px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 0; cursor: pointer; }
+  .row.check { display: flex; align-items: center; gap: 8px; color: var(--dim); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets button { padding: 4px 8px; font-size: 11px; }
+
+  button, .btn { background: #22222c; color: var(--text); border: 1px solid #33333f; border-radius: 8px; padding: 8px 10px; font: inherit; cursor: pointer; text-align: center; }
+  button:hover, .btn:hover { background: #2b2b37; }
+  .primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+  .primary:hover { background: #d8ff70; }
+  .recording { background: var(--accent2) !important; color: #fff; border-color: var(--accent2); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+  .actions .wide { grid-column: 1 / -1; }
+  input[type=file] { display: none; }
+  .hint { color: var(--dim); font-size: 11px; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: 52px auto 55vh auto; height: auto; }
+    aside.left { border-right: 0; border-bottom: 1px solid var(--line); }
+    .fx-list { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">fx<b>box</b></div>
+    <div class="tag">免費的照片與影片特效遊樂場</div>
+    <div class="spacer"></div>
+    <a href="../">← 所有工具</a>
+  </header>
+
+  <aside class="left">
+    <h3>特效</h3>
+    <div class="fx-list" id="fxList"></div>
+  </aside>
+
+  <main id="stage">
+    <canvas id="out"></canvas>
+    <div class="compare">按住 <b>空白鍵</b> 看原圖</div>
+  </main>
+
+  <aside class="right">
+    <div>
+      <h3 id="fxName">設定</h3>
+      <div class="params" id="params"></div>
+    </div>
+    <div class="actions">
+      <label class="btn wide primary" for="file">上傳照片／影片</label>
+      <input type="file" id="file" accept="image/*,video/*">
+      <button id="cam">攝影機</button>
+      <button id="sample">範例圖</button>
+      <button id="png">存成 PNG</button>
+      <button id="rec">● 錄影</button>
+      <div class="hint wide">可以直接拖放或貼上圖片。全部在本機處理，不會上傳。</div>
+    </div>
+  </aside>
+</div>
+
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const out = document.getElementById('out');
+  const octx = out.getContext('2d', { willReadFrequently: true });
+  const work = document.createElement('canvas');
+  const H = Media.hex;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lum = (d, i) => (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+
+  // fixed pseudo random table so effects are stable frame to frame
+  const RAND = new Float32Array(60000);
+  { let s = 1234567; for (let i = 0; i < RAND.length; i++) { s = (s * 16807) % 2147483647; RAND[i] = s / 2147483647; } }
+
+  function lutFromStops(stops) {
+    const lut = new Uint8ClampedArray(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255 * (stops.length - 1);
+      const k = Math.min(stops.length - 2, Math.floor(t)), f = t - k;
+      const a = stops[k], b = stops[k + 1];
+      for (let c = 0; c < 3; c++) lut[i * 3 + c] = a[c] + (b[c] - a[c]) * f;
+    }
+    return lut;
+  }
+
+  /* ---------- effects ---------- */
+  const EFFECTS = [
+    {
+      id: 'gradmap', name: '漸層映射',
+      params: [
+        { id: 'c1', label: '暗部', type: 'color', value: '#0a14ff' },
+        { id: 'c2', label: '中間調', type: 'color', value: '#ff1f3d' },
+        { id: 'c3', label: '亮部', type: 'color', value: '#fff04a' },
+        { id: 'contrast', label: '對比', min: 0.3, max: 3, step: 0.05, value: 1.3 },
+        { id: 'mix', label: '混合', min: 0, max: 1, step: 0.01, value: 1 },
+      ],
+      presets: {
+        '紅外線': { c1: '#0a14ff', c2: '#ff1f3d', c3: '#fff04a' },
+        '熱感應': { c1: '#14002e', c2: '#e0118a', c3: '#ffe680' },
+        '毒綠': { c1: '#071a0b', c2: '#2a9d3c', c3: '#d7ff4f' },
+        '藍曬': { c1: '#06153a', c2: '#1d5fa8', c3: '#eaf6ff' },
+        '復古棕': { c1: '#1f1206', c2: '#94653a', c3: '#f6e7c8' },
+      },
+      apply(ctx, img, w, h, p) {
+        const lut = lutFromStops([H(p.c1), H(p.c2), H(p.c3)]);
+        const d = img.data, o = ctx.createImageData(w, h), od = o.data;
+        for (let i = 0; i < d.length; i += 4) {
+          let l = clamp((lum(d, i) - 0.5) * p.contrast + 0.5, 0, 1);
+          const k = Math.round(l * 255) * 3;
+          od[i] = d[i] + (lut[k] - d[i]) * p.mix;
+          od[i + 1] = d[i + 1] + (lut[k + 1] - d[i + 1]) * p.mix;
+          od[i + 2] = d[i + 2] + (lut[k + 2] - d[i + 2]) * p.mix;
+          od[i + 3] = 255;
+        }
+        ctx.putImageData(o, 0, 0);
+      }
+    },
+    {
+      id: 'halftone', name: '網點',
+      params: [
+        { id: 'size', label: '格子大小', min: 3, max: 40, step: 1, value: 9 },
+        { id: 'angle', label: '角度', min: 0, max: 90, step: 1, value: 45 },
+        { id: 'gain', label: '網點大小', min: 0.4, max: 1.8, step: 0.05, value: 1.05 },
+        { id: 'colorful', label: '使用原圖顏色', type: 'check', value: false },
+        { id: 'ink', label: '墨色', type: 'color', value: '#151515' },
+        { id: 'paper', label: '紙色', type: 'color', value: '#f1ead8' },
+      ],
+      apply(ctx, img, w, h, p) {
+        const d = img.data, s = p.size, a = p.angle * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+        ctx.fillStyle = p.paper; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = p.ink;
+        const R = Math.hypot(w, h);
+        const cx = w / 2, cy = h / 2;
+        if (!p.colorful) ctx.beginPath();
+        for (let v = -R / 2; v < R / 2; v += s) for (let u = -R / 2; u < R / 2; u += s) {
+          const x = cx + u * ca - v * sa, y = cy + u * sa + v * ca;
+          if (x < -s || y < -s || x > w + s || y > h + s) continue;
+          const ix = clamp(x | 0, 0, w - 1), iy = clamp(y | 0, 0, h - 1), i = (iy * w + ix) * 4;
+          const r = s * 0.5 * Math.sqrt(1 - lum(d, i)) * p.gain * 1.2;
+          if (r < 0.3) continue;
+          if (p.colorful) {
+            ctx.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`;
+            ctx.beginPath(); ctx.arc(x, y, s * 0.5 * p.gain, 0, Math.PI * 2); ctx.fill();
+          } else { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }
+        }
+        if (!p.colorful) ctx.fill();
+      }
+    },
+    {
+      id: 'points', name: '點描',
+      params: [
+        { id: 'size', label: '點大小', min: 2, max: 30, step: 1, value: 7 },
+        { id: 'density', label: '密度', min: 0.2, max: 3, step: 0.05, value: 1.3 },
+        { id: 'jitter', label: '閃動', min: 0, max: 1, step: 0.01, value: 0.25 },
+        { id: 'rings', label: '空心圓', type: 'check', value: false },
+        { id: 'bg', label: '背景', type: 'color', value: '#f4f1ea' },
+      ],
+      apply(ctx, img, w, h, p, t) {
+        const d = img.data;
+        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, w, h);
+        const n = Math.min(RAND.length / 3 | 0, Math.round(w * h / (p.size * p.size) * p.density));
+        ctx.lineWidth = Math.max(1, p.size * 0.18);
+        for (let k = 0; k < n; k++) {
+          const j = p.jitter * p.size * 0.6;
+          const x = RAND[k * 3] * w + Math.sin(t * 2 + k) * j;
+          const y = RAND[k * 3 + 1] * h + Math.cos(t * 1.7 + k * 1.3) * j;
+          const ix = clamp(x | 0, 0, w - 1), iy = clamp(y | 0, 0, h - 1), i = (iy * w + ix) * 4;
+          const r = p.size * (0.35 + RAND[k * 3 + 2] * 0.5);
+          const col = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`;
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+          if (p.rings) { ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); }
+        }
+      }
+    },
+    {
+      id: 'sort', name: '像素排序',
+      params: [
+        { id: 'lo', label: '亮度下限', min: 0, max: 1, step: 0.01, value: 0.25 },
+        { id: 'hi', label: '亮度上限', min: 0, max: 1, step: 0.01, value: 0.85 },
+        { id: 'vertical', label: '垂直方向', type: 'check', value: true },
+        { id: 'reverse', label: '反向排序', type: 'check', value: false },
+      ],
+      apply(ctx, img, w, h, p) {
+        const o = new ImageData(new Uint8ClampedArray(img.data), w, h);
+        const px = new Uint32Array(o.data.buffer);
+        const L = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) L[i] = lum(o.data, i * 4);
+        const lines = p.vertical ? w : h, len = p.vertical ? h : w;
+        const idx = (a, b) => p.vertical ? b * w + a : a * w + b;
+        const buf = [];
+        for (let a = 0; a < lines; a++) {
+          let b = 0;
+          while (b < len) {
+            while (b < len && !(L[idx(a, b)] >= p.lo && L[idx(a, b)] <= p.hi)) b++;
+            const start = b;
+            while (b < len && L[idx(a, b)] >= p.lo && L[idx(a, b)] <= p.hi) b++;
+            if (b - start > 1) {
+              buf.length = 0;
+              for (let k = start; k < b; k++) buf.push([L[idx(a, k)], px[idx(a, k)]]);
+              buf.sort((x, y) => p.reverse ? y[0] - x[0] : x[0] - y[0]);
+              for (let k = start; k < b; k++) px[idx(a, k)] = buf[k - start][1];
+            }
+          }
+        }
+        ctx.putImageData(o, 0, 0);
+      }
+    },
+    {
+      id: 'glitch', name: '故障風',
+      params: [
+        { id: 'shift', label: 'RGB 分離', min: 0, max: 40, step: 1, value: 8 },
+        { id: 'slices', label: '切片數', min: 0, max: 40, step: 1, value: 12 },
+        { id: 'amount', label: '切片位移', min: 0, max: 200, step: 1, value: 60 },
+        { id: 'speed', label: '速度', min: 0, max: 20, step: 1, value: 6 },
+        { id: 'noise', label: '雜訊', min: 0, max: 0.5, step: 0.01, value: 0.08 },
+      ],
+      apply(ctx, img, w, h, p, t) {
+        const d = img.data, o = ctx.createImageData(w, h), od = o.data, s = p.shift | 0;
+        const frame = Math.floor(t * p.speed);
+        const rows = new Int16Array(h);
+        for (let k = 0; k < p.slices; k++) {
+          const r0 = RAND[(frame * 7 + k * 3) % RAND.length], r1 = RAND[(frame * 7 + k * 3 + 1) % RAND.length], r2 = RAND[(frame * 7 + k * 3 + 2) % RAND.length];
+          const y0 = (r0 * h) | 0, hh = (r1 * h * 0.08 + 2) | 0, off = ((r2 - 0.5) * 2 * p.amount) | 0;
+          for (let y = y0; y < Math.min(h, y0 + hh); y++) rows[y] = off;
+        }
+        for (let y = 0; y < h; y++) {
+          const off = rows[y];
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const xr = clamp(x + s + off, 0, w - 1), xg = clamp(x + off, 0, w - 1), xb = clamp(x - s + off, 0, w - 1);
+            od[i] = d[(y * w + xr) * 4];
+            od[i + 1] = d[(y * w + xg) * 4 + 1];
+            od[i + 2] = d[(y * w + xb) * 4 + 2];
+            if (p.noise && RAND[(i + frame * 977) % RAND.length] < p.noise * 0.3) { const n = RAND[(i + 13) % RAND.length] * 255; od[i] = od[i + 1] = od[i + 2] = n; }
+            od[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(o, 0, 0);
+      }
+    },
+    {
+      id: 'crt', name: '老電視',
+      params: [
+        { id: 'pixel', label: '像素大小', min: 1, max: 12, step: 1, value: 3 },
+        { id: 'levels', label: '色階', min: 2, max: 16, step: 1, value: 6 },
+        { id: 'scan', label: '掃描線', min: 0, max: 1, step: 0.01, value: 0.45 },
+        { id: 'vignette', label: '暗角', min: 0, max: 1.5, step: 0.01, value: 0.7 },
+        { id: 'glow', label: '光暈', min: 0, max: 1, step: 0.01, value: 0.35 },
+      ],
+      apply(ctx, img, w, h, p, t) {
+        const d = img.data, o = ctx.createImageData(w, h), od = o.data, ps = p.pixel, q = 255 / (p.levels - 1);
+        const roll = (t * 40) % h;
+        for (let y = 0; y < h; y++) {
+          const sy = Math.min(h - 1, Math.floor(y / ps) * ps);
+          const line = (y % 3 === 0 ? 1 - p.scan : 1) * (1 + 0.15 * Math.exp(-Math.abs(y - roll) / 8));
+          for (let x = 0; x < w; x++) {
+            const sx = Math.min(w - 1, Math.floor(x / ps) * ps), i = (y * w + x) * 4, j = (sy * w + sx) * 4;
+            const nx = x / w - 0.5, ny = y / h - 0.5, vig = 1 - p.vignette * (nx * nx + ny * ny) * 1.6;
+            const m = x % 3;
+            for (let c = 0; c < 3; c++) {
+              let v = Math.round(d[j + c] / q) * q;
+              v *= (m === c ? 1 : 1 - p.glow * 0.35);
+              od[i + c] = v * line * vig;
+            }
+            od[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(o, 0, 0);
+        if (p.glow > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = p.glow * 0.4; ctx.filter = 'blur(6px)'; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+      }
+    },
+    {
+      id: 'kaleido', name: '萬花筒',
+      params: [
+        { id: 'segments', label: '分割數', min: 2, max: 24, step: 1, value: 8 },
+        { id: 'zoom', label: '縮放', min: 0.3, max: 3, step: 0.01, value: 1.1 },
+        { id: 'spin', label: '旋轉', min: -2, max: 2, step: 0.01, value: 0.15 },
+      ],
+      apply(ctx, img, w, h, p, t) {
+        const n = p.segments, wedge = Math.PI * 2 / n, cx = w / 2, cy = h / 2, R = Math.hypot(w, h);
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < n; i++) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(i * wedge);
+          if (i % 2) ctx.scale(1, -1);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, -0.002, wedge + 0.002); ctx.closePath(); ctx.clip();
+          ctx.rotate(t * p.spin);
+          ctx.scale(p.zoom, p.zoom);
+          ctx.drawImage(work, -cx, -cy, w, h);
+          ctx.restore();
+        }
+      }
+    },
+    {
+      id: 'tiles', name: '磁磚',
+      params: [
+        { id: 'size', label: '磁磚大小', min: 4, max: 60, step: 1, value: 16 },
+        { id: 'gap', label: '間隙', min: 0, max: 0.5, step: 0.01, value: 0.12 },
+        { id: 'round', label: '圓角', min: 0, max: 0.5, step: 0.01, value: 0.25 },
+        { id: 'shine', label: '反光', min: 0, max: 1, step: 0.01, value: 0.4 },
+        { id: 'bg', label: '填縫色', type: 'color', value: '#111111' },
+      ],
+      apply(ctx, img, w, h, p) {
+        const d = img.data, s = p.size, g = s * p.gap, r = (s - g) * p.round;
+        ctx.fillStyle = p.bg; ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) {
+          const i = (Math.min(h - 1, (y + s / 2) | 0) * w + Math.min(w - 1, (x + s / 2) | 0)) * 4;
+          ctx.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`;
+          ctx.beginPath(); ctx.roundRect(x + g / 2, y + g / 2, s - g, s - g, r); ctx.fill();
+          if (p.shine) {
+            ctx.fillStyle = `rgba(255,255,255,${p.shine * 0.35})`;
+            ctx.beginPath(); ctx.ellipse(x + s * 0.38, y + s * 0.32, (s - g) * 0.18, (s - g) * 0.1, -0.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+    },
+  ];
+
+  /* ---------- state + UI ---------- */
+  const state = {};
+  EFFECTS.forEach(e => { state[e.id] = Object.fromEntries(e.params.map(p => [p.id, p.value])); });
+  let current = EFFECTS[0], source = Media.sample(), showOriginal = false, dirty = true;
+
+  const list = document.getElementById('fxList');
+  const thumbs = {};
+  EFFECTS.forEach(e => {
+    const b = document.createElement('button');
+    b.className = 'fx'; b.dataset.id = e.id;
+    const c = document.createElement('canvas'); c.width = c.height = 120;
+    thumbs[e.id] = c;
+    b.append(c); const sp = document.createElement('span'); sp.textContent = e.name; b.append(sp);
+    b.onclick = () => select(e);
+    list.append(b);
+  });
+
+  function renderThumbs() {
+    const tw = document.createElement('canvas');
+    const img = Media.grab(source, tw, 120);
+    if (!img) return;
+    const keep = work.width;
+    EFFECTS.forEach(e => {
+      const c = thumbs[e.id]; c.width = img.width; c.height = img.height;
+      // kaleido draws from `work`, so give it the small copy
+      const saveW = work.width, saveH = work.height;
+      if (e.id === 'kaleido') { work.width = tw.width; work.height = tw.height; work.getContext('2d').drawImage(tw, 0, 0); }
+      e.apply(c.getContext('2d', { willReadFrequently: true }), img, img.width, img.height, state[e.id], 1.3);
+      if (e.id === 'kaleido') { work.width = saveW; work.height = saveH; }
+    });
+    dirty = true;
+  }
+
+  const paramsEl = document.getElementById('params');
+  function select(e) {
+    current = e;
+    document.querySelectorAll('.fx').forEach(b => b.classList.toggle('on', b.dataset.id === e.id));
+    document.getElementById('fxName').textContent = e.name;
+    paramsEl.innerHTML = '';
+    if (e.presets) {
+      const box = document.createElement('div'); box.className = 'presets';
+      Object.entries(e.presets).forEach(([name, vals]) => {
+        const b = document.createElement('button'); b.textContent = name;
+        b.onclick = () => { Object.assign(state[e.id], vals); select(e); dirty = true; renderThumbs(); };
+        box.append(b);
+      });
+      paramsEl.append(box);
+    }
+    e.params.forEach(p => {
+      const row = document.createElement('div');
+      const v = state[e.id][p.id];
+      if (p.type === 'color') {
+        row.className = 'row color';
+        row.innerHTML = `<label>${p.label}</label><input type="color" value="${v}">`;
+      } else if (p.type === 'check') {
+        row.className = 'row check';
+        row.innerHTML = `<input type="checkbox" id="p_${p.id}" ${v ? 'checked' : ''}><label for="p_${p.id}">${p.label}</label>`;
+      } else {
+        row.className = 'row';
+        row.innerHTML = `<label>${p.label}<output>${v}</output></label><input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}">`;
+      }
+      const input = row.querySelector('input');
+      input.addEventListener('input', () => {
+        const val = p.type === 'check' ? input.checked : p.type === 'color' ? input.value : parseFloat(input.value);
+        state[e.id][p.id] = val;
+        const o = row.querySelector('output'); if (o) o.textContent = val;
+        dirty = true;
+      });
+      input.addEventListener('change', renderThumbs);
+      paramsEl.append(row);
+    });
+    dirty = true;
+  }
+
+  function setSource(s) { source = s; dirty = true; renderThumbs(); }
+
+  const stage = document.getElementById('stage');
+  Media.bind({ fileInput: document.getElementById('file'), dropTarget: stage, camButton: document.getElementById('cam'), onSource: setSource });
+  document.getElementById('sample').onclick = () => setSource(Media.sample(720, 900, (Math.random() * 1e6) | 0));
+  document.getElementById('png').onclick = () => Media.download(out, `fxbox-${current.id}.png`);
+  document.getElementById('rec').onclick = Media.recorder(out, document.getElementById('rec'), `fxbox-${Date.now()}.webm`);
+
+  addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); showOriginal = true; dirty = true; } });
+  addEventListener('keyup', e => { if (e.code === 'Space') { showOriginal = false; dirty = true; } });
+
+  const animated = new Set(['points', 'glitch', 'crt', 'kaleido']);
+  const t0 = performance.now();
+  function loop(now) {
+    const t = (now - t0) / 1000;
+    const live = Media.isLive(source);
+    if (live || dirty || (animated.has(current.id) && !showOriginal)) {
+      const img = Media.grab(source, work, live ? 720 : 1100);
+      if (img) {
+        if (out.width !== img.width || out.height !== img.height) { out.width = img.width; out.height = img.height; }
+        if (showOriginal) octx.putImageData(img, 0, 0);
+        else current.apply(octx, img, img.width, img.height, state[current.id], t);
+      }
+      dirty = false;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  select(current);
+  renderThumbs();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

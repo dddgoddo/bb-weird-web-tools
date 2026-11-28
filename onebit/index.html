@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onebit 一位元 — 抖色實驗室</title>
+<meta name="description" content="把照片、影片或攝影機畫面變成顆粒感的 1-bit 抖色點陣圖。支援 Floyd–Steinberg、Atkinson、Bayer 等演算法。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▦</text></svg>">
+<style>
+  :root { --ink: #111; --paper: #f2f0ea; --line: #111; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+    font: 12px/1.35 "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace; }
+  .app { display: grid; grid-template-columns: 290px 1fr; height: 100vh; }
+  .panel { border-right: 1.5px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; }
+  .brand { padding: 14px 14px 12px; border-bottom: 1.5px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+  .brand a { color: var(--ink); }
+  .group { border-bottom: 1.5px solid var(--line); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .group h2 { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: .15em; opacity: .6; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 96px 1fr 36px; align-items: center; gap: 8px; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; background: transparent; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 14px; background: var(--ink); margin-top: -6px; border: 0; }
+  input[type=range]::-moz-range-track { height: 2px; background: var(--ink); }
+  input[type=range]::-moz-range-thumb { width: 10px; height: 14px; background: var(--ink); border: 0; border-radius: 0; }
+  select { font: inherit; width: 100%; background: transparent; border: 1.5px solid var(--ink); padding: 5px 6px; color: var(--ink); border-radius: 0; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--ink); }
+  .seg button { border: 0; border-right: 1.5px solid var(--ink); background: transparent; padding: 6px 0; font: inherit; cursor: pointer; color: var(--ink); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--ink); color: var(--paper); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pal { display: flex; border: 1.5px solid var(--ink); cursor: pointer; height: 22px; background: none; padding: 0; }
+  .pal i { width: 12px; display: block; }
+  .pal.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .colors { display: flex; gap: 6px; align-items: center; }
+  input[type=color] { width: 30px; height: 22px; border: 1.5px solid var(--ink); padding: 0; background: none; cursor: pointer; }
+  .check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .buttons { padding: 12px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+  .buttons .wide { grid-column: 1 / -1; }
+  button.b, label.b { font: inherit; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); padding: 8px; cursor: pointer; text-align: center; }
+  button.b:hover, label.b:hover, .b.dark { background: var(--ink); color: var(--paper); }
+  .b.dark:hover { background: #333; }
+  .recording { background: #e2261c !important; color: #fff !important; }
+  input[type=file] { display: none; }
+
+  main { position: relative; display: grid; place-items: center; overflow: auto; padding: 28px;
+    background-image: radial-gradient(#0002 1px, transparent 1px); background-size: 12px 12px; }
+  main.dragging { outline: 3px dashed var(--ink); outline-offset: -16px; }
+  #out { image-rendering: pixelated; max-width: 100%; max-height: calc(100vh - 56px); border: 1.5px solid var(--ink); background: #fff; }
+  .meta { position: absolute; left: 16px; bottom: 12px; opacity: .6; }
+  @media (max-width: 800px) { .app { grid-template-columns: 1fr; height: auto; } .panel { border-right: 0; } main { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <div class="brand"><h1>onebit</h1><a href="../">所有工具 ↗</a></div>
+
+    <div class="group">
+      <h2>演算法</h2>
+      <select id="algo">
+        <option value="fs">Floyd–Steinberg</option>
+        <option value="atkinson" selected>Atkinson</option>
+        <option value="jjn">Jarvis–Judice–Ninke</option>
+        <option value="stucki">Stucki</option>
+        <option value="sierra">Sierra Lite</option>
+        <option value="bayer2">Bayer 2×2</option>
+        <option value="bayer4">Bayer 4×4</option>
+        <option value="bayer8">Bayer 8×8</option>
+        <option value="noise">藍噪點</option>
+        <option value="threshold">單純閾值</option>
+      </select>
+      <div class="row"><span>像素大小</span><input type="range" id="scale" min="1" max="12" step="1" value="3"><output></output></div>
+      <div class="row"><span>擴散</span><input type="range" id="spread" min="0" max="1.5" step="0.05" value="1"><output></output></div>
+      <label class="check"><input type="checkbox" id="serp" checked> 蛇行掃描</label>
+    </div>
+
+    <div class="group">
+      <h2>影像</h2>
+      <div class="row"><span>亮度</span><input type="range" id="bright" min="-1" max="1" step="0.01" value="0"><output></output></div>
+      <div class="row"><span>對比</span><input type="range" id="contrast" min="0" max="3" step="0.01" value="1.2"><output></output></div>
+      <div class="row"><span>伽瑪</span><input type="range" id="gamma" min="0.3" max="3" step="0.01" value="1"><output></output></div>
+      <div class="row"><span>銳利化</span><input type="range" id="sharpen" min="0" max="2" step="0.05" value="0.4"><output></output></div>
+      <div class="row"><span>模糊</span><input type="range" id="blur" min="0" max="6" step="0.5" value="0"><output></output></div>
+      <label class="check"><input type="checkbox" id="invert"> 反相</label>
+    </div>
+
+    <div class="group">
+      <h2>調色盤</h2>
+      <div class="swatches" id="palettes"></div>
+      <div class="seg" id="colorMode">
+        <button data-v="palette" class="on">調色盤</button>
+        <button data-v="duo">雙色</button>
+        <button data-v="source">原色</button>
+      </div>
+      <div class="colors" id="duoColors"><input type="color" id="ink" value="#111111"><input type="color" id="paper" value="#f2f0ea"><span>墨色／紙色</span></div>
+      <div class="row"><span>原色階數</span><input type="range" id="levels" min="2" max="6" step="1" value="2"><output></output></div>
+    </div>
+
+    <div class="buttons">
+      <label class="b dark wide" for="file">開啟圖片／影片</label>
+      <input type="file" id="file" accept="image/*,video/*">
+      <button class="b" id="cam">攝影機</button>
+      <button class="b" id="sample">範例圖</button>
+      <button class="b" id="png">匯出 PNG</button>
+      <button class="b" id="rec">● 錄影</button>
+      <button class="b wide" id="reset">重設</button>
+    </div>
+  </div>
+  <main id="stage">
+    <canvas id="out"></canvas>
+    <div class="meta" id="meta"></div>
+  </main>
+</div>
+
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const out = $('out'), octx = out.getContext('2d');
+  const work = document.createElement('canvas');
+  const small = document.createElement('canvas');
+  const sctx = small.getContext('2d', { willReadFrequently: true });
+
+  const PALETTES = {
+    mono: ['#111111', '#f2f0ea'],
+    gameboy: ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
+    cga: ['#000000', '#55ffff', '#ff55ff', '#ffffff'],
+    risograph: ['#1b1b3a', '#ff48b0', '#ffe800', '#f4f0e6'],
+    blueprint: ['#0b2a6f', '#e8f0ff'],
+    sunset: ['#2b0f3a', '#a02c5d', '#f06543', '#ffd166', '#fff8e7'],
+    terminal: ['#020a02', '#33ff66'],
+    eink: ['#222222', '#777777', '#bbbbbb', '#f4f4f0'],
+  };
+  const DEFAULTS = { algo: 'atkinson', scale: 3, spread: 1, serp: true, bright: 0, contrast: 1.2, gamma: 1, sharpen: 0.4, blur: 0, invert: false, levels: 2, ink: '#111111', paper: '#f2f0ea' };
+  let palette = 'mono', colorMode = 'palette', source = Media.sample(), dirty = true;
+
+  // palette buttons
+  Object.entries(PALETTES).forEach(([name, cols]) => {
+    const b = document.createElement('button');
+    b.className = 'pal' + (name === palette ? ' on' : ''); b.title = name;
+    b.innerHTML = cols.map(c => `<i style="background:${c}"></i>`).join('');
+    b.onclick = () => { palette = name; document.querySelectorAll('.pal').forEach(x => x.classList.toggle('on', x === b)); setMode('palette'); };
+    $('palettes').append(b);
+  });
+  function setMode(m) {
+    colorMode = m;
+    document.querySelectorAll('#colorMode button').forEach(b => b.classList.toggle('on', b.dataset.v === m));
+    $('duoColors').style.opacity = m === 'duo' ? 1 : .35;
+    dirty = true;
+  }
+  document.querySelectorAll('#colorMode button').forEach(b => b.onclick = () => setMode(b.dataset.v));
+
+  // controls
+  const ctl = {};
+  Object.keys(DEFAULTS).forEach(k => {
+    const el = $(k); ctl[k] = el;
+    const o = el.parentElement.querySelector('output');
+    const sync = () => { if (o) o.textContent = el.value; dirty = true; };
+    el.addEventListener('input', sync); sync();
+  });
+  const val = k => { const el = ctl[k]; return el.type === 'checkbox' ? el.checked : (el.type === 'range' ? parseFloat(el.value) : el.value); };
+  $('reset').onclick = () => {
+    Object.entries(DEFAULTS).forEach(([k, v]) => { const el = ctl[k]; if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event('input')); });
+    palette = 'mono'; document.querySelectorAll('.pal').forEach((x, i) => x.classList.toggle('on', i === 0)); setMode('palette');
+  };
+
+  const KERNELS = {
+    fs: [[1, 0, 7], [-1, 1, 3], [0, 1, 5], [1, 1, 1]].map(([x, y, w]) => [x, y, w / 16]),
+    atkinson: [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]].map(([x, y]) => [x, y, 1 / 8]),
+    jjn: [[1, 0, 7], [2, 0, 5], [-2, 1, 3], [-1, 1, 5], [0, 1, 7], [1, 1, 5], [2, 1, 3], [-2, 2, 1], [-1, 2, 3], [0, 2, 5], [1, 2, 3], [2, 2, 1]].map(([x, y, w]) => [x, y, w / 48]),
+    stucki: [[1, 0, 8], [2, 0, 4], [-2, 1, 2], [-1, 1, 4], [0, 1, 8], [1, 1, 4], [2, 1, 2], [-2, 2, 1], [-1, 2, 2], [0, 2, 4], [1, 2, 2], [2, 2, 1]].map(([x, y, w]) => [x, y, w / 42]),
+    sierra: [[1, 0, 2], [-1, 1, 1], [0, 1, 1]].map(([x, y, w]) => [x, y, w / 4]),
+  };
+  function bayer(n) {
+    let m = [[0]];
+    while (m.length < n) {
+      const s = m.length, k = [];
+      for (let y = 0; y < s * 2; y++) { k[y] = []; for (let x = 0; x < s * 2; x++) { const q = (y < s ? 0 : 2) ^ (x < s ? 0 : 1); const b = [0, 2, 3, 1][(y >= s) * 2 + (x >= s)]; k[y][x] = 4 * m[y % s][x % s] + b; } }
+      m = k;
+    }
+    const N = n * n; return m.map(r => r.map(v => (v + 0.5) / N - 0.5));
+  }
+  const BAYER = { bayer2: bayer(2), bayer4: bayer(4), bayer8: bayer(8) };
+  const NOISE = new Float32Array(64 * 64); { let s = 99; for (let i = 0; i < NOISE.length; i++) { s = (s * 16807) % 2147483647; NOISE[i] = s / 2147483647 - 0.5; } }
+
+  function buildPalette() {
+    if (colorMode === 'duo') return [Media.hex(val('ink')), Media.hex(val('paper'))];
+    if (colorMode === 'palette') return PALETTES[palette].map(Media.hex);
+    return null; // per-channel quantisation
+  }
+
+  function render() {
+    const scale = val('scale');
+    const img0 = Media.grab(source, work, Media.isLive(source) ? 900 : 1400);
+    if (!img0) return;
+    const w = Math.max(1, Math.round(work.width / scale)), h = Math.max(1, Math.round(work.height / scale));
+    small.width = w; small.height = h;
+    sctx.filter = val('blur') ? `blur(${val('blur') / scale}px)` : 'none';
+    sctx.drawImage(work, 0, 0, w, h);
+    sctx.filter = 'none';
+    const img = sctx.getImageData(0, 0, w, h), d = img.data;
+
+    const pal = buildPalette();
+    const gray = colorMode !== 'source';
+    const ch = gray ? 1 : 3;
+    const buf = new Float32Array(w * h * ch);
+    const br = val('bright'), ct = val('contrast'), gm = 1 / val('gamma'), inv = val('invert');
+    for (let i = 0, j = 0; i < d.length; i += 4, j += ch) {
+      for (let c = 0; c < ch; c++) {
+        let v = gray ? (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255 : d[i + c] / 255;
+        v = Math.pow(Math.max(0, v), gm);
+        v = (v - 0.5) * ct + 0.5 + br;
+        if (inv) v = 1 - v;
+        buf[j + c] = v;
+      }
+    }
+    // unsharp-ish sharpen on the working buffer
+    const sh = val('sharpen');
+    if (sh > 0) {
+      const copy = buf.slice();
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) for (let c = 0; c < ch; c++) {
+        const k = (y * w + x) * ch + c;
+        const blur = (copy[k - ch] + copy[k + ch] + copy[k - w * ch] + copy[k + w * ch]) / 4;
+        buf[k] = copy[k] + (copy[k] - blur) * sh;
+      }
+    }
+
+    // palette sorted by luminance, used for gray modes
+    let palL = null;
+    if (gray) palL = pal.map(c => ({ c, l: (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255 })).sort((a, b) => a.l - b.l);
+    const levels = val('levels');
+    const nearest = v => {
+      if (gray) { // map 0..1 onto the palette ramp evenly
+        const n = palL.length, idx = Math.max(0, Math.min(n - 1, Math.round(v * (n - 1))));
+        return idx / (n - 1);
+      }
+      return Math.max(0, Math.min(1, Math.round(v * (levels - 1)) / (levels - 1)));
+    };
+
+    const algo = val('algo'), spread = val('spread'), serp = val('serp');
+    const o = sctx.createImageData(w, h), od = o.data;
+    const write = (x, y, c, q) => {
+      const i = (y * w + x) * 4;
+      if (gray) { const col = palL[Math.round(q * (palL.length - 1))].c; od[i] = col[0]; od[i + 1] = col[1]; od[i + 2] = col[2]; }
+      else od[i + c] = q * 255;
+      od[i + 3] = 255;
+    };
+
+    if (KERNELS[algo]) {
+      const K = KERNELS[algo];
+      for (let y = 0; y < h; y++) {
+        const rev = serp && (y & 1);
+        for (let xx = 0; xx < w; xx++) {
+          const x = rev ? w - 1 - xx : xx;
+          for (let c = 0; c < ch; c++) {
+            const k = (y * w + x) * ch + c, old = buf[k], q = nearest(old), err = (old - q) * spread;
+            write(x, y, c, q);
+            for (const [dx, dy, wt] of K) {
+              const nx = x + (rev ? -dx : dx), ny = y + dy;
+              if (nx >= 0 && nx < w && ny < h) buf[(ny * w + nx) * ch + c] += err * wt;
+            }
+          }
+        }
+      }
+    } else {
+      const M = BAYER[algo], n = M ? M.length : 0;
+      const steps = gray ? palL.length - 1 : levels - 1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < ch; c++) {
+        let v = buf[(y * w + x) * ch + c];
+        if (M) v += M[y % n][x % n] * spread / steps;
+        else if (algo === 'noise') v += NOISE[(y % 64) * 64 + (x % 64)] * spread / steps;
+        write(x, y, c, nearest(v));
+      }
+    }
+    sctx.putImageData(o, 0, 0);
+
+    const W = w * scale, Hh = h * scale;
+    if (out.width !== W || out.height !== Hh) { out.width = W; out.height = Hh; }
+    octx.imageSmoothingEnabled = false;
+    octx.drawImage(small, 0, 0, W, Hh);
+    $('meta').textContent = `${w}×${h} 點 · ${algo} · ${colorMode === 'palette' ? palette : colorMode}`;
+  }
+
+  Media.bind({ fileInput: $('file'), dropTarget: $('stage'), camButton: $('cam'), onSource: s => { source = s; dirty = true; } });
+  $('sample').onclick = () => { source = Media.sample(720, 900, (Math.random() * 1e6) | 0); dirty = true; };
+  $('png').onclick = () => Media.download(out, 'onebit.png');
+  $('rec').onclick = Media.recorder(out, $('rec'), 'onebit.webm');
+
+  setMode('palette');
+  (function loop() {
+    if (dirty || Media.isLive(source)) { render(); dirty = false; }
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>

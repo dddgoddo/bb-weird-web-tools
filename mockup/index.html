@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樣機工作室 — 免費 3D Mockup 產生器</title>
+<meta name="description" content="上傳你的設計，馬上套到 3D 海報、書本、手機、包裝盒、馬克杯、名片上，可以旋轉角度、調光線，輸出高解析 PNG。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: #222; }
+  body { background: var(--bg, #e9e4dc); }
+  canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  .top { position: fixed; top: 16px; left: 20px; right: 20px; display: flex; align-items: center; gap: 14px; pointer-events: none; }
+  .top h1 { margin: 0; font-size: 22px; }
+  .top span { color: #00000088; }
+  .top a { margin-left: auto; color: #00000088; text-decoration: none; pointer-events: auto; }
+  .objects { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 16px; box-shadow: 0 12px 40px #0002; max-width: calc(100vw - 20px); overflow-x: auto; }
+  .objects button { border: 0; background: none; border-radius: 11px; padding: 8px 12px; font: inherit; cursor: pointer; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .objects button b { font-size: 20px; }
+  .objects button.on { background: #222; color: #fff; }
+  .side { position: fixed; right: 16px; top: 60px; width: 240px; background: #ffffffee; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 12px 40px #0002; }
+  .lab { font-size: 11px; letter-spacing: .12em; color: #999; margin-bottom: 6px; }
+  .drop { border: 2px dashed #bbb; border-radius: 12px; padding: 14px 8px; text-align: center; cursor: pointer; color: #666; }
+  .drop:hover, body.dragging .drop { border-color: #222; color: #222; }
+  .drop img { max-width: 100%; max-height: 70px; display: block; margin: 0 auto 6px; border-radius: 4px; }
+  input[type=file] { display: none; }
+  .bgs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .bgs button { aspect-ratio: 1; border-radius: 8px; border: 2px solid #0001; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { border: 1.5px solid #ddd; background: #fff; border-radius: 99px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  .r { display: grid; grid-template-columns: 50px 1fr; gap: 8px; align-items: center; color: #555; }
+  input[type=range] { width: 100%; accent-color: #222; }
+  .btn { border: 0; background: #222; color: #fff; border-radius: 10px; padding: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.soft { background: #eee; color: #222; font-weight: 400; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .hint { position: fixed; left: 20px; bottom: 96px; color: #00000077; font-size: 12px; }
+  @media (max-width: 760px) { .side { top: auto; bottom: 90px; left: 12px; right: 12px; width: auto; max-height: 36vh; overflow-y: auto; } .hint { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="top"><h1>📦 樣機工作室</h1><span>把你的設計放進 3D 場景</span><a href="../">← 所有工具</a></div>
+<div class="hint">拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 圖片可以直接拖進視窗</div>
+<div class="side">
+  <div><div class="lab">你的作品</div>
+    <label class="drop" for="file" id="drop"><img id="thumb" alt="">點這裡上傳，或拖曳圖片進來</label><input type="file" id="file" accept="image/*"></div>
+  <div><div class="lab">背景</div><div class="bgs" id="bgs"></div></div>
+  <div><div class="lab">角度</div><div class="chips"><button data-v="front">正面</button><button data-v="angle">斜角</button><button data-v="top">俯視</button><button data-v="low">仰角</button></div></div>
+  <div class="r"><span>光線</span><input type="range" id="light" min="0" max="360" value="40"></div>
+  <div class="r"><span>陰影</span><input type="range" id="shadow" min="0" max="60" value="22"></div>
+  <div class="row"><button class="btn soft" id="spin">自動旋轉</button><button class="btn soft" id="fx">調色濾鏡</button></div>
+  <div class="row"><button class="btn" id="png2">PNG 2x</button><button class="btn" id="png4">PNG 4x</button></div>
+</div>
+<div class="objects" id="objects">
+  <button data-o="poster" class="on"><b>🖼️</b>海報</button>
+  <button data-o="book"><b>📕</b>書本</button>
+  <button data-o="phone"><b>📱</b>手機</button>
+  <button data-o="box"><b>📦</b>包裝盒</button>
+  <button data-o="mug"><b>☕</b>馬克杯</button>
+  <button data-o="cards"><b>💳</b>名片</button>
+  <button data-o="laptop"><b>💻</b>筆電</button>
+  <button data-o="vinyl"><b>💿</b>唱片</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setClearColor(0, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .6;
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 3; controls.maxDistance = 30;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d0c4, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 14; key.shadow.blurSamples = 20; key.shadow.bias = -.0005;
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30 }); scene.add(key);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .22 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.ShadowMaterial({ opacity: .22 })); wall.position.set(0, 15, -1.2); wall.receiveShadow = true; scene.add(wall);
+
+/* ---------- artwork ---------- */
+function defaultArt() {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 1600; const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 1200, 1600); grd.addColorStop(0, '#ff5b2e'); grd.addColorStop(1, '#ffb13b'); g.fillStyle = grd; g.fillRect(0, 0, 1200, 1600);
+  g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(820, 520, 330, 0, 7); g.fill();
+  g.fillStyle = '#f4efe6'; g.fillRect(90, 980, 1020, 16);
+  g.font = '900 210px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillStyle = '#1b1b1b'; g.fillText('你的', 90, 1230); g.fillText('作品', 90, 1450);
+  g.font = '700 46px "Helvetica Neue",Arial,sans-serif'; g.fillStyle = '#f4efe6'; g.fillText('YOUR WORK HERE — 2026', 92, 940);
+  g.font = '500 32px "Helvetica Neue",Arial,sans-serif'; g.fillText('DESIGN STUDIO / VOL.01', 92, 1540);
+  return c;
+}
+let artImg = defaultArt(), artAspect = artImg.width / artImg.height;
+function artTex(targetAspect, mode = 'cover') {
+  const t = new THREE.Texture(artImg); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+  if (targetAspect && mode === 'cover') {
+    if (artAspect > targetAspect) { t.repeat.set(targetAspect / artAspect, 1); t.offset.set((1 - t.repeat.x) / 2, 0); }
+    else { t.repeat.set(1, artAspect / targetAspect); t.offset.set(0, (1 - t.repeat.y) / 2); }
+  }
+  return t;
+}
+$('thumb').src = artImg.toDataURL('image/jpeg', .6);
+function loadFile(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const img = new Image(); img.onload = () => { artImg = img; artAspect = img.width / img.height; $('thumb').src = img.src; build(current); }; img.src = URL.createObjectURL(f);
+}
+$('file').onchange = e => loadFile(e.target.files[0]);
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+addEventListener('dragleave', () => document.body.classList.remove('dragging'));
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('dragging'); loadFile(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) loadFile(it.getAsFile()); });
+
+/* ---------- objects ---------- */
+const std = (o) => new THREE.MeshStandardMaterial({ roughness: .6, ...o });
+const shadowAll = g => { g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g; };
+function paperTex(lines = 120) { const c = document.createElement('canvas'); c.width = 64; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#f6f2ea'; g.fillRect(0, 0, 64, 512); g.fillStyle = '#d9d2c4'; for (let i = 0; i < lines; i++) g.fillRect(0, i * 512 / lines, 64, 1); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const BUILD = {
+  poster() {
+    const g = new THREE.Group(), h = 3.4, w = Math.min(4.4, h * artAspect);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + .18, h + .18, .08), std({ color: '#1d1d1d', roughness: .4 })); g.add(frame);
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(w + .02, h + .02), std({ color: '#fbfaf7' })); mat.position.z = .041; g.add(mat);
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(w * .9, h * .9), std({ map: artTex(w / h), roughness: .7 })); art.position.z = .042; g.add(art);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ transmission: 1, roughness: .02, thickness: .01, transparent: true, opacity: .15 })); glass.position.z = .05; g.add(glass);
+    g.position.set(0, h / 2 + .9, -1.1);
+    wall.visible = true; return { g, view: { front: [0, 2.6, 9], angle: [5, 3, 7.5], top: [0, 8, 6], low: [2, .6, 8] }, target: [0, h / 2 + .9, -1.1] };
+  },
+  book() {
+    const g = new THREE.Group(), w = 2.2, h = w / Math.min(1, Math.max(.6, artAspect)), d = .38;
+    const pages = std({ map: paperTex() }), spine = std({ color: '#1d1d1d', roughness: .5 });
+    const cover = std({ map: artTex(w / h), roughness: .45 });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [pages, spine, pages, pages, cover, std({ color: '#1d1d1d' })]); g.add(b);
+    const b2 = b.clone(); b2.position.set(.6, -h / 2 + d / 2 - h / 2 + d / 2, -.2); // a second book lying flat
+    b2.rotation.set(-Math.PI / 2, 0, .5); b2.position.set(.9, d / 2 - h / 2, .9); g.add(b2);
+    b.rotation.y = -.15; g.position.y = h / 2; wall.visible = false;
+    return { g, view: { front: [0, h / 2 + .4, 7], angle: [4.5, 3.4, 5.5], top: [0, 9, 1], low: [3, .4, 5] }, target: [0, h / 2, 0] };
+  },
+  phone() {
+    const g = new THREE.Group(), body = new THREE.Mesh(new RoundedBoxGeometry(1.56, 3.2, .16, 6, .2), std({ color: '#16161a', roughness: .25, metalness: .6 })); g.add(body);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 3.06), new THREE.MeshStandardMaterial({ map: artTex(1.42 / 3.06), roughness: .15, emissive: '#ffffff', emissiveMap: artTex(1.42 / 3.06), emissiveIntensity: .35 })); screen.position.z = .081; g.add(screen);
+    const island = new THREE.Mesh(new RoundedBoxGeometry(.42, .12, .01, 2, .06), std({ color: '#000' })); island.position.set(0, 1.38, .087); g.add(island);
+    const cam = new THREE.Mesh(new RoundedBoxGeometry(.6, .6, .06, 3, .12), std({ color: '#222', roughness: .3, metalness: .5 })); cam.position.set(-.38, 1.18, -.1); g.add(cam);
+    g.rotation.set(-.12, -.35, .06); g.position.y = 1.9; wall.visible = false;
+    return { g, view: { front: [0, 1.9, 7], angle: [3.5, 3, 5.5], top: [0, 8, 1.5], low: [2, .4, 6] }, target: [0, 1.9, 0] };
+  },
+  box() {
+    const g = new THREE.Group(), s = 2.1, tex = std({ map: artTex(1), roughness: .55 }), top = std({ map: artTex(1), roughness: .55 });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(s, s * 1.2, s * .7), [std({ map: artTex(.7 / 1.2) }), std({ map: artTex(.7 / 1.2) }), top, top, tex, tex]); b.position.y = s * .6; b.rotation.y = -.5; g.add(b);
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(s * .6, s * .72, s * .42), [std({ map: artTex(.42 / .72) }), std({ map: artTex(.42 / .72) }), top, top, std({ map: artTex(.6 / .72) }), std({ map: artTex(.6 / .72) })]); b2.position.set(1.8, s * .36, .8); b2.rotation.y = .3; g.add(b2);
+    wall.visible = false; return { g, view: { front: [0, 1.6, 8], angle: [5, 4, 6], top: [0, 9, 1], low: [3, .4, 6] }, target: [.4, 1.1, 0] };
+  },
+  mug() {
+    const g = new THREE.Group(), r = 1, h = 2.2, white = std({ color: '#f7f5f0', roughness: .25 });
+    const outer = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), white); g.add(outer);
+    const print = new THREE.Mesh(new THREE.CylinderGeometry(r + .003, r + .003, h * .74, 96, 1, true, -Math.PI * .4, Math.PI * .8), std({ map: artTex((Math.PI * .8 * r) / (h * .74)), roughness: .3 })); g.add(print);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r * .92, h * .98, 64, 1, true), std({ color: '#ece8e0', side: THREE.BackSide })); inner.position.y = .02; g.add(inner);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * .96, .04, 12, 96), white); rim.rotation.x = Math.PI / 2; rim.position.y = h / 2; g.add(rim);
+    const bottom = new THREE.Mesh(new THREE.CircleGeometry(r, 64), white); bottom.rotation.x = Math.PI / 2; bottom.position.y = -h / 2; g.add(bottom);
+    const coffee = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 64), std({ color: '#3b2314', roughness: .1 })); coffee.rotation.x = -Math.PI / 2; coffee.position.y = h * .35; g.add(coffee);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(.55, .12, 16, 48, Math.PI * 1.1), white); handle.position.set(-r - .1, 0, 0); handle.rotation.z = Math.PI / 2 + Math.PI * .45; handle.rotation.y = Math.PI; g.add(handle);
+    g.position.y = h / 2; g.rotation.y = -.2; wall.visible = false;
+    return { g, view: { front: [0, 1.6, 7], angle: [3.5, 3.4, 5.5], top: [0, 8, 1], low: [2.5, .5, 6] }, target: [0, 1.1, 0] };
+  },
+  cards() {
+    const g = new THREE.Group(), w = 1.8, h = 1.05;
+    for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(w, .018, h), [std({ color: '#fff' }), std({ color: '#fff' }), std({ map: artTex(w / h), roughness: .7 }), std({ color: '#fff' }), std({ color: '#fff' }), std({ color: '#fff' })]); c.position.set(-.4 + i * .005, .01 + i * .02, i * .004); c.rotation.y = .1 + i * .01; g.add(c); }
+    const back = new THREE.Mesh(new THREE.BoxGeometry(w, .018, h), std({ color: '#1d1d1d', roughness: .6 })); back.position.set(1.4, .01, .7); back.rotation.y = -.5; g.add(back);
+    const tilt = new THREE.Mesh(new THREE.BoxGeometry(w, .018, h), [std({ color: '#fff' }), std({ color: '#fff' }), std({ map: artTex(w / h) }), std({ color: '#fff' }), std({ color: '#fff' }), std({ color: '#fff' })]); tilt.position.set(1.1, .45, -.7); tilt.rotation.set(.0, -.25, .45); g.add(tilt);
+    wall.visible = false; return { g, view: { front: [0, 2.5, 5], angle: [3, 3.2, 3.8], top: [0, 6, .3], low: [2, .5, 4] }, target: [.4, .2, 0] };
+  },
+  laptop() {
+    const g = new THREE.Group(), alu = std({ color: '#c9cbd0', metalness: .8, roughness: .35 });
+    const base = new THREE.Mesh(new RoundedBoxGeometry(3.4, .1, 2.3, 3, .05), alu); base.position.y = .05; g.add(base);
+    const kb = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.1), std({ color: '#2a2a2e' })); kb.rotation.x = -Math.PI / 2; kb.position.set(0, .101, -.35); g.add(kb);
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .7), std({ color: '#b9bbc0', roughness: .4 })); pad.rotation.x = -Math.PI / 2; pad.position.set(0, .101, .6); g.add(pad);
+    const lid = new THREE.Group(); lid.position.set(0, .1, -1.15); lid.rotation.x = -.28; g.add(lid);
+    const shell = new THREE.Mesh(new RoundedBoxGeometry(3.4, 2.2, .07, 3, .04), alu); shell.position.y = 1.1; lid.add(shell);
+    const bezel = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.1), std({ color: '#0b0b0c', roughness: .2 })); bezel.position.set(0, 1.1, .036); lid.add(bezel);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 1.95), new THREE.MeshStandardMaterial({ map: artTex(3.12 / 1.95), emissive: '#fff', emissiveMap: artTex(3.12 / 1.95), emissiveIntensity: .4, roughness: .2 })); scr.position.set(0, 1.12, .037); lid.add(scr);
+    g.rotation.y = -.3; wall.visible = false;
+    return { g, view: { front: [0, 2, 7], angle: [4.5, 3.5, 5.5], top: [0, 8, 1.5], low: [3, .6, 6] }, target: [0, .9, -.4] };
+  },
+  vinyl() {
+    const g = new THREE.Group(), s = 3;
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(s, s, .05), [std({ color: '#ddd' }), std({ color: '#ddd' }), std({ color: '#ddd' }), std({ color: '#ddd' }), std({ map: artTex(1), roughness: .7 }), std({ color: '#222' })]); g.add(sleeve);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(s * .47, s * .47, .02, 96), std({ color: '#0b0b0b', roughness: .25, metalness: .2 })); disc.rotation.x = Math.PI / 2; disc.position.set(s * .38, 0, -.05); g.add(disc);
+    const label = new THREE.Mesh(new THREE.CircleGeometry(s * .16, 48), std({ map: artTex(1) })); label.position.set(s * .38, 0, -.039); label.rotation.y = Math.PI; g.add(label);
+    const label2 = label.clone(); label2.position.z = -.061; label2.rotation.y = 0; g.add(label2);
+    g.userData.disc = [disc, label, label2];
+    g.position.set(-.6, s / 2 + .02, 0); g.rotation.set(-.08, .25, 0); wall.visible = false;
+    return { g, view: { front: [0, 1.6, 8], angle: [4.5, 3, 6.5], top: [0, 9, 1], low: [3, .5, 7] }, target: [0, 1.5, 0] };
+  },
+};
+let current = 'poster', obj = null, views = null;
+function build(name) {
+  current = name;
+  if (obj) { scene.remove(obj.g); obj.g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); }); } }); }
+  obj = BUILD[name](); shadowAll(obj.g); scene.add(obj.g); views = obj.view;
+}
+function setView(v, instant) {
+  const tgt = new THREE.Vector3(...obj.target);
+  const to = new THREE.Vector3(...views[v]).sub(tgt).multiplyScalar(innerWidth / innerHeight < 1 ? 2.2 : 1.55).add(tgt);
+  if (instant) { camera.position.copy(to); controls.target.copy(tgt); tween = null; return; }
+  tween = { from: camera.position.clone(), to, tFrom: controls.target.clone(), tTo: tgt, t: 0 };
+}
+let tween = null;
+document.querySelectorAll('#objects button').forEach(b => b.onclick = () => { document.querySelectorAll('#objects button').forEach(x => x.classList.toggle('on', x === b)); build(b.dataset.o); setView('angle'); });
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+const BGS = ['#e9e4dc', '#f4f4f2', '#d9dee6', '#f6d9cf', '#d8e8d2', '#ffe8a3', '#c9c2f2', '#ffb8a8', '#9fd8e0', '#2b2b2e', '#141416', '#1f3b2d'];
+BGS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.onclick = () => setBg(c); $('bgs').append(b); });
+function setBg(c) { document.body.style.setProperty('--bg', c); const dark = new THREE.Color(c).getHSL({}).l < .3; floor.material.opacity = wall.material.opacity = (+$('shadow').value / 100) * (dark ? 1.8 : 1); bgColor = c; }
+let bgColor = BGS[0];
+$('shadow').oninput = () => setBg(bgColor);
+$('light').oninput = placeLight;
+function placeLight() { const a = +$('light').value * Math.PI / 180; key.position.set(Math.cos(a) * 7, 9, Math.sin(a) * 7 + 3); }
+let spin = false; $('spin').onclick = () => { spin = !spin; controls.autoRotate = spin; $('spin').textContent = spin ? '停止旋轉' : '自動旋轉'; };
+let dof = false; $('fx').onclick = () => { dof = !dof; canvas.style.filter = dof ? 'contrast(1.04) saturate(1.06)' : ''; $('fx').textContent = dof ? '關閉濾鏡' : '調色濾鏡'; };
+function exportPNG(k) {
+  const pr = renderer.getPixelRatio(); renderer.setPixelRatio(k); resize(); renderer.render(scene, camera);
+  const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; const g = c.getContext('2d');
+  g.fillStyle = bgColor; g.fillRect(0, 0, c.width, c.height); g.filter = canvas.style.filter || 'none'; g.drawImage(canvas, 0, 0);
+  renderer.setPixelRatio(pr); resize();
+  c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `mockup-${current}.png`; a.click(); });
+}
+$('png2').onclick = () => exportPNG(2); $('png4').onclick = () => exportPNG(4);
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+build('poster'); setView('angle', true); placeLight(); setBg(BGS[0]);
+const clock = new THREE.Clock();
+(function frame() {
+  const dt = clock.getDelta();
+  if (tween && tween.t < 1) { tween.t = Math.min(1, tween.t + dt * 1.6); const e = 1 - Math.pow(1 - tween.t, 3); camera.position.lerpVectors(tween.from, tween.to, e); controls.target.lerpVectors(tween.tFrom, tween.tTo, e); }
+  if (obj?.g.userData.disc) obj.g.userData.disc.forEach(d => d.rotation.y !== undefined && (d === obj.g.userData.disc[0] ? d.rotation.y += dt * .8 : 0));
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

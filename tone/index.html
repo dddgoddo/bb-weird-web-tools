@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音階格子 — 點格子就會變成音樂</title>
+<meta name="description" content="點亮格子，它就會自己變成一段好聽的旋律。不用懂音樂。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0b14; color: #d9dcff; font: 14px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; user-select: none; }
+  .app { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; }
+  .top { display: flex; align-items: baseline; gap: 14px; width: min(720px, 100%); }
+  .top h1 { margin: 0; font-size: 24px; }
+  .top span { color: #7f83b0; }
+  .top a { margin-left: auto; color: #7f83b0; text-decoration: none; }
+  #grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; width: min(720px, calc(100vw - 40px), calc((100vh - 220px) * 1.333)); aspect-ratio: 16 / 12; touch-action: none; }
+  .c { border-radius: 5px; background: #1a1a2e; transition: background .25s, box-shadow .25s, transform .1s; cursor: pointer; }
+  .c.on { background: #b9bdff; box-shadow: 0 0 10px #8f95ff88; }
+  .c.col { background: #23233d; }
+  .c.on.col { background: #fff; box-shadow: 0 0 22px #fff, 0 0 40px var(--glow, #8f95ff); transform: scale(1.08); }
+  .c.ripple { background: #3b3d78; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .bar button { background: #1d1d33; border: 1px solid #2e2e52; color: #d9dcff; padding: 8px 14px; border-radius: 10px; font: inherit; cursor: pointer; }
+  .bar button.on { background: #b9bdff; color: #0b0b14; }
+  .bar label { display: flex; align-items: center; gap: 8px; color: #7f83b0; }
+  input[type=range] { accent-color: #b9bdff; width: 100px; }
+  .start { position: fixed; inset: 0; background: #0b0b14dd; display: grid; place-items: center; z-index: 5; cursor: pointer; font-size: 20px; }
+  .start b { display: block; font-size: 64px; text-align: center; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #b9bdff; color: #0b0b14; padding: 8px 16px; border-radius: 99px; opacity: 0; transition: .3s; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="start" id="start"><div><b>▶</b>點一下開始（瀏覽器規定要先點才能出聲音）</div></div>
+<div class="app">
+  <div class="top"><h1>🎹 音階格子</h1><span>隨便點，怎麼點都好聽</span><a href="../">← 所有工具</a></div>
+  <div id="grid"></div>
+  <div class="bar">
+    <button id="play" class="on">⏸ 暫停</button>
+    <label>速度 <input type="range" id="bpm" min="60" max="220" value="130"></label>
+    <button data-v="sine" class="on wave">水晶</button>
+    <button data-v="triangle" class="wave">長笛</button>
+    <button data-v="square" class="wave">電玩</button>
+    <button data-v="sawtooth" class="wave">鋸齒</button>
+    <button data-s="pent" class="on scale">五聲音階</button>
+    <button data-s="minor" class="scale">憂鬱小調</button>
+    <button data-s="japan" class="scale">和風</button>
+    <button id="rand">🎲 隨機</button>
+    <button id="clear">清除</button>
+    <button id="share">🔗 分享</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const COLS = 16, ROWS = 12, $ = id => document.getElementById(id);
+  const SCALES = { pent: [0, 2, 4, 7, 9], minor: [0, 2, 3, 5, 7, 8, 10], japan: [0, 1, 5, 7, 8] };
+  let scale = 'pent', wave = 'sine', playing = true, step = 0, ac = null, cells = [], on = new Uint8Array(COLS * ROWS);
+  const grid = $('grid');
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const d = document.createElement('div'); d.className = 'c'; d.dataset.i = r * COLS + c; grid.append(d); cells.push(d); }
+  let painting = null;
+  grid.addEventListener('pointerdown', e => { const d = e.target.closest('.c'); if (!d) return; painting = on[d.dataset.i] ? 0 : 1; set(+d.dataset.i, painting); });
+  grid.addEventListener('pointermove', e => { if (painting === null) return; const d = document.elementFromPoint(e.clientX, e.clientY)?.closest('.c'); if (d) set(+d.dataset.i, painting); });
+  addEventListener('pointerup', () => painting = null);
+  function set(i, v) { on[i] = v; cells[i].classList.toggle('on', !!v); }
+
+  function freq(row) {
+    const s = SCALES[scale], k = ROWS - 1 - row, oct = Math.floor(k / s.length), deg = s[k % s.length];
+    return 220 * Math.pow(2, (oct * 12 + deg) / 12);
+  }
+  let master, delay;
+  function initAudio() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = .25;
+    delay = ac.createDelay(); delay.delayTime.value = .28; const fb = ac.createGain(); fb.gain.value = .32; const wet = ac.createGain(); wet.gain.value = .35;
+    master.connect(ac.destination); master.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet).connect(ac.destination);
+  }
+  function note(row, t) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = wave; o.frequency.value = freq(row);
+    const peak = wave === 'sine' || wave === 'triangle' ? .5 : .14;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .9);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 1);
+  }
+  function ripple(i) {
+    const r0 = Math.floor(i / COLS), c0 = i % COLS;
+    for (let d = 1; d <= 3; d++) setTimeout(() => {
+      for (let r = r0 - d; r <= r0 + d; r++) for (let c = c0 - d; c <= c0 + d; c++) {
+        if (r < 0 || c < 0 || r >= ROWS || c >= COLS || Math.max(Math.abs(r - r0), Math.abs(c - c0)) !== d) continue;
+        const el = cells[r * COLS + c]; el.classList.add('ripple'); setTimeout(() => el.classList.remove('ripple'), 160);
+      }
+    }, d * 60);
+  }
+  let nextT = 0;
+  function tick() {
+    if (ac && playing) {
+      const spb = 60 / +$('bpm').value / 2;
+      while (nextT < ac.currentTime + .1) {
+        const col = step % COLS, delayMs = Math.max(0, (nextT - ac.currentTime) * 1000);
+        for (let r = 0; r < ROWS; r++) if (on[r * COLS + col]) note(r, nextT);
+        setTimeout(() => {
+          cells.forEach((el, i) => el.classList.toggle('col', i % COLS === col));
+          for (let r = 0; r < ROWS; r++) if (on[r * COLS + col]) { cells[r * COLS + col].style.setProperty('--glow', `hsl(${200 + r * 12},90%,65%)`); ripple(r * COLS + col); }
+        }, delayMs);
+        nextT += spb; step++;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  $('start').onclick = () => { $('start').remove(); initAudio(); nextT = ac.currentTime + .05; };
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸ 暫停' : '▶ 播放'; $('play').classList.toggle('on', playing); if (playing && ac) nextT = ac.currentTime + .05; };
+  const group = (cls, fn) => document.querySelectorAll('.' + cls).forEach(b => b.onclick = () => { document.querySelectorAll('.' + cls).forEach(x => x.classList.toggle('on', x === b)); fn(b); });
+  group('wave', b => wave = b.dataset.v);
+  group('scale', b => scale = b.dataset.s);
+  $('clear').onclick = () => on.forEach((_, i) => set(i, 0));
+  function randomize() {
+    on.forEach((_, i) => set(i, 0));
+    let row = Math.random() * ROWS | 0;
+    for (let c = 0; c < COLS; c++) {
+      if (Math.random() < .75) set(row * COLS + c, 1);
+      if (Math.random() < .2) set(((row + 4) % ROWS) * COLS + c, 1);
+      row = Math.max(0, Math.min(ROWS - 1, row + (Math.random() * 5 | 0) - 2));
+    }
+  }
+  $('rand').onclick = randomize;
+  // share: grid encoded into the URL hash
+  const encode = () => { let s = ''; for (let c = 0; c < COLS; c++) { let v = 0; for (let r = 0; r < ROWS; r++) if (on[r * COLS + c]) v |= 1 << r; s += v.toString(36).padStart(3, '0'); } return s; };
+  const decode = s => { for (let c = 0; c < COLS; c++) { const v = parseInt(s.substr(c * 3, 3), 36) || 0; for (let r = 0; r < ROWS; r++) set(r * COLS + c, (v >> r) & 1); } };
+  $('share').onclick = async () => {
+    location.hash = encode() + '.' + scale + '.' + wave;
+    try { await navigator.clipboard.writeText(location.href); toast('網址已複製，傳給朋友就能聽到你的曲子'); } catch { toast('把網址列的網址傳給朋友就行'); }
+  };
+  function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2400); }
+  if (location.hash.length > 10) {
+    const [g, sc, wv] = location.hash.slice(1).split('.');
+    decode(g);
+    if (SCALES[sc]) document.querySelector(`.scale[data-s="${sc}"]`).click();
+    if (wv) document.querySelector(`.wave[data-v="${wv}"]`)?.click();
+  } else randomize();
+  tick();
+})();
+</script>
+</body>
+</html>

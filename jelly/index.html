@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>果凍字 — 可以戳、可以丟的 Q 彈文字</title>
+<meta name="description" content="輸入一段字，每個字都變成 Q 彈的果凍。戳它、甩它、讓它掉下來。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍮</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff4e8; font: 14px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: #4a2c1d; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; cursor: grab; }
+  canvas.grab { cursor: grabbing; }
+  .ui { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+    background: #fff; padding: 8px; border-radius: 99px; box-shadow: 0 8px 30px #c9763a33; max-width: calc(100vw - 24px); }
+  .ui input { border: 0; background: #fff1e1; border-radius: 99px; padding: 8px 14px; font: inherit; width: 200px; color: inherit; outline: none; }
+  .ui button { border: 0; background: #ffe2c4; color: inherit; padding: 8px 14px; border-radius: 99px; font: inherit; cursor: pointer; }
+  .ui button.on { background: #4a2c1d; color: #fff; }
+  .top { position: fixed; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; pointer-events: none; }
+  .top b { font-size: 20px; } .top span { color: #a0735a; margin-left: 10px; }
+  .top a { pointer-events: auto; color: #a0735a; text-decoration: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><div><b>🍮 果凍字</b><span>戳它、抓起來甩、打開地心引力</span></div><a href="../">← 所有工具</a></div>
+<div class="ui">
+  <input id="text" value="戳戳我 JELLY" maxlength="40">
+  <button id="gravity">🌍 地心引力</button>
+  <button id="boom">💥 爆炸</button>
+  <button id="color">🎨 換顏色</button>
+  <button id="png">存成 PNG</button>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d'), $ = id => document.getElementById(id);
+  let W, H, dpr, letters = [], gravity = false, mouse = { x: -999, y: -999, vx: 0, vy: 0 }, held = null, palette = 0;
+  const PALETTES = [['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#b197fc', '#f783ac'], ['#4a2c1d', '#c9763a', '#e8a87c'], ['#00b4d8', '#0077b6', '#90e0ef', '#caf0f8'], ['#ff006e', '#fb5607', '#ffbe0b', '#8338ec', '#3a86ff']];
+  const FONT = '900 {s}px "PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif';
+  function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); layout(true); }
+  function layout(keep) {
+    const chars = [...$('text').value];
+    const size = Math.min(180, (W * .9) / Math.max(3, chars.length * .95), H * .3);
+    g.font = FONT.replace('{s}', size);
+    const widths = chars.map(c => c === ' ' ? size * .35 : g.measureText(c).width + size * .04);
+    let x = W / 2 - widths.reduce((a, b) => a + b, 0) / 2;
+    const old = letters;
+    letters = chars.map((ch, i) => {
+      const hx = x + widths[i] / 2; x += widths[i];
+      const prev = keep && old[i];
+      return { ch, hx, hy: H * .45, x: prev ? prev.x : hx + (Math.random() - .5) * 40, y: prev ? prev.y : -size - Math.random() * 300, vx: 0, vy: 0, a: 0, va: 0, sx: 1, sy: 1, size, w: widths[i], col: PALETTES[palette][i % PALETTES[palette].length] };
+    }).filter(l => l.ch !== ' ');
+  }
+  resize(); addEventListener('resize', resize);
+  $('text').oninput = () => layout(true);
+  $('gravity').onclick = () => { gravity = !gravity; $('gravity').classList.toggle('on', gravity); if (!gravity) letters.forEach(l => { l.vy -= 8; }); };
+  $('boom').onclick = () => letters.forEach(l => { const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 25; l.vx += Math.cos(a) * v; l.vy += Math.sin(a) * v - 10; l.va += (Math.random() - .5) * .8; });
+  $('color').onclick = () => { palette = (palette + 1) % PALETTES.length; letters.forEach((l, i) => l.col = PALETTES[palette][i % PALETTES[palette].length]); };
+  $('png').onclick = () => Media.download(cv, 'jelly.png');
+
+  const pos = e => [e.clientX, e.clientY];
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = pos(e);
+    held = letters.reduce((best, l) => { const d = Math.hypot(l.x - x, l.y - y); return d < l.size * .6 && (!best || d < best.d) ? { l, d, ox: l.x - x, oy: l.y - y } : best; }, null);
+    if (held) { cv.setPointerCapture(e.pointerId); cv.classList.add('grab'); }
+  });
+  cv.addEventListener('pointermove', e => { const [x, y] = pos(e); mouse.vx = x - mouse.x; mouse.vy = y - mouse.y; mouse.x = x; mouse.y = y; });
+  addEventListener('pointerup', () => { if (held) { held.l.vx = mouse.vx * .9; held.l.vy = mouse.vy * .9; held.l.va += mouse.vx * .01; } held = null; cv.classList.remove('grab'); });
+
+  function physics() {
+    for (const l of letters) {
+      if (held && held.l === l) {
+        const tx = mouse.x + held.ox, ty = mouse.y + held.oy;
+        l.vx = (tx - l.x) * .5; l.vy = (ty - l.y) * .5;
+      } else if (gravity) {
+        l.vy += .9;
+      } else {
+        l.vx += (l.hx - l.x) * .045; l.vy += (l.hy - l.y) * .045;
+        l.va += -l.a * .06;
+      }
+      // mouse pushes letters away like poking jelly
+      const dx = l.x - mouse.x, dy = l.y - mouse.y, d = Math.hypot(dx, dy), R = l.size * .9;
+      if (!held && d < R && d > 0) { const f = (1 - d / R) * 3; l.vx += dx / d * f + mouse.vx * .08; l.vy += dy / d * f + mouse.vy * .08; l.va += mouse.vx * .002; }
+      l.vx *= gravity ? .99 : .86; l.vy *= gravity ? .99 : .86; l.va *= .9;
+      l.x += l.vx; l.y += l.vy; l.a += l.va;
+      const r = l.size * .45;
+      if (l.y > H - r) { l.y = H - r; l.vy *= -.55; l.vx *= .9; l.sy = .7; l.sx = 1.3; l.va *= .7; }
+      if (l.x < r) { l.x = r; l.vx *= -.6; l.sx = .75; }
+      if (l.x > W - r) { l.x = W - r; l.vx *= -.6; l.sx = .75; }
+      // jelly squash from speed, springing back to 1
+      const sp = Math.min(.35, Math.hypot(l.vx, l.vy) * .012);
+      l.sx += (1 + sp - l.sx) * .25; l.sy += (1 - sp * .7 - l.sy) * .25;
+    }
+    // soft collisions between letters
+    for (let i = 0; i < letters.length; i++) for (let j = i + 1; j < letters.length; j++) {
+      const a = letters[i], b = letters[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = (a.size + b.size) * .38;
+      if (d < min && d > 0) { const p = (min - d) / d * .5; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; const k = .05; a.vx -= dx * k; a.vy -= dy * k; b.vx += dx * k; b.vy += dy * k; }
+    }
+  }
+  function draw() {
+    g.fillStyle = '#fff4e8'; g.fillRect(0, 0, W, H);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const l of letters) {
+      g.save(); g.translate(l.x, l.y + l.size * .42 * (1 - l.sy)); g.rotate(l.a);
+      const ang = Math.atan2(l.vy, l.vx);
+      g.rotate(ang); g.scale(l.sx, l.sy); g.rotate(-ang);
+      g.font = FONT.replace('{s}', l.size);
+      g.fillStyle = '#00000014'; g.fillText(l.ch, 6, 10);
+      g.lineJoin = 'round'; g.lineWidth = l.size * .08; g.strokeStyle = '#4a2c1d'; g.strokeText(l.ch, 0, 0);
+      g.fillStyle = l.col; g.fillText(l.ch, 0, 0);
+      g.fillStyle = '#ffffff55'; g.save(); g.beginPath(); g.rect(-l.w, -l.size, l.w * 2, l.size * .7); g.clip(); g.fillText(l.ch, 0, 0); g.restore();
+      g.restore();
+    }
+  }
+  (function loop() { physics(); draw(); requestAnimationFrame(loop); })();
+})();
+</script>
+</body>
+</html>

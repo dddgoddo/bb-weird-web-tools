@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>絲光 — 對稱發光的絲線繪圖</title>
+<meta name="description" content="隨手一畫，就變成對稱、會飄動的發光絲線。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #cfd3ff; font: 13px/1.4 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; cursor: crosshair; touch-action: none; }
+  .hud { position: fixed; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: calc(100vw - 32px);
+    background: #0b0c18cc; backdrop-filter: blur(10px); border: 1px solid #ffffff14; padding: 10px 12px; border-radius: 14px; transition: opacity .4s; }
+  .hud.hide { opacity: .08; }
+  .hud:hover { opacity: 1; }
+  .hud label { display: flex; align-items: center; gap: 6px; color: #9aa0d0; }
+  .hud input[type=range] { width: 80px; accent-color: #8f9cff; }
+  .hud button { background: #ffffff10; border: 1px solid #ffffff1c; color: #e4e6ff; padding: 6px 10px; border-radius: 8px; font: inherit; cursor: pointer; }
+  .hud button.on { background: #8f9cff; color: #000; }
+  .top { position: fixed; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; pointer-events: none; color: #ffffff70; }
+  .top a { pointer-events: auto; color: #ffffff70; text-decoration: none; }
+  .top b { color: #fff; font-size: 18px; letter-spacing: .1em; margin-right: 10px; }
+  .hint { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; color: #ffffff40; font-size: 18px; letter-spacing: .2em; transition: opacity 1s; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><span><b>絲光</b>按住拖曳來畫 · 空白鍵清除 · H 隱藏面板</span><a href="../">← 所有工具</a></div>
+<div class="hint" id="hint">在任何地方畫一筆</div>
+<div class="hud" id="hud">
+  <label>對稱 <input type="range" id="sym" min="1" max="16" value="6"><output id="symO">6</output></label>
+  <button id="mirror" class="on">鏡像</button>
+  <label>色相 <input type="range" id="hue" min="0" max="360" value="220"></label>
+  <button id="drift" class="on">彩虹漂移</button>
+  <label>飄散 <input type="range" id="spread" min="0" max="40" value="12"></label>
+  <label>壽命 <input type="range" id="life" min="20" max="300" value="110"></label>
+  <label>亮度 <input type="range" id="glow" min="2" max="50" value="20"></label>
+  <button id="fade">慢慢淡出</button>
+  <button id="auto" class="on">自動作畫</button>
+  <button id="clear">清除</button>
+  <button id="save">存成 PNG</button>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('c'), g = cv.getContext('2d');
+  let W, H, dpr;
+  function resize() {
+    dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    const keep = document.createElement('canvas'); keep.width = cv.width; keep.height = cv.height; keep.getContext('2d').drawImage(cv, 0, 0);
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (keep.width && keep.height && W && H) g.drawImage(keep, 0, 0, W, H);
+  }
+  resize(); addEventListener('resize', resize);
+  const $ = id => document.getElementById(id);
+  const opt = { mirror: true, drift: true, fade: false, auto: true };
+  ['mirror', 'drift', 'fade', 'auto'].forEach(k => $(k).onclick = () => { opt[k] = !opt[k]; $(k).classList.toggle('on', opt[k]); });
+  $('sym').oninput = () => $('symO').textContent = $('sym').value;
+  $('clear').onclick = clear;
+  $('save').onclick = () => Media.download(cv, 'silk.png');
+  function clear() { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); parts = []; }
+
+  let parts = [], hue = 0, down = false, last = null, t = 0;
+  function spawn(x, y, vx, vy) {
+    const n = 3, spread = +$('spread').value;
+    for (let i = 0; i < n; i++) parts.push({
+      x: x + (Math.random() - .5) * spread, y: y + (Math.random() - .5) * spread,
+      px: null, py: null, vx: vx * .25 + (Math.random() - .5) * .6, vy: vy * .25 + (Math.random() - .5) * .6,
+      age: 0, life: +$('life').value * (.6 + Math.random() * .8), h: hue + Math.random() * 30, seed: Math.random() * 100,
+    });
+  }
+  const pointer = (x, y) => {
+    $('hint').style.opacity = 0;
+    if (last) { const vx = x - last[0], vy = y - last[1], steps = Math.max(1, Math.hypot(vx, vy) / 6 | 0); for (let s = 0; s < steps; s++) spawn(last[0] + vx * s / steps, last[1] + vy * s / steps, vx, vy); }
+    last = [x, y];
+  };
+  cv.addEventListener('pointerdown', e => { down = true; last = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (down) pointer(e.clientX, e.clientY); });
+  addEventListener('pointerup', () => { down = false; last = null; });
+  addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); clear(); } if (e.key.toLowerCase() === 'h') $('hud').classList.toggle('hide'); });
+
+  function frame() {
+    t += 1 / 60;
+    if (opt.drift) hue = (hue + .4) % 360; else hue = +$('hue').value;
+    if (opt.fade) { g.fillStyle = 'rgba(0,0,0,.035)'; g.fillRect(0, 0, W, H); }
+    if (opt.auto) { // a wandering invisible hand
+      const ax = W / 2 + Math.cos(t * .7) * W * .25 + Math.sin(t * 1.9) * W * .08, ay = H / 2 + Math.sin(t * .9) * H * .22 + Math.cos(t * 2.3) * H * .07;
+      if (!down) { if (!last) last = [ax, ay]; pointer(ax, ay); }
+    } else if (!down) last = null;
+
+    const sym = +$('sym').value, cx = W / 2, cy = H / 2, glow = +$('glow').value / 100;
+    g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.4;
+    for (const p of parts) {
+      p.px = p.x; p.py = p.y;
+      const n = Math.sin(p.x * .008 + t + p.seed) + Math.cos(p.y * .009 - t * .7);
+      p.vx += Math.cos(n * 2) * .08; p.vy += Math.sin(n * 2) * .08;
+      p.vx *= .97; p.vy *= .97; p.x += p.vx; p.y += p.vy; p.age++;
+      const a = glow * Math.sin(Math.PI * p.age / p.life);
+      g.strokeStyle = `hsla(${p.h},90%,65%,${a})`;
+      g.beginPath();
+      for (let k = 0; k < sym; k++) {
+        const ang = k * Math.PI * 2 / sym, c = Math.cos(ang), s = Math.sin(ang);
+        for (let m = 0; m < (opt.mirror ? 2 : 1); m++) {
+          const f = m ? -1 : 1;
+          const x0 = (p.px - cx) * f, y0 = p.py - cy, x1 = (p.x - cx) * f, y1 = p.y - cy;
+          g.moveTo(cx + x0 * c - y0 * s, cy + x0 * s + y0 * c);
+          g.lineTo(cx + x1 * c - y1 * s, cy + x1 * s + y1 * c);
+        }
+      }
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+    parts = parts.filter(p => p.age < p.life);
+    if (parts.length > 4000) parts.splice(0, parts.length - 4000);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

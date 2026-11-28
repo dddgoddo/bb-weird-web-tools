@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作品集展廳 — 把你的作品放進 3D 美術館</title>
+<meta name="description" content="上傳作品，生成一座可以走進去逛的 3D 線上展廳。適合設計系作品集、畢展、個展。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #fff; font: 13px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .hud { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 16px; padding: 16px 22px; z-index: 2; mix-blend-mode: difference; }
+  .hud .name { font-size: 15px; font-weight: 800; letter-spacing: .04em; outline: none; }
+  .hud .sp { flex: 1; }
+  .hud a, .hud button, .hud label { color: #fff; background: none; border: 1px solid #fff; border-radius: 99px; padding: 6px 12px; font: inherit; cursor: pointer; text-decoration: none; }
+  .hud input { display: none; }
+  .progress { position: fixed; left: 22px; right: 22px; bottom: 22px; height: 2px; background: #ffffff33; z-index: 2; }
+  .progress i { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; width: 0; }
+  .progress b { position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; transform: translateX(-50%); cursor: pointer; opacity: .5; }
+  .progress b.on { opacity: 1; }
+  .info { position: fixed; right: 28px; bottom: 56px; width: min(360px, 80vw); z-index: 2; background: #000000b3; backdrop-filter: blur(10px); padding: 20px 22px; border-radius: 14px; opacity: 0; transform: translateY(20px); transition: .45s; pointer-events: none; }
+  .info.show { opacity: 1; transform: none; pointer-events: auto; }
+  .info small { opacity: .6; letter-spacing: .12em; }
+  .info h2 { margin: 6px 0 8px; font-size: 26px; outline: none; }
+  .info p { margin: 0 0 12px; opacity: .8; outline: none; }
+  .info button { background: #fff; color: #111; border: 0; border-radius: 99px; padding: 7px 14px; font: inherit; cursor: pointer; margin-right: 6px; }
+  .help { position: fixed; left: 22px; bottom: 40px; font-size: 12px; opacity: .55; z-index: 2; mix-blend-mode: difference; }
+  .intro { position: fixed; inset: 0; display: grid; place-items: center; z-index: 3; background: #0a0a0a; transition: opacity 1s; cursor: pointer; text-align: center; }
+  .intro h1 { font-size: clamp(36px, 6vw, 80px); margin: 0 0 10px; letter-spacing: -.02em; }
+  .intro p { opacity: .6; margin: 0 0 28px; }
+  .intro span { border: 1px solid #fff; border-radius: 99px; padding: 10px 22px; }
+  .intro.hide { opacity: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div class="intro" id="intro"><div><h1 id="introName">王小明 作品集</h1><p>2026 · 視覺傳達設計 · 線上個展</p><span>點擊進入展廳</span></div></div>
+<div class="hud">
+  <div class="name" id="name" contenteditable spellcheck="false">王小明 作品集</div>
+  <div class="sp"></div>
+  <label for="files">＋ 放入你的作品</label><input type="file" id="files" accept="image/*" multiple>
+  <button id="theme">黑展廳</button>
+  <a href="../">← 所有工具</a>
+</div>
+<div class="help">滾輪／↑↓ 前進後退 · 移動滑鼠環顧 · 點作品近看 · Esc 回到走道</div>
+<div class="progress" id="progress"><i id="bar"></i></div>
+<div class="info" id="info"><small id="infoNo"></small><h2 id="infoTitle" contenteditable spellcheck="false"></h2><p id="infoDesc" contenteditable spellcheck="false"></p><button id="prev">← 上一件</button><button id="next">下一件 →</button><button id="close">回走道</button></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+   換成你自己的作品：把圖片放在 gallery/works/ 資料夾，
+   然後在這裡填 src: 'works/檔名.jpg'。留空 src 會用自動產生的示範圖。
+   ============================================================ */
+const WORKS = [
+  { title: '城市的呼吸', year: '2026', desc: '海報設計｜以城市噪音頻率轉譯成的視覺節奏。', src: '' },
+  { title: '無聲的對話', year: '2026', desc: '字體實驗｜把中文筆畫拆解成可組合的模組。', src: '' },
+  { title: '季節標本', year: '2025', desc: '包裝設計｜四季限定茶飲的系列包裝。', src: '' },
+  { title: '藍色時刻', year: '2025', desc: '攝影＋排版｜清晨五點的街道記錄。', src: '' },
+  { title: 'Loop Studio', year: '2025', desc: '品牌識別｜獨立唱片行的識別系統與周邊。', src: '' },
+  { title: '漂浮的形狀', year: '2024', desc: '動態設計｜生成式圖形與聲音的互動實驗。', src: '' },
+  { title: '紙上建築', year: '2024', desc: '書籍設計｜以建築平面圖為靈感的編排。', src: '' },
+  { title: '最後一班車', year: '2024', desc: '插畫｜深夜公車上遇見的十二個陌生人。', src: '' },
+];
+
+const $ = id => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35;
+const camera = new THREE.PerspectiveCamera(55, 1, .05, 200);
+const W = 9, H = 4.6, GAP = 5.2; // hall width, height, distance between works
+let dark = false;
+const hall = new THREE.Group(); scene.add(hall);
+const wallMat = new THREE.MeshStandardMaterial({ color: '#f1efea', roughness: .95 });
+const ceilMat = new THREE.MeshStandardMaterial({ color: '#f7f6f2', roughness: 1, emissive: '#f7f6f2', emissiveIntensity: .55 });
+const floorTint = new THREE.MeshStandardMaterial({ color: '#d9d4ca', roughness: .6, transparent: true, opacity: .82 });
+
+function demoArt(i) {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1200; const g = c.getContext('2d');
+  const pals = [['#ff5b2e', '#1b1b1b', '#f4efe6'], ['#2346ff', '#ffe14a', '#f7f7f7'], ['#0f5c4a', '#f2c6b4', '#f6f0e4'], ['#1b2a6b', '#ff9ec7', '#fdf5e8'], ['#111', '#c8ff3d', '#eee'], ['#7b3cff', '#ff7ac8', '#10061f'], ['#e8dcc6', '#2a2a2a', '#b5542f'], ['#ffb13b', '#2b1055', '#ff5f6d']][i % 8];
+  g.fillStyle = pals[2]; g.fillRect(0, 0, 900, 1200);
+  const k = i % 4;
+  if (k === 0) { for (let r = 9; r > 0; r--) { g.fillStyle = r % 2 ? pals[0] : pals[2]; g.beginPath(); g.arc(450, 520, r * 46, 0, 7); g.fill(); } }
+  if (k === 1) { for (let y = 0; y < 14; y++) for (let x = 0; x < 10; x++) { g.fillStyle = (x + y) % 3 ? pals[0] : pals[1]; const s = 70 * Math.abs(Math.sin(x * .7 + y * .4)); g.fillRect(45 + x * 82 + (70 - s) / 2, 40 + y * 70 + (60 - s) / 2, s, s * .85); } }
+  if (k === 2) { g.fillStyle = pals[0]; g.beginPath(); g.moveTo(0, 900); for (let x = 0; x <= 900; x += 30) g.lineTo(x, 600 + Math.sin(x / 90 + i) * 120); g.lineTo(900, 1200); g.lineTo(0, 1200); g.fill(); g.fillStyle = pals[1]; g.beginPath(); g.arc(640, 330, 150, 0, 7); g.fill(); }
+  if (k === 3) { g.fillStyle = pals[0]; g.fillRect(0, 0, 900, 1200); g.strokeStyle = pals[1]; g.lineWidth = 18; for (let n = 0; n < 22; n++) { g.beginPath(); g.moveTo(-100, n * 60); g.bezierCurveTo(300, n * 60 - 200, 600, n * 60 + 260, 1000, n * 50); g.stroke(); } }
+  g.fillStyle = k === 3 ? pals[2] : pals[1]; g.font = '900 120px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillText(WORKS[i % WORKS.length].title.slice(0, 4), 60, 1110);
+  return c;
+}
+function plaqueTex(w) {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 220; const g = c.getContext('2d');
+  g.fillStyle = dark ? '#1b1b1b' : '#ffffff'; g.fillRect(0, 0, 600, 220); g.fillStyle = dark ? '#fff' : '#111';
+  g.font = '700 54px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillText(w.title, 30, 80);
+  g.font = '30px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillStyle = dark ? '#aaa' : '#666'; g.fillText(w.year + '  ·  ' + (w.desc.split('｜')[0] || ''), 30, 150);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function titleWallTex(text) {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = dark ? '#151515' : '#f1efea'; g.fillRect(0, 0, 2048, 1024); g.fillStyle = dark ? '#fff' : '#111';
+  g.font = '900 190px "PingFang TC","Microsoft JhengHei",sans-serif'; g.textAlign = 'center'; g.fillText(text, 1024, 520);
+  g.font = '56px "PingFang TC","Microsoft JhengHei",sans-serif'; g.fillStyle = dark ? '#888' : '#777'; g.fillText('謝謝觀賞 · THANK YOU FOR VISITING', 1024, 680);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+let frames = [], items = [], length = 0, mirror = null, endWall = null;
+function build() {
+  hall.clear(); frames = [];
+  items = WORKS.map((w, i) => ({ ...w, img: null, i }));
+  length = (items.length + 1) * GAP + 4;
+  // floor (mirror + tint), walls, ceiling
+  mirror = new Reflector(new THREE.PlaneGeometry(W, length + 10), { textureWidth: Math.min(1024, innerWidth * .4), textureHeight: Math.min(1024, innerHeight * .4), color: 0x888888 });
+  mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0, -length / 2 + 4); hall.add(mirror);
+  const tint = new THREE.Mesh(new THREE.PlaneGeometry(W, length + 10), floorTint); tint.rotation.x = -Math.PI / 2; tint.position.set(0, .002, -length / 2 + 4); tint.receiveShadow = true; hall.add(tint);
+  [-1, 1].forEach(s => { const wall = new THREE.Mesh(new THREE.PlaneGeometry(length + 10, H), wallMat); wall.position.set(s * W / 2, H / 2, -length / 2 + 4); wall.rotation.y = -s * Math.PI / 2; wall.receiveShadow = true; hall.add(wall); });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, length + 10), ceilMat); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, -length / 2 + 4); hall.add(ceil);
+  for (let z = 2; z > -length; z -= 3) { const strip = new THREE.Mesh(new THREE.BoxGeometry(W * .6, .04, .12), new THREE.MeshBasicMaterial({ color: '#fffbe9' })); strip.position.set(0, H - .03, z); hall.add(strip); }
+  endWall = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: titleWallTex($('name').textContent), roughness: .9 })); endWall.position.set(0, H / 2, -length + 2); hall.add(endWall);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat); back.position.set(0, H / 2, 6); back.rotation.y = Math.PI; hall.add(back);
+
+  items.forEach((w, i) => {
+    const side = i % 2 ? 1 : -1, z = -(i + 1) * GAP + 2;
+    const g = new THREE.Group(); g.position.set(side * (W / 2 - .02), 1.75, z); g.rotation.y = -side * Math.PI / 2; hall.add(g);
+    const img = w.src ? null : demoArt(i);
+    const fr = { g, w, side, z, art: null, frame: null };
+    const setArt = (source) => {
+      const ar = (source.width || source.naturalWidth) / (source.height || source.naturalHeight);
+      const h = Math.min(2.3, 2.9 / ar), wd = h * ar;
+      g.clear();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(wd + .16, h + .16, .07), new THREE.MeshStandardMaterial({ color: dark ? '#e8e2d6' : '#161616', roughness: .5 })); frame.position.z = .04; frame.castShadow = true; g.add(frame);
+      const tex = new THREE.Texture(source); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.needsUpdate = true;
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(wd, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 })); art.position.z = .076; art.userData.index = i; g.add(art);
+      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.75, .275), new THREE.MeshStandardMaterial({ map: plaqueTex(w), roughness: .8 })); plaque.position.set(wd / 2 + .6, -h / 2 + .14, .02); g.add(plaque);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.6, H - 1.75, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#fff6d8', transparent: true, opacity: .022, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      cone.position.set(0, (H - 1.75) / 2 - .2, 1.2); cone.rotation.x = -.35; g.add(cone);
+      fr.art = art; fr.h = h;
+    };
+    if (img) setArt(img); else { const im = new Image(); im.onload = () => setArt(im); im.onerror = () => setArt(demoArt(i)); im.src = w.src; }
+    // spotlight per work
+    const spot = new THREE.SpotLight('#fff3dc', 22, 9, .55, .6, 1.6); spot.position.set(side * (W / 2 - 2.2), H - .1, z); spot.target.position.set(side * W / 2, 1.6, z); spot.castShadow = false; hall.add(spot, spot.target);
+    frames.push(fr);
+  });
+  // progress dots
+  const pr = $('progress'); pr.querySelectorAll('b').forEach(b => b.remove());
+  frames.forEach((f, i) => { const b = document.createElement('b'); b.style.left = ((i + 1) / (frames.length + 1) * 100) + '%'; b.onclick = () => focus(i); pr.append(b); });
+}
+scene.add(new THREE.HemisphereLight('#ffffff', '#b8b0a2', .55));
+scene.fog = new THREE.Fog('#f1efea', 8, 38);
+
+/* ---------- movement ---------- */
+let pz = 3, tz = 3, look = new THREE.Vector2(), lookT = new THREE.Vector2(), focused = -1;
+const camTarget = new THREE.Vector3(), camPos = new THREE.Vector3(0, 1.65, 3), lookAt = new THREE.Vector3(0, 1.6, -10);
+addEventListener('wheel', e => { if (focused >= 0) return; tz = Math.max(-length + 6, Math.min(3, tz - e.deltaY * .01)); }, { passive: true });
+addEventListener('keydown', e => {
+  if (e.target.isContentEditable) return;
+  if (e.key === 'ArrowUp' || e.key === 'w') tz = Math.max(-length + 6, tz - 2);
+  if (e.key === 'ArrowDown' || e.key === 's') tz = Math.min(3, tz + 2);
+  if (e.key === 'ArrowRight' && focused >= 0) focus(Math.min(frames.length - 1, focused + 1));
+  if (e.key === 'ArrowLeft' && focused >= 0) focus(Math.max(0, focused - 1));
+  if (e.key === 'Escape') unfocus();
+});
+let touchY = null;
+addEventListener('touchstart', e => touchY = e.touches[0].clientY);
+addEventListener('touchmove', e => { if (touchY !== null && focused < 0) { tz = Math.max(-length + 6, Math.min(3, tz + (e.touches[0].clientY - touchY) * .03)); touchY = e.touches[0].clientY; } });
+addEventListener('pointermove', e => lookT.set((e.clientX / innerWidth - .5) * 2, (e.clientY / innerHeight - .5) * 2));
+const ray = new THREE.Raycaster();
+renderer.domElement.addEventListener('click', e => {
+  ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const hit = ray.intersectObjects(frames.map(f => f.art).filter(Boolean))[0];
+  if (hit) focus(hit.object.userData.index); else if (focused >= 0) unfocus();
+});
+function focus(i) {
+  focused = i; const f = frames[i];
+  $('infoNo').textContent = `${String(i + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')} · ${f.w.year}`;
+  $('infoTitle').textContent = f.w.title; $('infoDesc').textContent = f.w.desc; $('info').classList.add('show');
+  document.querySelectorAll('.progress b').forEach((b, k) => b.classList.toggle('on', k === i));
+}
+function unfocus() { if (focused < 0) return; tz = frames[focused].z + 1.5; focused = -1; $('info').classList.remove('show'); document.querySelectorAll('.progress b').forEach(b => b.classList.remove('on')); }
+$('close').onclick = unfocus; $('next').onclick = () => focus(Math.min(frames.length - 1, focused + 1)); $('prev').onclick = () => focus(Math.max(0, focused - 1));
+$('infoTitle').oninput = () => { if (focused >= 0) WORKS[focused].title = $('infoTitle').textContent; };
+$('infoDesc').oninput = () => { if (focused >= 0) WORKS[focused].desc = $('infoDesc').textContent; };
+$('infoTitle').onblur = () => rebuildKeep();
+$('name').onblur = () => { endWall.material.map = titleWallTex($('name').textContent); endWall.material.needsUpdate = true; $('introName').textContent = $('name').textContent; document.title = $('name').textContent + ' — 3D 展廳'; };
+function rebuildKeep() { const f = focused; build(); if (f >= 0) focus(f); }
+$('files').onchange = e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith('image/')); if (!files.length) return;
+  WORKS.length = 0; files.forEach((f, i) => WORKS.push({ title: f.name.replace(/\.[^.]+$/, ''), year: String(new Date().getFullYear()), desc: '點這裡編輯作品說明。', src: URL.createObjectURL(f) }));
+  unfocus(); tz = 3; build();
+};
+$('theme').onclick = () => {
+  dark = !dark; $('theme').textContent = dark ? '白盒子' : '黑展廳';
+  wallMat.color.set(dark ? '#161616' : '#f1efea'); ceilMat.color.set(dark ? '#0d0d0d' : '#f7f6f2'); ceilMat.emissive.set(dark ? '#000000' : '#f7f6f2'); floorTint.color.set(dark ? '#0b0b0b' : '#d9d4ca');
+  scene.fog.color.set(dark ? '#0b0b0b' : '#f1efea'); renderer.setClearColor(dark ? '#0b0b0b' : '#f1efea'); rebuildKeep();
+};
+$('intro').onclick = () => $('intro').classList.add('hide');
+
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 1 ? 75 : 55; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+renderer.setClearColor('#f1efea');
+build();
+
+const clock = new THREE.Clock();
+(function frame() {
+  const dt = Math.min(.1, clock.getDelta()), t = clock.elapsedTime, k = 1 - Math.exp(-dt * 3.5), kl = 1 - Math.exp(-dt * 5);
+  look.lerp(lookT, kl * .6);
+  if (focused >= 0) {
+    const f = frames[focused];
+    camTarget.set(f.side * (W / 2 - 3.1), 1.75, f.z);
+    lookAt.lerp(new THREE.Vector3(f.side * W / 2, 1.72, f.z), kl);
+  } else {
+    pz += (tz - pz) * k;
+    camTarget.set(Math.sin(t * .4) * .08, 1.65 + Math.sin(pz * 1.6) * .025, pz);
+    lookAt.lerp(new THREE.Vector3(look.x * 6, 1.6 - look.y * 1.2, pz - 8), kl);
+  }
+  camPos.lerp(camTarget, k); camera.position.copy(camPos); camera.lookAt(lookAt);
+  $('bar').style.width = (focused >= 0 ? (focused + 1) / (frames.length + 1) : Math.min(1, (3 - pz) / (length - 3))) * 100 + '%';
+  renderer.render(scene, camera); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
