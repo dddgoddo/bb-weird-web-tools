@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具名稱 — 一句話說明</title>
+<meta name="description" content="一句話說明這個工具。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+<style>
+  :root { --bg: #f4f1ea; --ink: #1d1b18; --accent: #ff5a36; --panel: #fff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 2px solid var(--ink); padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  aside h1 { margin: 0; font-size: 22px; }
+  aside a.back { color: #888; text-decoration: none; font-size: 13px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  label span { display: flex; justify-content: space-between; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  input[type=text], select { font: inherit; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; border: 2px solid var(--ink); background: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button.main { background: var(--accent); color: #fff; }
+  button:active { transform: translateY(1px); }
+  main { display: grid; place-items: center; padding: 20px; min-width: 0; min-height: 0; }
+  canvas#c { max-width: 100%; max-height: calc(100vh - 40px); border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+    aside { border-right: 0; border-bottom: 2px solid var(--ink); }
+    canvas#c { max-height: 70vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a class="back" href="../">← 所有工具</a>
+    <h1>✨ 工具名稱</h1>
+    <!-- ===== 控制項：照需要增刪 ===== -->
+    <label><span>文字</span><input type="text" id="text" value="哈囉"></label>
+    <label><span>大小 <b id="sizeV">60</b></span><input type="range" id="size" min="10" max="200" value="60"></label>
+    <label><span>樣式</span><select id="mode"><option value="a">樣式 A</option><option value="b">樣式 B</option></select></label>
+    <div class="row">
+      <button class="main" id="random">🎲 隨機</button>
+      <button id="png">⬇ PNG</button>
+      <button id="rec">● 錄影</button>
+    </div>
+  </aside>
+  <main><canvas id="c" width="1080" height="1080"></canvas></main>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const P = {}; // 目前參數
+  const read = () => { P.text = $('text').value; P.size = +$('size').value; P.mode = $('mode').value; $('sizeV').textContent = P.size; };
+  document.querySelectorAll('aside input, aside select').forEach(el => el.addEventListener('input', read));
+  read();
+
+  // ===== 核心：每一幀畫面（t 為秒數）=====
+  function render(t) {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, H / 2); g.rotate(Math.sin(t) * .1);
+    g.fillStyle = P.mode === 'a' ? '#ff5a36' : '#3355ff';
+    g.font = `800 ${P.size * 3}px "PingFang TC","Microsoft JhengHei",sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(P.text, 0, 0);
+    g.restore();
+  }
+  function randomize() {
+    $('size').value = 20 + Math.random() * 180 | 0;
+    $('mode').value = Math.random() < .5 ? 'a' : 'b';
+    read();
+  }
+  // ===== 核心結束 =====
+
+  $('random').onclick = randomize;
+  $('png').onclick = () => Media.download(cv, 'export.png');
+  $('rec').onclick = Media.recorder(cv, $('rec'), 'export.webm');
+  const t0 = performance.now();
+  (function loop(now) { render((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
+})();
+</script>
+</body>
+</html>
