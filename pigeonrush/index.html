@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鴿子放鳥快遞 — 三線閃避送包裹，緊急放鳥清路障，六十秒內完成十二件配送。</title>
+<meta name="description" content="三線閃避送包裹，緊急放鳥清路障，六十秒內完成十二件配送。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐦</text></svg>">
+<style>
+  :root { --bg: #dcecf6; --ink: #314d65; --accent: #ffd073; --panel: #f4f9fd; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 2px solid var(--ink); padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  aside h1 { margin: 0; font-size: 22px; }
+  aside a.back { color: #888; text-decoration: none; font-size: 13px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  label span { display: flex; justify-content: space-between; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  input[type=text], select { font: inherit; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; border: 2px solid var(--ink); background: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button.main { background: var(--accent); color: #fff; }
+  button:active { transform: translateY(1px); }
+  main { display: grid; place-items: center; padding: 20px; min-width: 0; min-height: 0; }
+  canvas#c { max-width: 100%; max-height: calc(100vh - 40px); border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+    aside { border-right: 0; border-bottom: 2px solid var(--ink); }
+    canvas#c { max-height: 70vh; }
+  }
+
+html,body{font-size:16px;overflow:hidden;background:var(--bg)}
+.app{grid-template-columns:260px minmax(0,1fr);height:100svh}
+aside{border-right:1px solid #0002;padding:24px 20px;gap:20px;background:var(--panel)}
+aside h1{font-size:25px;letter-spacing:-1px;margin:0}aside p{margin:0;font-size:14px;line-height:1.8;opacity:.75}
+a.back{position:fixed;right:18px;top:16px;z-index:4;background:var(--panel);border:1px solid #0002;border-radius:30px;padding:8px 14px;text-decoration:none;color:var(--ink);font-size:14px}
+.eyebrow{font-size:14px;letter-spacing:.1em;color:var(--accent)}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hud div{background:#00000008;border-radius:10px;padding:10px 7px;text-align:center}.hud span{display:block;font-size:14px;opacity:.7}.hud strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}
+.row button{flex:1;padding:10px 8px;font-size:14px}button.main{color:var(--ink)}button:disabled{opacity:.45;cursor:default}button{touch-action:manipulation}
+.best{display:flex;justify-content:space-between;font-size:14px}.message{padding:12px;border-radius:10px;background:#00000008;min-height:65px;font-size:14px;line-height:1.6}details summary{font-size:14px;font-weight:700;cursor:pointer}details p{padding-top:10px}
+main{position:relative;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;background:var(--bg)}
+canvas#c{width:100%;height:100%;max-height:none;max-width:none;object-fit:contain;border:0;border-radius:0;background:var(--bg);touch-action:none;outline:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0000002b;backdrop-filter:blur(5px);padding:20px;z-index:2}.overlay[hidden]{display:none}.modal{max-width:380px;width:100%;padding:30px;background:var(--panel);border:2px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 #0002;text-align:center}.modal .face{font-size:56px;line-height:1.2}.modal h2{font-size:30px;letter-spacing:-1px;margin:15px 0}.modal p{font-size:16px;line-height:1.8;margin:0 0 24px;white-space:pre-line}.modal button{width:100%;background:var(--accent);color:var(--ink);padding:13px;font-size:18px}.controls{display:grid;gap:10px}.tip{margin-top:auto!important}.action{width:100%;background:var(--accent);padding:14px;color:var(--ink);font-size:16px}.arrows{display:flex;gap:8px}.arrows button{flex:1;font-size:18px;padding:12px}.statsline{display:flex;justify-content:space-between;font-size:14px;gap:8px}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:100svh;min-height:0}aside{flex:none;border:0;border-bottom:1px solid #0002;padding:12px 14px;gap:8px;overflow:visible}aside h1{font-size:21px;padding-right:105px}a.back{top:10px;right:12px;padding:6px 10px;font-size:14px}.eyebrow,.intro,details,.tip{display:none}.hud{gap:6px}.hud div{padding:4px 6px}.hud span{font-size:14px}.hud strong{font-size:21px;line-height:1.3}.best{font-size:14px}.row{flex-wrap:nowrap}.row button{padding:6px}.controls{display:flex;gap:6px}.controls .action{flex:1;padding:8px}.arrows{flex:1;gap:6px}.arrows button{font-size:16px;padding:8px}.message{min-height:0;padding:6px 9px;font-size:14px;line-height:1.4}.statsline{font-size:14px}main{flex:1;min-height:0}.modal{padding:22px;max-width:330px}.modal h2{font-size:25px;margin:10px 0}.modal p{font-size:15px;margin-bottom:16px}.modal .face{font-size:40px}.modal button{padding:10px;font-size:17px}}
+</style>
+</head>
+<body>
+<a class="back" href="../">← 所有工具</a>
+<div class="app"><aside><div class="eyebrow">怪怪遊戲間</div><h1>鴿子放鳥快遞</h1><p class="intro">業界首家會放鳥的物流。<br>目前還沒有倒。</p><div class="hud"><div><span>業績分</span><strong id="score">0</strong></div><div><span>已送達</span><strong id="delivery">0 / 12</strong></div><div><span>鳥生</span><strong id="health">3 / 3</strong></div></div><div class="statsline"><span id="stage">巷口菜鳥</span><span id="time">60秒</span><span>最高 <b id="best">0</b></span></div><div class="controls"><div class="arrows"><button id="left" aria-label="往左換道" disabled>往左</button><button id="right" aria-label="往右換道" disabled>往右</button></div><button class="action" id="power" disabled>空白鍵・緊急放鳥</button></div><p class="message" id="message" role="status">包裹上寫「易碎」，鴿子看不懂。</p><details open><summary>怎麼不被客訴</summary><p>左右鍵 / A、D 換道。手機左右滑，或用按鈕。<br>碰包裹即送達，躲開貓與交通錐。<br>空白鍵或「緊急放鳥」可清除前方路障並收取包裹，冷卻九秒。六十秒送十二件過關，按 P 暫停。</p></details>
+<div class="row"><button id="pause" disabled>暫停</button><button id="restart" disabled>重來</button><button id="sound" aria-pressed="false">音效：關</button></div>
+<p class="tip">最高分只存在這台裝置。<br>切換分頁會自動暫停。</p>
+</aside><main><canvas id="c" width="720" height="900" tabindex="0" role="img" aria-label="鴿子放鳥快遞遊戲畫面"></canvas>
+<div class="overlay" id="overlay"><section class="modal"><div class="face">🐦</div><h2 id="resultTitle">請問包裹在哪？</h2><p id="resultText">在一隻鴿子身上。
+左右換道，六十秒內送十二件。</p><button id="start">開始遊戲</button></section></div>
+</main></div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+const STORAGE='weird-pigeonrush-best',INK='#314d65';
+
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),W=720,H=900;
+let phase='ready',best=0,sound=false,audio=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{best=Math.max(0,Number(localStorage.getItem(STORAGE))||0);}catch(_){}
+$('best').textContent=best;
+function saveBest(value){if(value>best){best=value;$('best').textContent=best;try{localStorage.setItem(STORAGE,String(best));}catch(_){}}}
+function tone(freq=440){if(!sound)return;try{audio ||=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=freq;v.gain.setValueAtTime(.06,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.13);}catch(_){}}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'音效：開':'音效：關';$('sound').setAttribute('aria-pressed',String(sound));tone();};
+function message(text){$('message').textContent=text;}
+function overlay(title,text,button){$('resultTitle').textContent=title;$('resultText').textContent=text;$('start').textContent=button;$('overlay').hidden=false;}
+function running(){phase='running';$('overlay').hidden=true;$('pause').disabled=false;$('pause').textContent='暫停';$('restart').disabled=false;cv.focus({preventScroll:true});hud();}
+function pause(){if(phase!=='running')return;phase='paused';clearInput();hud();$('pause').textContent='繼續';overlay('先喘一口氣','這裡沒有考勤。\n準備好再回來。','繼續遊戲');}
+function finish(title,text,value){phase='over';clearInput();saveBest(value);hud();$('pause').disabled=true;overlay(title,text,'再來一局');}
+$('pause').onclick=()=>{if(phase==='paused')running();else pause();};$('restart').onclick=start;$('start').onclick=()=>{if(phase==='paused')running();else start();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+function pill(x,y,w,h,fill,r=12){g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
+function text(str,x,y,size=24,color=INK,align='center'){g.fillStyle=color;g.font=`800 ${size}px "PingFang TC","Microsoft JhengHei",sans-serif`;g.textAlign=align;g.textBaseline='middle';g.fillText(str,x,y);}
+function buttonKey(e){return e.target instanceof HTMLElement&&e.target.closest('button,a,input,select,summary');}
+
+// ===== 核心：三線跑道，每波至少留一條安全路，十二件包裹即過關 =====
+const goal=12;
+let lane=1,visualLane=1,items=[],particles=[],elapsed=0,score=0,delivered=0,hp=3,spawnIn=0,cooldown=0,invincible=0,combo=0,swipe=null;
+function clearInput(){swipe=null;}
+function hud(){$('score').textContent=score;$('delivery').textContent=delivered+' / '+goal;$('health').textContent=hp+' / 3';$('time').textContent=Math.max(0,Math.ceil(60-elapsed))+'秒';$('stage').textContent=delivered<4?'巷口菜鳥':delivered<8?'跨區亂飛':'鴿界傳奇';$('power').disabled=phase!=='running'||cooldown>0;$('power').textContent=cooldown>0?'放鳥冷卻 '+cooldown.toFixed(1)+'秒':'空白鍵・緊急放鳥';$('left').disabled=$('right').disabled=phase!=='running';}
+function start(){lane=visualLane=1;items=[];particles=[];elapsed=0;score=0;delivered=0;hp=3;spawnIn=.25;cooldown=0;invincible=1;combo=0;clearInput();running();message('六十秒內送十二件。先不要真的放鳥。');hud();}
+function step(direction){if(phase!=='running')return;lane=Math.max(0,Math.min(2,lane+direction));tone(240+lane*60);}
+function collect(){delivered++;combo++;score+=100+Math.min(combo,10)*20;message(['包裹已送達。收件人是一個盆栽。','對方說放門口，但門口有六扇門。','簽收人：隔壁那隻比較胖的鴿子。','本件為急件：一根昨天的薯條。'][delivered%4]);tone(780);if(delivered>=goal){hud();finish('全數送達，居然沒有放鳥',`${score} 分，用時 ${Math.floor(elapsed)} 秒。\n鴿子：五星好評可以換麵包嗎？`,score);}}
+function power(){if(phase!=='running'||cooldown>0)return;cooldown=9;invincible=Math.max(invincible,.8);let count=0;for(const item of items){if(item.z>.3&&!item.done){item.done=true;if(item.type==='parcel'){count++;collect();if(phase!=='running')break;}else score+=20;}}if(!count)message('大叫一聲！附近的路障都尷尬地讓開了。');else if(phase==='running')message('緊急放鳥：隔空簽收 '+count+' 件包裹。');tone(1050);hud();}
+$('left').onclick=()=>step(-1);$('right').onclick=()=>step(1);$('power').onclick=power;
+addEventListener('keydown',e=>{if(buttonKey(e))return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','a','d',' '].includes(k)){e.preventDefault();if(e.repeat)return;if(k===' ')power();else step(k==='arrowleft'||k==='a'?-1:1);}if(k==='p'&&!e.repeat){if(phase==='paused')running();else pause();}});
+cv.onpointerdown=e=>{if(phase!=='running')return;swipe={x:e.clientX,id:e.pointerId};cv.setPointerCapture(e.pointerId);};cv.onpointerup=e=>{if(!swipe)return;const dx=e.clientX-swipe.x;if(Math.abs(dx)>24)step(dx>0?1:-1);else{const r=cv.getBoundingClientRect();step(e.clientX<r.left+r.width/2?-1:1);}swipe=null;};cv.onpointercancel=()=>swipe=null;
+function update(dt){elapsed+=dt;cooldown=Math.max(0,cooldown-dt);invincible=Math.max(0,invincible-dt);visualLane+=(lane-visualLane)*Math.min(1,dt*14);spawnIn-=dt;if(spawnIn<=0){const safe=Math.floor(Math.random()*3);items.push({lane:safe,type:'parcel',z:0,done:false});for(let i=0;i<3;i++)if(i!==safe&&Math.random()<.65)items.push({lane:i,type:Math.random()<.5?'cat':'cone',z:0,done:false});spawnIn=1.25-Math.min(.4,delivered*.025);}
+const speed=.28+Math.min(.13,delivered*.009);for(const item of items){if(item.done)continue;item.z+=dt*speed;if(item.z>=.97){item.done=true;if(item.lane===lane){if(item.type==='parcel'){collect();if(phase!=='running')return;}else if(invincible<=0){hp--;combo=0;invincible=1.4;tone(120);message(item.type==='cat'?'貓說：這條巷子歸我管。':'交通錐：我只是站在這裡。');if(hp<=0){hud();finish('包裹沒事，鴿子有事',`送達 ${delivered} 件，拿到 ${score} 分。\n物流狀態：正在重新思考鳥生。`,score);return;}}}else if(item.type==='parcel')combo=0;}}
+items=items.filter(i=>!i.done&&i.z<1.15);hud();if(elapsed>=60)finish('收件人已經睡了',`送達 ${delivered} / ${goal} 件，${score} 分。\n剩下的包裹改成夢裡配送。`,score);}
+function location(z,l){return {x:W/2+(l-1)*W*(.075+.165*z),y:160+Math.pow(z,1.5)*615,s:.25+z*.95};}
+function pigeon(x,y,t){g.save();g.translate(x,y);g.rotate((lane-visualLane)*.15);if(invincible>0&&Math.floor(t*15)%2===0)g.globalAlpha=.5;g.fillStyle='#d1d8df';g.beginPath();g.ellipse(0,2,34,46,0,0,7);g.fill();g.fillStyle='#9eafbc';g.beginPath();g.ellipse(-23,12,15,31,reduced?-.2:Math.sin(t*12)*.3-.3,0,7);g.ellipse(23,12,15,31,reduced?.2:-Math.sin(t*12)*.3+.3,0,7);g.fill();g.fillStyle='#63a9a2';g.beginPath();g.ellipse(0,-15,21,18,0,0,7);g.fill();g.fillStyle='#dbe3e8';g.beginPath();g.arc(0,-37,23,0,7);g.fill();g.fillStyle='#dba947';g.beginPath();g.moveTo(0,-39);g.lineTo(0,-23);g.lineTo(14,-29);g.fill();g.fillStyle='#27343f';g.beginPath();g.arc(-8,-41,3,0,7);g.arc(8,-41,3,0,7);g.fill();pill(12,3,35,31,'#b78950',4);g.strokeStyle='#f4d68a';g.lineWidth=4;g.beginPath();g.moveTo(29,4);g.lineTo(29,34);g.stroke();g.restore();}
+function object(item){const {x,y,s}=location(item.z,item.lane);g.save();g.translate(x,y);g.scale(s,s);if(item.type==='parcel'){pill(-24,-30,48,49,'#dcad6e',5);pill(-3,-30,6,49,'#fae0a8',1);text('件',0,-6,22,'#7c5739');}else if(item.type==='cone'){g.fillStyle='#ef7954';g.beginPath();g.moveTo(0,-43);g.lineTo(-27,18);g.lineTo(27,18);g.closePath();g.fill();pill(-13,-14,26,10,'#fff5d8',1);pill(-34,15,68,10,'#bb593e',4);}else{pill(-29,-26,58,53,'#a6a0ac',18);g.fillStyle='#a6a0ac';g.beginPath();g.moveTo(-27,-14);g.lineTo(-25,-48);g.lineTo(-5,-25);g.moveTo(27,-14);g.lineTo(25,-48);g.lineTo(5,-25);g.fill();text('−  −',0,-10,21,'#3a3346');text('ω',0,8,20,'#3a3346');}g.restore();}
+function render(t){g.fillStyle='#dcecf6';g.fillRect(0,0,W,H);const scroll=phase==='running'?elapsed:0;g.fillStyle='#f9daaf';g.beginPath();g.arc(575,100,48,0,7);g.fill();for(let side=0;side<2;side++)for(let i=0;i<7;i++){const y=((i*140+scroll*95)%1050)-120,x=side?610:10;const col=['#bfdaaf','#f1c1a4','#b4ccd9'][i%3];pill(x,y,100,100,col,6);pill(x+30,y+23,35,36,'#ffffffa0',3);}
+g.fillStyle='#a2adb0';g.beginPath();g.moveTo(295,160);g.lineTo(425,160);g.lineTo(690,H);g.lineTo(30,H);g.closePath();g.fill();g.strokeStyle='#f8f4dc';g.lineWidth=5;for(const d of [-.5,.5])for(let i=0;i<13;i++){const z=((i/13+scroll*.23)%1),a=location(z,1+d),b=location(Math.min(1,z+.032),1+d);g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();}pill(180,27,360,54,'#f5fbff');text('鴿子物流・不保證準時',360,54,24,'#526a80');
+const shown=phase==='ready'?[{lane:0,type:'parcel',z:.6},{lane:2,type:'cat',z:.75},{lane:1,type:'cone',z:.28}]:items;[...shown].sort((a,b)=>a.z-b.z).forEach(object);const p=location(1,visualLane);g.fillStyle='#00000016';g.beginPath();g.ellipse(p.x,p.y+48,45,14,0,0,7);g.fill();pigeon(p.x,p.y,t);if(cooldown>.01)text('放鳥冷卻 '+cooldown.toFixed(1)+'秒',360,855,24,'#526a80');else text('空白鍵或按鈕：緊急放鳥',360,855,22,'#526a80');}
+// ===== 核心結束 =====
+hud();
+
+let previous=0;(function loop(now){const dt=Math.min(Math.max(0,(now-previous)/1000),.035);previous=now;if(!document.hidden){if(phase==='running')update(dt);render(now/1000);}requestAnimationFrame(loop);})(0);
+})();
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

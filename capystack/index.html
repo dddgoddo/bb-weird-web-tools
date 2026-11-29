@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卡皮疊疊樂 — 挑準時機放下水豚，完美對齊拿連擊，挑戰二十層水豚大樓。</title>
+<meta name="description" content="挑準時機放下水豚，完美對齊拿連擊，挑戰二十層水豚大樓。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍊</text></svg>">
+<style>
+  :root { --bg: #e7efcf; --ink: #4b5434; --accent: #f0bd6a; --panel: #f7fae8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 2px solid var(--ink); padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  aside h1 { margin: 0; font-size: 22px; }
+  aside a.back { color: #888; text-decoration: none; font-size: 13px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  label span { display: flex; justify-content: space-between; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  input[type=text], select { font: inherit; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; border: 2px solid var(--ink); background: #fff; border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  button.main { background: var(--accent); color: #fff; }
+  button:active { transform: translateY(1px); }
+  main { display: grid; place-items: center; padding: 20px; min-width: 0; min-height: 0; }
+  canvas#c { max-width: 100%; max-height: calc(100vh - 40px); border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+    aside { border-right: 0; border-bottom: 2px solid var(--ink); }
+    canvas#c { max-height: 70vh; }
+  }
+
+html,body{font-size:16px;overflow:hidden;background:var(--bg)}
+.app{grid-template-columns:260px minmax(0,1fr);height:100svh}
+aside{border-right:1px solid #0002;padding:24px 20px;gap:20px;background:var(--panel)}
+aside h1{font-size:25px;letter-spacing:-1px;margin:0}aside p{margin:0;font-size:14px;line-height:1.8;opacity:.75}
+a.back{position:fixed;right:18px;top:16px;z-index:4;background:var(--panel);border:1px solid #0002;border-radius:30px;padding:8px 14px;text-decoration:none;color:var(--ink);font-size:14px}
+.eyebrow{font-size:14px;letter-spacing:.1em;color:var(--accent)}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hud div{background:#00000008;border-radius:10px;padding:10px 7px;text-align:center}.hud span{display:block;font-size:14px;opacity:.7}.hud strong{display:block;font-size:25px;font-variant-numeric:tabular-nums}
+.row button{flex:1;padding:10px 8px;font-size:14px}button.main{color:var(--ink)}button:disabled{opacity:.45;cursor:default}button{touch-action:manipulation}
+.best{display:flex;justify-content:space-between;font-size:14px}.message{padding:12px;border-radius:10px;background:#00000008;min-height:65px;font-size:14px;line-height:1.6}details summary{font-size:14px;font-weight:700;cursor:pointer}details p{padding-top:10px}
+main{position:relative;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;background:var(--bg)}
+canvas#c{width:100%;height:100%;max-height:none;max-width:none;object-fit:contain;border:0;border-radius:0;background:var(--bg);touch-action:none;outline:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0000002b;backdrop-filter:blur(5px);padding:20px;z-index:2}.overlay[hidden]{display:none}.modal{max-width:380px;width:100%;padding:30px;background:var(--panel);border:2px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 #0002;text-align:center}.modal .face{font-size:56px;line-height:1.2}.modal h2{font-size:30px;letter-spacing:-1px;margin:15px 0}.modal p{font-size:16px;line-height:1.8;margin:0 0 24px;white-space:pre-line}.modal button{width:100%;background:var(--accent);color:var(--ink);padding:13px;font-size:18px}.controls{display:grid;gap:10px}.tip{margin-top:auto!important}.action{width:100%;background:var(--accent);padding:14px;color:var(--ink);font-size:16px}.arrows{display:flex;gap:8px}.arrows button{flex:1;font-size:18px;padding:12px}.statsline{display:flex;justify-content:space-between;font-size:14px;gap:8px}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.app{display:flex;flex-direction:column;height:100svh;min-height:0}aside{flex:none;border:0;border-bottom:1px solid #0002;padding:12px 14px;gap:8px;overflow:visible}aside h1{font-size:21px;padding-right:105px}a.back{top:10px;right:12px;padding:6px 10px;font-size:14px}.eyebrow,.intro,details,.tip{display:none}.hud{gap:6px}.hud div{padding:4px 6px}.hud span{font-size:14px}.hud strong{font-size:21px;line-height:1.3}.best{font-size:14px}.row{flex-wrap:nowrap}.row button{padding:6px}.controls{display:flex;gap:6px}.controls .action{flex:1;padding:8px}.arrows{flex:1;gap:6px}.arrows button{font-size:16px;padding:8px}.message{min-height:0;padding:6px 9px;font-size:14px;line-height:1.4}.statsline{font-size:14px}main{flex:1;min-height:0}.modal{padding:22px;max-width:330px}.modal h2{font-size:25px;margin:10px 0}.modal p{font-size:15px;margin-bottom:16px}.modal .face{font-size:40px}.modal button{padding:10px;font-size:17px}}
+</style>
+</head>
+<body>
+<a class="back" href="../">← 所有工具</a>
+<div class="app"><aside><div class="eyebrow">怪怪遊戲間</div><h1>卡皮疊疊樂</h1><p class="intro">牠們情緒穩定。<br>但你的大樓可能沒有。</p><div class="hud"><div><span>貼貼分</span><strong id="score">0</strong></div><div><span>樓高</span><strong id="height">0 / 20</strong></div><div><span>完美連擊</span><strong id="combo">0</strong></div></div><div class="best"><span>目標：二十層</span><span>最高 <b id="best">0</b></span></div><div class="controls"><button class="action" id="drop" disabled>放水豚・空白鍵</button></div><p class="message" id="message" role="status">請尊重水豚的結構力學。</p><details open><summary>怎麼疊水豚</summary><p>水豚左右移動時，點畫面、按空白鍵或按鈕讓牠落下。<br>對得越準，下一隻越好疊。完美對齊會獲得橘子與連擊加分。<br>重疊太少就會滑下去；疊滿二十層過關。按 P 暫停。</p></details>
+<div class="row"><button id="pause" disabled>暫停</button><button id="restart" disabled>重來</button><button id="sound" aria-pressed="false">音效：關</button></div>
+<p class="tip">最高分只存在這台裝置。<br>切換分頁會自動暫停。</p>
+</aside><main><canvas id="c" width="720" height="900" tabindex="0" role="img" aria-label="卡皮疊疊樂遊戲畫面"></canvas>
+<div class="overlay" id="overlay"><section class="modal"><div class="face">🍊</div><h2 id="resultTitle">一隻水豚，沒有問題</h2><p id="resultText">二十隻水豚，可能是建築問題。
+點一下或按空白鍵放下牠。</p><button id="start">開始遊戲</button></section></div>
+</main></div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+const STORAGE='weird-capystack-best',INK='#4b5434';
+
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),W=720,H=900;
+let phase='ready',best=0,sound=false,audio=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{best=Math.max(0,Number(localStorage.getItem(STORAGE))||0);}catch(_){}
+$('best').textContent=best;
+function saveBest(value){if(value>best){best=value;$('best').textContent=best;try{localStorage.setItem(STORAGE,String(best));}catch(_){}}}
+function tone(freq=440){if(!sound)return;try{audio ||=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=freq;v.gain.setValueAtTime(.06,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+.13);}catch(_){}}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'音效：開':'音效：關';$('sound').setAttribute('aria-pressed',String(sound));tone();};
+function message(text){$('message').textContent=text;}
+function overlay(title,text,button){$('resultTitle').textContent=title;$('resultText').textContent=text;$('start').textContent=button;$('overlay').hidden=false;}
+function running(){phase='running';$('overlay').hidden=true;$('pause').disabled=false;$('pause').textContent='暫停';$('restart').disabled=false;cv.focus({preventScroll:true});hud();}
+function pause(){if(phase!=='running')return;phase='paused';clearInput();hud();$('pause').textContent='繼續';overlay('先喘一口氣','這裡沒有考勤。\n準備好再回來。','繼續遊戲');}
+function finish(title,text,value){phase='over';clearInput();saveBest(value);hud();$('pause').disabled=true;overlay(title,text,'再來一局');}
+$('pause').onclick=()=>{if(phase==='paused')running();else pause();};$('restart').onclick=start;$('start').onclick=()=>{if(phase==='paused')running();else start();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+function pill(x,y,w,h,fill,r=12){g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
+function text(str,x,y,size=24,color=INK,align='center'){g.fillStyle=color;g.font=`800 ${size}px "PingFang TC","Microsoft JhengHei",sans-serif`;g.textAlign=align;g.textBaseline='middle';g.fillText(str,x,y);}
+function buttonKey(e){return e.target instanceof HTMLElement&&e.target.closest('button,a,input,select,summary');}
+
+// ===== 核心：放下移動的水豚，重疊越準，下一隻越好疊 =====
+const goal=20,bh=65;
+let tower=[],moving=null,falling=null,crumbs=[],height=0,score=0,combo=0,camera=0,time=0,spawnDelay=0;
+function clearInput(){}
+function hud(){$('score').textContent=score;$('height').textContent=height+' / '+goal;$('combo').textContent=combo;$('drop').disabled=phase!=='running'||!!falling||spawnDelay>0;}
+function spawn(){const top=tower[tower.length-1],width=top?top.width:220;moving={x:100,y:(top?top.y:790)-bh-155,width,dir:1,speed:150+height*10};}
+function start(){tower=[{x:360,y:790,width:250,orange:false}];moving=null;falling=null;crumbs=[];height=0;score=0;combo=0;camera=0;time=0;spawnDelay=0;running();spawn();message('目標二十層。水豚本人尚未同意。');hud();}
+function drop(){if(phase!=='running'||!moving||falling||spawnDelay>0)return;falling={...moving,vy:70};moving=null;tone(310);hud();}
+$('drop').onclick=drop;cv.onpointerdown=e=>{if(e.button===0)drop();};addEventListener('keydown',e=>{if(buttonKey(e))return;if((e.key===' '||e.key==='ArrowDown')&&!e.repeat){e.preventDefault();drop();}if(e.key.toLowerCase()==='p'&&!e.repeat){if(phase==='paused')running();else pause();}});
+function update(dt){time+=dt;const top=tower[tower.length-1];const targetCamera=Math.max(0,640-top.y);camera+=(targetCamera-camera)*Math.min(1,dt*5);
+if(moving){moving.x+=moving.dir*moving.speed*dt;const left=45+moving.width/2,right=W-45-moving.width/2;if(moving.x>right){moving.x=right;moving.dir=-1;}if(moving.x<left){moving.x=left;moving.dir=1;}}
+if(falling){falling.vy+=1250*dt;falling.y+=falling.vy*dt;const landing=top.y-bh;if(falling.y>=landing){falling.y=landing;const left=Math.max(falling.x-falling.width/2,top.x-top.width/2),right=Math.min(falling.x+falling.width/2,top.x+top.width/2),overlap=right-left,perfect=Math.abs(falling.x-top.x)<=13;
+if(overlap<Math.max(38,falling.width*.32)){crumbs.push({...falling,vx:falling.x<top.x?-230:230,vy:-120,rotation:0});falling=null;combo=0;hud();finish('水豚：我先下班',`疊到 ${height} 層，獲得 ${score} 分。\n牠只是路過，不是你的結構技師。`,score);return;}
+height++;if(perfect){combo++;score+=100+combo*25;falling.x=top.x;falling.width=Math.min(250,top.width+7);falling.orange=true;message(['完美貼貼。牠甚至沒有醒。','橘子已就位，結構暫時合理。','水豚：這個枕頭滿舒服的。'][combo%3]);tone(660+combo*35);}else{combo=0;score+=40;falling.x=(left+right)/2;falling.width=overlap;falling.orange=false;message(overlap<90?'水豚正在努力縮小自己。':'偏了一點，但牠選擇不在意。');tone(400);}
+tower.push({x:falling.x,y:landing,width:falling.width,orange:falling.orange});falling=null;spawnDelay=.32;hud();if(height>=goal){finish('水豚摩天大樓完工',`二十層，${score} 分。\n建築師：不知道，但牠們看起來很穩。`,score);return;}}}
+if(spawnDelay>0){spawnDelay-=dt;if(spawnDelay<=0)spawn();}hud();}
+function capy(c,alpha=1){g.save();g.globalAlpha=alpha;g.translate(c.x,c.y+camera);if(c.rotation)g.rotate(c.rotation);const w=c.width;g.fillStyle='#77533b';g.beginPath();g.ellipse(-w*.24,-24,10,17,-.4,0,7);g.ellipse(w*.24,-24,10,17,.4,0,7);g.fill();pill(-w/2,-29,w,58,'#bb9063',23);pill(-w*.46,-20,w*.9,43,'#d5ad79',19);pill(-w*.29,21,w*.17,10,'#91623e',5);pill(w*.14,21,w*.17,10,'#91623e',5);g.strokeStyle='#563d2c';g.lineWidth=3;for(const x of [-w*.2,w*.2]){g.beginPath();g.moveTo(x-5,-1);g.lineTo(x+5,0);g.stroke();}pill(-w*.12,6,w*.24,11,'#b28055',5);g.fillStyle='#5d4431';g.beginPath();g.ellipse(0,6,4,3,0,0,7);g.fill();if(c.orange){g.fillStyle='#ee8d32';g.beginPath();g.arc(0,-39,13,0,7);g.fill();g.fillStyle='#68833d';g.beginPath();g.ellipse(6,-51,8,4,-.5,0,7);g.fill();}g.restore();}
+function render(t){g.fillStyle='#e7efcf';g.fillRect(0,0,W,H);g.fillStyle='#c5d8a3';g.beginPath();g.ellipse(110,860,220,220,0,0,7);g.ellipse(640,830,250,200,0,0,7);g.fill();
+for(let i=0;i<6;i++){const y=((i*177+camera*.18)%1100)-80;g.fillStyle='#ffffff88';g.beginPath();g.ellipse(100+(i*157)%570,y,65,17,0,0,7);g.fill();}text('請勿搖晃水豚大樓',W/2,56,23,'#668043');
+g.strokeStyle='#a5bc7c';g.lineWidth=2;for(let i=0;i<25;i++){const y=790-i*bh+camera;if(y<90||y>H-20)continue;g.beginPath();g.moveTo(34,y);g.lineTo(55,y);g.stroke();text(String(i),24,y,16,'#72894a');}
+const platformY=830+camera;pill(70,platformY,W-140,22,'#85895f',10);if(phase==='ready'){capy({x:360,y:790,width:250});capy({x:350+Math.sin(t)*80,y:600,width:220,orange:true});}else tower.filter(c=>c.y+camera>-80&&c.y+camera<H+80).forEach(c=>capy(c));
+if(moving){const top=tower[tower.length-1];g.save();g.setLineDash([7,10]);g.strokeStyle='#6b81546b';g.beginPath();g.moveTo(moving.x,moving.y+camera+34);g.lineTo(moving.x,top.y+camera-bh);g.stroke();g.restore();capy(moving);text('點一下，放水豚',W/2,120,24,'#6b7849');}if(falling)capy(falling);for(const c of crumbs){if(phase==='over'&&!reduced){c.x+=c.vx*.016;c.y+=c.vy*.016;c.vy+=18;c.rotation+=.035;}capy(c);}if(combo>1)text('完美貼貼 × '+combo,W/2,185,30,'#b8792b');}
+// ===== 核心結束 =====
+hud();
+
+let previous=0;(function loop(now){const dt=Math.min(Math.max(0,(now-previous)/1000),.035);previous=now;if(!document.hidden){if(phase==='running')update(dt);render(now/1000);}requestAnimationFrame(loop);})(0);
+})();
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

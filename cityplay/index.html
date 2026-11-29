@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>城市漫遊 — 在口袋城市裡，隨便走走</title>
+<meta name="description" content="可旋轉、縮放與沿街漫遊的虛構 3D 地圖。探索六個地標、生成新街區、切換日夜並存成 PNG，無需定位或金鑰。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏙️</text></svg>">
+<style>
+:root{--bg:#dce9df;--ink:#20372f;--accent:#dc5d3e;--panel:#f7fbf5ed}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}canvas{display:block;touch-action:none}.top{position:fixed;left:26px;right:26px;top:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;pointer-events:none;z-index:3}.top h1{font-size:24px;letter-spacing:-1px;margin:0}.top p{font-size:14px;margin:2px 0 0;color:#49675a}.back{pointer-events:auto;background:var(--panel);border:1px solid #20372f30;padding:9px 16px;border-radius:30px;font-size:14px;text-decoration:none;color:var(--ink)}.ui{position:fixed;left:24px;bottom:24px;width:270px;background:var(--panel);backdrop-filter:blur(15px);border:1px solid #20372f25;border-radius:16px;padding:16px;max-height:66svh;overflow:auto;z-index:3}.ui summary{cursor:pointer;font-weight:700}.controls{display:grid;gap:13px;margin-top:16px}label{display:flex;flex-direction:column;gap:6px;font-size:14px}label span{display:flex;justify-content:space-between}input,select,button{font:inherit}select{width:100%;background:#fff;color:var(--ink);border:1px solid #20372f40;border-radius:8px;padding:8px}input[type=range]{width:100%;accent-color:var(--accent)}button{padding:10px 12px;border:1px solid #20372f35;background:#fff;color:var(--ink);border-radius:8px;cursor:pointer}button.main{background:var(--accent);color:#fff;border:0;font-weight:700}.row{display:flex;gap:8px}.row>*{flex:1}.place{position:fixed;right:24px;bottom:24px;width:270px;max-width:calc(100vw - 48px);border-radius:16px;padding:20px;background:var(--panel);border:1px solid #20372f25;backdrop-filter:blur(15px);z-index:2}.place .tag{font-size:14px;color:#b84c32;margin:0}.place h2{font-size:30px;margin:6px 0 12px;letter-spacing:-1px}.place p{font-size:14px;margin:0 0 14px;color:#49675a}.place button{width:100%}#status{font-size:14px;line-height:1.7;color:#49675a;margin:0}.loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:32px;background:var(--bg);z-index:2;pointer-events:none}.loading.hidden{display:none}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){.top{left:18px;right:18px;top:16px}.top h1{font-size:22px}.top p{max-width:20ch}.back{padding:8px 12px;white-space:nowrap}.ui{left:14px;bottom:14px;width:calc(100% - 28px);max-height:47svh}.controls{grid-template-columns:1fr 1fr}.controls label:nth-child(3){grid-column:1/-1}#status{grid-column:1/-1}.place{left:14px;right:14px;bottom:86px;width:auto;max-width:none;padding:14px 16px}.place h2{font-size:23px;margin:2px 0 5px}.place p{margin-bottom:8px}.place .tag{font-size:14px}.place button{padding:8px}body:has(.ui[open]) .place{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="viewport" aria-label="可拖曳旋轉的虛構城市地圖"></main>
+<header class="top"><div><h1>城市漫遊</h1><p>今天沒有目的地。隨便走走吧。</p></div><a class="back" href="../">← 所有工具</a></header>
+<details class="ui" id="settings" open><summary>城市控制室</summary><div class="controls">
+<label>城市樣貌<select id="mode"><option value="day">薄荷日光</option><option value="sunset">杏桃黃昏</option><option value="night">靛藍夜行</option></select></label>
+<label>街區密度<select id="density"><option value="low">慢活小鎮</option><option value="high" selected>熱鬧街區</option></select></label>
+<label>目的地<select id="destination"></select></label>
+<label><span>漫遊速度 <output id="speedV">1.0</output></span><input id="speed" type="range" min="0.3" max="2" step="0.1" value="1"></label>
+<label><span>沿街位置 <output id="progressV">0%</output></span><input id="progress" type="range" min="0" max="100" step="0.1" value="0"></label>
+<div class="row"><button class="main" id="walk" aria-pressed="false">開始漫遊</button><button id="view" aria-pressed="false">跟著車走</button></div>
+<div class="row"><button id="random">換座城市</button><button id="png">存城市 PNG</button></div>
+<p id="status" role="status">虛構城市，無須定位。<br>拖曳旋轉、滾輪縮放；點地標建築探索。</p>
+</div></details>
+<article class="place" aria-live="polite"><p class="tag" id="category">今日散步提案</p><h2 id="placeName">城市觀察所</h2><p id="description">找個高處，看街道把日常串在一起。</p><button id="visit">把鏡頭移過去</button></article>
+<div class="loading" id="loading" role="status">正在種下一座城市…</div>
+<script src="../shared/media.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+try {
+const THREE=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('viewport').appendChild(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.1,200);camera.position.set(22,24,28);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=6;controls.maxDistance=65;controls.maxPolarAngle=Math.PI*.48;controls.target.set(0,0,0);controls.enablePan=true;
+const ambient=new THREE.HemisphereLight('#ffffff','#7c9989',3);scene.add(ambient);const sun=new THREE.DirectionalLight('#fff0ce',4);sun.position.set(-12,24,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});sun.shadow.bias=-.001;scene.add(sun);
+// ===== 核心：程序生成的地圖，不使用真實地理資料或外部地圖服務 =====
+const city=new THREE.Group();scene.add(city);let cityMats=[],seed=23,buildings=[],markers=[],moving=false,following=false,progress=0,chosen=0,flight=null;
+const geo=new THREE.BoxGeometry(1,1,1),treeGeo=new THREE.IcosahedronGeometry(1,1),pinGeo=new THREE.SphereGeometry(.28,16,10);
+let state=seed;const rnd=()=>((state=(state*16807)%2147483647)/2147483647);
+const places=[{name:'城市觀察所',tag:'眺望',description:'找個高處，看街道把日常串在一起。',x:-6,z:-6},{name:'不趕時間咖啡',tag:'慢一點',description:'一杯喝不完的午後，留給沒有行程的你。',x:6,z:-6},{name:'河畔放空公園',tag:'呼吸',description:'把今天還沒想好的事，交給樹影和風。',x:-6,z:0},{name:'小小設計館',tag:'靈感',description:'轉個彎，遇見一個還沒見過的形狀。',x:0,z:6},{name:'深夜唱片行',tag:'聲音',description:'每一個亮著燈的窗口，都有自己的節奏。',x:6,z:6},{name:'雲朵天台',tag:'停留',description:'抬頭看一眼。今天的雲，沒有昨天的形狀。',x:0,z:-6}];
+places.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.name;$('destination').appendChild(o);});
+function material(color){const m=new THREE.MeshStandardMaterial({color,roughness:.75});cityMats.push(m);return m;}
+function box(x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;city.add(m);return m;}
+function tree(x,z,green,trunk){box(x,.38,z,.12,.75,.12,trunk);const m=new THREE.Mesh(treeGeo,green);m.position.set(x,1.05,z);m.scale.set(.55,.75,.55);m.castShadow=true;city.add(m);}
+function generate(){while(city.children.length)city.remove(city.children[0]);cityMats.forEach(m=>m.dispose());cityMats=[];buildings=[];markers=[];state=seed;
+const mint=material('#9fc7af'),road=material('#637f74'),line=material('#e6e9cf'),grass=material('#75a888'),treeM=material('#397f63'),trunk=material('#8f6d4d'),stone=material('#f2e8d2'),coral=material('#dd775b'),gold=material('#d8ba73'),blue=material('#8eb4be'),windowM=material('#455f63'),pinM=material('#ed6241');
+box(0,-.65,0,25,1,25,mint);box(0,-.05,0,24,.16,24,grass);
+for(let k=-9;k<=9;k+=6){box(k,.05,0,1.75,.1,24,road);box(0,.06,k,24,.1,1.75,road);for(let v=-11;v<12;v+=2){box(k,.12,v,.07,.02,.6,line);box(v,.13,k,.6,.02,.07,line);}}
+for(let x=-6;x<=6;x+=6)for(let z=-6;z<=6;z+=6){const placeIndex=places.findIndex(p=>p.x===x&&p.z===z),isPark=placeIndex===2;
+if(isPark){box(x,.15,z,3.8,.2,3.8,mint);for(let n=0;n<9;n++)tree(x+(rnd()-.5)*3,z+(rnd()-.5)*3,treeM,trunk);}
+else {const count=$('density').value==='high'?4:2;for(let n=0;n<count;n++){const bx=x+(n%2-.5)*1.9,bz=z+(Math.floor(n/2)-.5)*1.9,bh=1.3+rnd()*3.8,mat=[stone,coral,gold,blue][Math.floor(rnd()*4)],b=box(bx,bh/2+.2,bz,1.55,bh,1.55,mat);b.userData.place=placeIndex>=0?placeIndex:0;buildings.push(b);box(bx,bh+.25,bz,1.6,.12,1.6,stone);for(let level=.65;level<bh;level+=.65){for(let col=-1;col<=1;col+=2){box(bx+col*.4,level+.2,bz+.784,.25,.26,.025,windowM);box(bx+.784,level+.2,bz+col*.4,.025,.26,.25,windowM);}}}}
+if(placeIndex>=0){const pin=new THREE.Mesh(pinGeo,pinM);pin.position.set(x,6.5,z);pin.userData.place=placeIndex;city.add(pin);markers.push(pin);}}
+for(let i=0;i<18;i++){const x=-11+(i%9)*2.7,z=i<9?-11:11;tree(x,z,treeM,trunk);}theme();selectPlace(chosen);}
+const pathPoints=[[-9,-9],[-3,-9],[3,-9],[9,-9],[9,-3],[9,3],[9,9],[3,9],[-3,9],[-9,9],[-9,3],[-9,-3],[-9,-9]].map(([x,z])=>new THREE.Vector3(x,.35,z));
+const route=new THREE.CurvePath();for(let i=1;i<pathPoints.length;i++)route.add(new THREE.LineCurve3(pathPoints[i-1],pathPoints[i]));
+const car=new THREE.Group(),carMat=new THREE.MeshStandardMaterial({color:'#ff6e44',roughness:.5}),glass=new THREE.MeshStandardMaterial({color:'#d4e6e6',roughness:.25});const body=new THREE.Mesh(geo,carMat);body.scale.set(.65,.35,1.15);car.add(body);const roof=new THREE.Mesh(geo,glass);roof.scale.set(.54,.24,.6);roof.position.y=.25;car.add(roof);scene.add(car);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.07,8,40),new THREE.MeshBasicMaterial({color:'#ff6e44'}));ring.rotation.x=Math.PI/2;ring.position.y=.3;scene.add(ring);
+const themes={day:['#dce9df','#fff0ce',3,4],sunset:['#efc1aa','#ffbc85',2,3],night:['#142634','#91acff',1.3,1.8]};
+function theme(){const [bg,light,a,s]=themes[$('mode').value];scene.background=new THREE.Color(bg);scene.fog=new THREE.Fog(bg,48,95);sun.color.set(light);sun.intensity=s;ambient.intensity=a;document.documentElement.style.setProperty('--bg',bg);cityMats.forEach(m=>{if(m.color.getHexString()==='455f63'){m.emissive.set($('mode').value==='night'?'#ffbb63':'#000000');m.emissiveIntensity=.8;}});}
+function selectPlace(i){chosen=+i;const p=places[chosen];$('destination').value=String(chosen);$('placeName').textContent=p.name;$('category').textContent=p.tag;$('description').textContent=p.description;ring.position.set(p.x,.32,p.z);}
+function focusPlace(){setFollowing(false);setMoving(false);const p=places[chosen],target=new THREE.Vector3(p.x,1,p.z),pos=target.clone().add(new THREE.Vector3(10,11,12));flight={start:performance.now(),from:camera.position.clone(),to:pos,oldTarget:controls.target.clone(),target};}
+function setMoving(value){moving=value;$('walk').textContent=moving?'暫停漫遊':'開始漫遊';$('walk').setAttribute('aria-pressed',String(moving));}
+function setFollowing(value){following=value;flight=null;$('view').textContent=following?'回到鳥瞰':'跟著車走';$('view').setAttribute('aria-pressed',String(following));controls.enabled=!following;if(!following){camera.position.set(22,24,28);controls.target.set(0,0,0);controls.update();}}
+$('destination').onchange=()=>selectPlace($('destination').value);$('visit').onclick=focusPlace;$('mode').onchange=theme;$('density').onchange=()=>{generate();};$('random').onclick=()=>{seed=1+Math.floor(Math.random()*1000000);generate();$('status').textContent='新城市已生成 · 城市種子 '+seed;};$('walk').onclick=()=>setMoving(!moving);$('view').onclick=()=>setFollowing(!following);$('progress').oninput=()=>{progress=+$('progress').value/100;};$('speed').oninput=()=>{$('speedV').value=(+$('speed').value).toFixed(1);};
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};flight=null;});renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6){down=null;return;}down=null;const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects([...markers,...buildings])[0];if(hit)selectPlace(hit.object.userData.place);});renderer.domElement.addEventListener('pointercancel',()=>down=null);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();if(!following){camera.position.set(innerWidth<760?28:22,innerWidth<760?32:24,innerWidth<760?36:28);controls.update();}}
+$('png').onclick=()=>{renderer.render(scene,camera);Media.download(renderer.domElement,'城市漫遊.png');};
+// ===== 核心結束 =====
+if(innerWidth<760)$('settings').open=false;generate();resize();addEventListener('resize',resize);$('loading').classList.add('hidden');const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;if(moving)progress=(progress+dt*.013*(+$('speed').value))%1;const pos=route.getPoint(progress),ahead=route.getPoint((progress+.003)%1);car.position.copy(pos);car.rotation.y=Math.atan2(ahead.x-pos.x,ahead.z-pos.z);$('progress').value=progress*100;$('progressV').value=Math.round(progress*100)+'%';
+if(following){const dir=ahead.clone().sub(pos).normalize(),goal=pos.clone().addScaledVector(dir,-4.8).add(new THREE.Vector3(0,3.1,0));camera.position.lerp(goal,1-Math.exp(-dt*3));camera.lookAt(pos.clone().addScaledVector(dir,3));}
+else if(flight){const v=Math.min(1,(performance.now()-flight.start)/900),e=v*v*(3-2*v);camera.position.lerpVectors(flight.from,flight.to,e);controls.target.lerpVectors(flight.oldTarget,flight.target,e);if(v===1)flight=null;controls.update();}else controls.update();
+markers.forEach((m,i)=>m.position.y=6.5+(matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(clock.elapsedTime*2+i)*.16));renderer.render(scene,camera);});
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);$('status').textContent='3D 畫面已中斷，請重新整理頁面';});
+} catch(error){$('loading').textContent='無法啟動 3D。請確認網路可載入 Three.js，並使用支援 WebGL 的瀏覽器。';$('status').textContent='3D 載入失敗';document.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);console.error(error);}
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="六件為小事大費周章的虛構發明，附產品圖、機構說明和試用。">
+<title>荒謬產品博物館</title>
+<style>
+  :root { --paper: #f7f3e9; --ink: #291f20; --muted: #665650; --wine: #351f2a; --line: #cec3b6; --gold: #f1bb63; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  button, a { color: inherit; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #ab5316; outline-offset: 4px; }
+  h1, h2, h3, p, figure { margin: 0; }
+  .shell { width: min(1180px, calc(100% - 2 * clamp(16px, 5vw, 76px))); margin-inline: auto; }
+  .museum { background: var(--wine); color: var(--paper); }
+  .masthead { display: flex; align-items: center; justify-content: space-between; padding-block: 17px; border-bottom: 1px solid #f7f3e94d; font-size: 13px; }
+  .masthead a { text-decoration: none; }
+  .masthead a:hover { text-decoration: underline; }
+  .brand { font-weight: 700; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 7vw, 100px); align-items: center; padding-block: clamp(32px, 6vw, 84px); }
+  h1 { font-size: clamp(39px, 7.3vw, 102px); line-height: 1.02; letter-spacing: -.065em; font-weight: 900; }
+  .hero p { max-width: 30em; color: #e4d4cf; margin-top: 22px; }
+  .hero .actions { margin-top: 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .button { background: transparent; border: 1px solid currentColor; color: inherit; padding: 8px 14px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  .button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .button.accent { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .photo { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background-color: var(--color); position: relative; isolation: isolate; }
+  .photo::before { content: ""; position: absolute; inset: 0; background: url("exhibits.jpg") var(--x) var(--y) / 300% 200% no-repeat; }
+  .photo i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: clamp(50px, 12vw, 155px); opacity: .85; z-index: -1; }
+  .feature { transform: rotate(2deg); border: 1px solid #f7f3e94d; padding: 8px; }
+  .feature figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 4px 0; color: #e9d6c7; font-size: 13px; }
+  .exhibits { padding-block: clamp(30px, 5vw, 68px); }
+  .exhibits-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 20px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 20px; }
+  .exhibits-head h2 { font-size: clamp(25px, 4vw, 43px); line-height: 1.1; }
+  .filters { display: flex; gap: 5px; flex-wrap: wrap; }
+  .filters button { background: none; border: 1px solid var(--line); padding: 5px 10px; }
+  .filters button[aria-pressed="true"] { background: var(--wine); color: var(--paper); border-color: var(--wine); }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 16px; }
+  .card { min-width: 0; }
+  .card[hidden] { display: none; }
+  .open { padding: 0; width: 100%; display: block; text-align: left; background: #fcf9f1; border: 1px solid var(--line); height: 100%; }
+  .open:hover .photo::before { transform: scale(1.035); }
+  .photo::before { transition: transform 180ms ease; }
+  .card-text { display: block; padding: 13px 14px 16px; }
+  .catalog { color: var(--muted); font-size: 12px; }
+  .card-title { display: block; font-weight: 850; font-size: clamp(17px, 2.25vw, 25px); line-height: 1.17; margin-block: 4px 7px; }
+  .tagline { display: block; font-size: 13px; color: var(--muted); }
+  .empty { margin-block: 24px; color: var(--muted); }
+  .foot { border-top: 1px solid var(--line); padding-block: 15px 28px; color: var(--muted); font-size: 13px; }
+  dialog { position: fixed; width: min(860px, calc(100% - 32px)); max-height: calc(100% - 28px); border: 1px solid var(--wine); padding: 0; background: var(--paper); color: var(--ink); }
+  dialog::backdrop { background: #21131ccc; }
+  .dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: var(--wine); color: var(--paper); }
+  .dialog-body { display: grid; grid-template-columns: 1fr 1.12fr; align-items: start; }
+  .details { padding: clamp(16px, 3.5vw, 32px); }
+  .details h2 { font-size: clamp(23px, 4vw, 36px); line-height: 1.12; margin-block: 4px 8px; }
+  .details dl { margin-block: 20px; }
+  .details dt { font-weight: 800; }
+  .details dd { margin: 3px 0 11px; color: var(--muted); }
+  .trial { margin-top: 16px; background: #eee4d5; padding: 13px; border-left: 3px solid var(--wine); }
+  .trial h3 { font-size: 14px; margin-bottom: 6px; }
+  .trial output { display: block; font-size: 14px; min-height: 3.1em; margin-bottom: 8px; }
+  .trial .button { background: var(--wine); color: var(--paper); }
+  #favorite { margin-top: 12px; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr 1fr; gap: 16px; }
+    h1 { font-size: clamp(31px, 8vw, 64px); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .hero, .dialog-body { grid-template-columns: 1fr; }
+    .feature { transform: none; }
+    .dialog-body .photo { width: min(100%, 260px); justify-self: center; }
+    .grid { gap: 14px 9px; }
+    .card-text { padding: 9px; }
+    .tagline { font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .photo::before { transition: none; } }
+</style>
+</head>
+<body>
+<header class="museum">
+  <div class="shell">
+    <div class="masthead"><span class="brand">荒謬產品博物館</span><a href="../index.html">← 所有工具</a></div>
+    <div class="hero">
+      <div>
+        <h1>小事，<br>大費周章。</h1>
+        <p>杯耳轉不到順手的位置？鬧鐘響了還是起不來？六件虛構發明，替這些小事裝上了機構。</p>
+        <div class="actions">
+          <a class="button accent" href="#exhibits">逛展品</a>
+          <button class="button" id="random" type="button">隨機看一件</button>
+        </div>
+      </div>
+      <figure class="feature">
+        <div class="photo" id="feature-photo"></div>
+        <figcaption><span>展品 01</span><span>永遠順手杯</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+<main class="shell exhibits" id="exhibits">
+  <div class="exhibits-head">
+    <h2>常設展</h2>
+    <div class="filters" aria-label="展品分類">
+      <button data-filter="all" aria-pressed="true" type="button">全部</button>
+      <button data-filter="table" aria-pressed="false" type="button">餐桌</button>
+      <button data-filter="office" aria-pressed="false" type="button">辦公桌</button>
+      <button data-filter="entry" aria-pressed="false" type="button">玄關</button>
+      <button data-filter="saved" aria-pressed="false" type="button">我的收藏</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>打開一件展品，就能把它加進收藏。</p>
+  <noscript>請啟用 JavaScript 以瀏覽展品和互動試用。</noscript>
+</main>
+<footer class="shell foot">館內展品皆為虛構概念。試用為網頁模擬。</footer>
+<dialog id="viewer" aria-labelledby="product-name">
+  <div class="dialog-bar">
+    <span id="catalog"></span>
+    <form method="dialog"><button class="button" type="submit" autofocus>關閉 ×</button></form>
+  </div>
+  <div class="dialog-body">
+    <div class="photo" id="product-image"></div>
+    <div class="details">
+      <h2 id="product-name"></h2>
+      <p id="tagline"></p>
+      <dl>
+        <dt>機構怎麼動</dt><dd id="mechanism"></dd>
+        <dt>試作時發現</dt><dd id="problem"></dd>
+      </dl>
+      <div class="trial">
+        <h3>試用台</h3>
+        <output id="result" aria-live="polite"></output>
+        <button class="button" id="try" type="button"></button>
+      </div>
+      <button class="button" id="favorite" type="button" aria-pressed="false">加入收藏</button>
+    </div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const exhibits = [
+    { name: '永遠順手杯', group: 'table', color: '#ca8f36', symbol: '☕', alt: '黃色陶瓷杯，杯耳以金屬軸承連接杯身',
+      tagline: '杯耳可以轉，杯身不用動。',
+      mechanism: '杯耳透過杯側的金屬軸承翻轉。彈簧卡珠每隔 90° 定位一次。',
+      problem: '第一次試喝，大家都放下杯子，換個姿勢再握。', initial: '杯耳垂直，手指可以從側面伸進去。', action: '把杯耳轉 90°',
+      steps: ['喀。杯耳放平，你可以從上方勾住它。', '喀。杯耳倒轉 180°，又是垂直的。', '喀。杯耳再次放平，拇指這次有位子了。', '喀。杯耳回到原位。杯子全程沒動。'] },
+    { name: '拖延收據機', group: 'office', color: '#b5a4bf', symbol: '🧾', alt: '白色和紫色的桌上收據機，頂端有圓形計時盤',
+      tagline: '延後一次，留一張紙本紀錄。',
+      mechanism: '旋鈕帶動計時器。每按一次延後，熱感印表機就吐一張收據，記下這次延後的分鐘數。',
+      problem: '測試到第三次時，有人決定把收據撕一撕，晚點再開始。', initial: '待辦項目：開始做事。已延後 0 分鐘。', action: '再延後 5 分鐘',
+      outcome: count => '收據第 ' + count + ' 張。這次延後 5 分鐘，累計延後 ' + count * 5 + ' 分鐘。' },
+    { name: '門擋的門擋', group: 'entry', color: '#7e8462', symbol: '🚪', alt: '木製楔形門擋，厚端底部有黃銅鉸鏈和可展開的支腳',
+      tagline: '替一直往後滑的門擋裝支架。',
+      mechanism: '門推上木楔時，底部的連桿把一枚覆有橡膠的短腳翻出來，讓門擋更難後退。',
+      problem: '短腳卡住地毯時，需要另一件工具把它撬起來。', initial: '門擋已塞進門縫，支腳收在底部。', action: '推門測試',
+      steps: ['門壓上木楔，支腳翻出並抵住地板。', '再推一次，橡膠腳抓地。這次是門停住了。', '門往回拉，支腳收起。門擋可以拿走了。'] },
+    { name: '雨傘排水站', group: 'entry', color: '#bad3d9', symbol: '☂️', alt: '收合的傘放在深藍色傘桶內，桶底有排水閥和集水杯',
+      tagline: '替一把濕雨傘做一套給排水。',
+      mechanism: '傘筒底部的集水槽接到手動閥門。轉開閥門，雨水流進可拆洗的小杯。',
+      problem: '倒掉集水杯之前，濕雨傘早就乾了。', initial: '雨水已聚集在集水槽，閥門關閉。', action: '轉動排水閥',
+      steps: ['閥門開啟。雨水沿著出口流進集水杯。', '閥門關閉。集水杯裡有 12 毫升雨水。'] },
+    { name: '先替你跑的鬧鐘', group: 'office', color: '#d98e83', symbol: '⏰', alt: '紅色類比鬧鐘裝在一台迷你跑步機上',
+      tagline: '到了起床時間，鬧鐘先動起來。',
+      mechanism: '鬧鈴的輸出接上馬達。馬達帶動桌上跑帶，鬧鐘的腳輪在跑帶上空轉。',
+      problem: '試用者翻了個身，把它當成附近有人晨跑。', initial: '07:00。鬧鈴接著跑帶馬達。', action: '讓鬧鐘響',
+      steps: ['鈴聲響起，跑帶啟動。鬧鐘開始原地跑。', '鬧鐘又原地跑了一分鐘。床上的人還沒動。', '鬧鐘停下來休息。現在是 07:02。'] },
+    { name: '水平儀湯匙', group: 'table', color: '#e1bc8c', symbol: '🥄', alt: '不鏽鋼湯匙的握柄中央嵌有橘色圓形氣泡水平儀',
+      tagline: '每一口湯，都先校一下水平。',
+      mechanism: '柄上嵌了一顆圓形氣泡水平儀。當氣泡進到中心圈，匙面就接近水平。',
+      problem: '低頭看氣泡的過程，通常會讓湯匙再歪一次。', initial: '氣泡偏向左邊。湯匙仍有一點傾斜。', action: '把湯匙扶正',
+      steps: ['氣泡進了中心圈。湯保持在匙面內。', '你低頭檢查氣泡，手一歪。氣泡又靠左了。'] }
+  ];
+  const $ = id => document.getElementById(id);
+  const viewer = $('viewer');
+  const groupNames = { table: '餐桌', office: '辦公桌', entry: '玄關' };
+  const filters = [...document.querySelectorAll('[data-filter]')];
+  const storageKey = 'absurd-museum:favorites';
+  let favorites = new Set();
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(stored)) favorites = new Set(stored.filter(index => Number.isInteger(index) && exhibits[index]));
+  } catch {}
+  let filter = 'all';
+  let current = -1;
+  let attempts = 0;
+
+  function fillPhoto(element, index) {
+    const product = exhibits[index];
+    element.setAttribute('role', 'img');
+    element.setAttribute('aria-label', product.alt);
+    element.style.setProperty('--x', (index % 3) * 50 + '%');
+    element.style.setProperty('--y', Math.floor(index / 3) * 100 + '%');
+    element.style.setProperty('--color', product.color);
+    const fallback = document.createElement('i');
+    fallback.setAttribute('aria-hidden', 'true');
+    fallback.textContent = product.symbol;
+    element.replaceChildren(fallback);
+  }
+
+  const cards = exhibits.map((product, index) => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.innerHTML = '<button class="open" type="button"><span class="photo"></span><span class="card-text"><span class="catalog"></span><span class="card-title"></span><span class="tagline"></span></span></button>';
+    fillPhoto(card.querySelector('.photo'), index);
+    card.querySelector('.catalog').textContent = '展品 0' + (index + 1) + ' · ' + groupNames[product.group];
+    card.querySelector('.card-title').textContent = product.name;
+    card.querySelector('.tagline').textContent = product.tagline;
+    card.querySelector('button').addEventListener('click', () => open(index));
+    $('grid').append(card);
+    return card;
+  });
+
+  function applyFilter() {
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+    cards.forEach((card, index) => {
+      card.hidden = !(filter === 'all' || filter === exhibits[index].group || (filter === 'saved' && favorites.has(index)));
+    });
+    $('empty').hidden = cards.some(card => !card.hidden);
+  }
+
+  function updateFavorite() {
+    const saved = favorites.has(current);
+    $('favorite').setAttribute('aria-pressed', String(saved));
+    $('favorite').textContent = saved ? '取消收藏' : '加入收藏';
+  }
+
+  function open(index) {
+    current = index;
+    attempts = 0;
+    const exhibit = exhibits[index];
+    $('catalog').textContent = '展品 0' + (index + 1) + ' · ' + groupNames[exhibit.group];
+    $('product-name').textContent = exhibit.name;
+    $('tagline').textContent = exhibit.tagline;
+    $('mechanism').textContent = exhibit.mechanism;
+    $('problem').textContent = exhibit.problem;
+    $('result').textContent = exhibit.initial;
+    $('try').textContent = exhibit.action;
+    fillPhoto($('product-image'), index);
+    updateFavorite();
+    viewer.showModal();
+  }
+
+  fillPhoto($('feature-photo'), 0);
+  filters.forEach(button => button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    applyFilter();
+  }));
+  $('random').addEventListener('click', () => {
+    const choices = exhibits.map((_, index) => index).filter(index => index !== current);
+    open(choices[Math.floor(Math.random() * choices.length)]);
+  });
+  $('try').addEventListener('click', () => {
+    const exhibit = exhibits[current];
+    attempts++;
+    $('result').textContent = exhibit.outcome ? exhibit.outcome(attempts) : exhibit.steps[(attempts - 1) % exhibit.steps.length];
+  });
+  $('favorite').addEventListener('click', () => {
+    if (favorites.has(current)) favorites.delete(current);
+    else favorites.add(current);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...favorites]));
+    } catch {}
+    updateFavorite();
+    applyFilter();
+  });
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+})();
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

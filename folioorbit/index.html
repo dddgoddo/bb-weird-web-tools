@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作品環遊 — 讓作品集繞著你轉</title>
+<meta name="description" content="把圖片排成環形或扇形互動作品集，拖曳轉動、點選放大，並匯出當前構圖。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎠</text></svg>">
+<style>
+:root{--bg:#dce7f1;--ink:#182a40;--accent:#3258e8;--panel:#f5f8fb}*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}.app{display:grid;grid-template-columns:260px 1fr;min-height:100svh}aside{padding:30px 22px;background:var(--panel);border-right:1px solid #182a4022;display:flex;flex-direction:column;gap:20px;overflow:auto}h1{font-size:24px;margin:18px 0 0;letter-spacing:-1px}p{margin:0;font-size:14px;color:#586b7f}.back{position:fixed;right:20px;top:18px;z-index:5;border:1px solid #182a4030;padding:9px 16px;border-radius:30px;background:#f5f8fbe8;color:var(--ink);font-size:14px;text-decoration:none}label{display:flex;flex-direction:column;gap:8px;font-size:14px}label span{display:flex;justify-content:space-between}input,button,select{font:inherit}input[type=range]{accent-color:var(--accent);width:100%}input[type=text],select{width:100%;border:1px solid #182a4040;padding:10px;border-radius:8px;color:var(--ink);background:#fff}input[type=file]{width:100%;font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #182a4030;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);cursor:pointer}button.main{background:var(--accent);color:#fff;border-color:transparent}.hint{margin-top:auto}main{position:relative;min-width:0;min-height:650px;overflow:hidden}canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}.caption{position:absolute;left:6%;top:8%;pointer-events:none}.caption p{letter-spacing:.16em;color:var(--accent);font-size:14px}.caption h2{font-size:clamp(40px,6vw,90px);margin:10px 0;line-height:1.08;letter-spacing:-.07em}.bottom{position:absolute;bottom:30px;left:6%;right:6%;display:flex;gap:16px;justify-content:space-between;align-items:end}.bottom h3{font-size:24px;margin:0}.bottom p{margin-top:4px}.nav{display:flex;gap:8px}.nav button{min-width:44px}.status{min-height:1.5em;color:var(--accent)}dialog{padding:0;border:0;background:#f5f8fb;color:var(--ink);border-radius:18px;max-width:min(90vw,920px);max-height:90svh}dialog::backdrop{background:#101b2ac9;backdrop-filter:blur(10px)}dialog img{display:block;max-width:100%;max-height:70svh;object-fit:contain;margin:auto}dialog header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:24px}dialog h3{margin:0;overflow-wrap:anywhere;font-size:18px}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){.app{display:flex;flex-direction:column}aside{padding:24px 20px;gap:14px;border:0}h1{margin:0;padding-right:110px}main{min-height:80svh}.caption{top:7%}.caption h2{font-size:52px}.back{right:12px;top:14px}.bottom{bottom:22px}.bottom h3{font-size:20px}.hint{margin:0}.row button{flex:1}}
+.settings summary{cursor:pointer;font-weight:700;font-size:14px}.controls{display:flex;flex-direction:column;gap:18px;padding-top:18px}
+</style>
+</head>
+<body>
+<a class="back" href="../">← 所有工具</a>
+<div class="app"><aside>
+<h1>作品環遊</h1><p>一張張排好，有點太乖了。<br>讓你的作品繞著你轉。</p>
+<details class="settings" id="settings" open><summary>調整展覽</summary><div class="controls">
+<label>展覽名稱<input id="text" type="text" value="不按牌理展出" maxlength="24"></label>
+<label>構圖<select id="mode"><option value="orbit">環形軌道</option><option value="fan">散開的撲克牌</option></select></label>
+<label><span>展開程度 <output id="spreadV">70</output></span><input id="spread" type="range" min="25" max="100" value="70"></label>
+<label>上傳作品（可多選）<input id="file" type="file" accept="image/*" multiple></label>
+<div class="row"><button class="main" id="auto" aria-pressed="true">暫停環遊</button><button id="sample">恢復範例</button></div>
+<div class="row"><button id="png">存構圖 PNG</button><button id="open">近看作品</button></div>
+<p id="status" class="status" role="status"></p>
+</div></details>
+<p class="hint">左右拖曳轉動，點作品近看。<br>鍵盤左右鍵切換，Enter 放大。<br>圖片只留在你的裝置上。</p>
+</aside><main id="stage">
+<canvas id="c" tabindex="0" role="group" aria-label="作品環遊，左右方向鍵切換作品，Enter 放大"></canvas>
+<div class="caption"><p>你的作品，自有軌道</p><h2 id="headline">不按牌理展出</h2></div>
+<div class="bottom"><div aria-live="polite"><h3 id="name">日光切片</h3><p id="count">1 / 6</p></div><div class="nav"><button id="prev" aria-label="上一件作品">上一件</button><button id="next" aria-label="下一件作品">下一件</button></div></div>
+</main></div>
+<dialog id="detail"><header><h3 id="detailName"></h3><button id="close">關閉</button></header><img id="detailImg" alt=""></dialog>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w=1,h=1,angle=0,auto=!reduced,selected=0,cards=[],hits=[],pointer=null,last=0;
+const names=['日光切片','午夜花園','柔軟的秩序','無重力實驗','藍色停頓','明天的形狀'];
+// ===== 核心：以透視縮放和深度排序排列平面的作品 =====
+function samples(){cards=names.map((name,i)=>{const c=document.createElement('canvas');c.width=600;c.height=760;const a=c.getContext('2d');const colors=[['#ff6746','#f0edbd'],['#1b3144','#bdd8c7'],['#f1b6cd','#d42d46'],['#c5edb4','#3141cc'],['#354ce2','#bed7ef'],['#f2c84b','#663b84']][i];a.fillStyle=colors[0];a.fillRect(0,0,600,760);a.fillStyle=colors[1];a.save();a.translate(300,365);for(let k=0;k<12;k++){a.rotate(Math.PI/6);a.beginPath();a.ellipse(0,120,65,180,0,0,7);a.fill();}a.restore();a.fillStyle=colors[0];a.beginPath();a.arc(300,365,100+i*3,0,7);a.fill();a.fillStyle=colors[1];a.font='900 48px "Microsoft JhengHei",sans-serif';a.fillText(name,34,690);a.font='20px sans-serif';a.fillText('形狀研究 / '+String(i+1).padStart(2,'0'),34,52);return {src:c,name};});angle=0;select(0);}
+function select(i){selected=(i+cards.length)%cards.length;$('name').textContent=cards[selected].name;$('count').textContent=(selected+1)+' / '+cards.length;}
+function setAuto(value){auto=value;$('auto').textContent=auto?'暫停環遊':'繼續環遊';$('auto').setAttribute('aria-pressed',String(auto));}
+function focusCard(i){setAuto(false);select(i);angle=-selected*Math.PI*2/cards.length;}
+function resize(){const r=$('stage').getBoundingClientRect();w=r.width;h=r.height;const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);}
+new ResizeObserver(resize).observe($('stage'));
+function render(dt){if(auto&&!pointer&&!$('detail').open)angle+=dt*.22;const spread=+$('spread').value/100,fan=$('mode').value==='fan';g.fillStyle='#dce7f1';g.fillRect(0,0,w,h);const bg=g.createRadialGradient(w*.5,h*.62,0,w*.5,h*.62,w*.7);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#dce7f1');g.fillStyle=bg;g.fillRect(0,0,w,h);
+g.strokeStyle='#182a4018';for(let i=1;i<4;i++){g.beginPath();g.ellipse(w*.5,h*.57,w*(.13+i*.1),h*(.04+i*.04),0,0,7);g.stroke();}
+hits=cards.map((card,i)=>{const a=i*2*Math.PI/cards.length+angle,front=Math.cos(a),s=fan?.7+(front+1)*.12:.55+(front+1)*.23,cw=Math.min(w*.32,h*.37,240)*s,ch=cw*1.267;return {card,i,depth:front,x:w*.5+Math.sin(a)*w*(fan?.28:.37)*spread,y:h*(fan?.58:.59)+(fan?-Math.abs(Math.sin(a))*h*.09:front*h*.065),cw,ch,r:fan?Math.sin(a)*.4:Math.sin(a)*-.08};}).sort((a,b)=>a.depth-b.depth);
+hits.forEach(o=>{g.save();g.translate(o.x,o.y);g.rotate(o.r);g.shadowColor='#263b5245';g.shadowBlur=28;g.shadowOffsetY=16;g.fillStyle='#fff';g.fillRect(-o.cw/2-5,-o.ch/2-5,o.cw+10,o.ch+10);g.shadowBlur=0;g.shadowOffsetY=0;const [sw,sh]=Media.size(o.card.src),s=Math.max(o.cw/sw,o.ch/sh);g.save();g.beginPath();g.rect(-o.cw/2,-o.ch/2,o.cw,o.ch);g.clip();g.drawImage(o.card.src,-sw*s/2,-sh*s/2,sw*s,sh*s);g.restore();if(o.i===selected){g.strokeStyle='#3258e8';g.lineWidth=3;g.strokeRect(-o.cw/2-6,-o.ch/2-6,o.cw+12,o.ch+12);}g.restore();});
+if(auto){const best=hits[hits.length-1];if(best.i!==selected)select(best.i);}}
+function open(){setAuto(false);const item=cards[selected];$('detailName').textContent=item.name;$('detailImg').src=item.src.toDataURL?item.src.toDataURL():item.src.src;$('detailImg').alt=item.name;if(!$('detail').open)$('detail').showModal();}
+cv.onpointerdown=e=>{if(e.button!==0)return;setAuto(false);cv.setPointerCapture(e.pointerId);pointer={id:e.pointerId,x:e.clientX,y:e.clientY,angle,moved:false};};
+cv.onpointermove=e=>{if(!pointer)return;const dx=e.clientX-pointer.x;pointer.moved ||=Math.hypot(dx,e.clientY-pointer.y)>8;angle=pointer.angle+dx/w*6;};
+cv.onpointerup=e=>{if(!pointer)return;if(!pointer.moved){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=[...hits].reverse().find(o=>{const dx=x-o.x,dy=y-o.y,xx=dx*Math.cos(o.r)+dy*Math.sin(o.r),yy=-dx*Math.sin(o.r)+dy*Math.cos(o.r);return Math.abs(xx)<o.cw/2&&Math.abs(yy)<o.ch/2;});if(hit){select(hit.i);open();}}else{select(hits[hits.length-1].i);}pointer=null;};cv.onpointercancel=()=>pointer=null;
+cv.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();focusCard(selected+(e.key==='ArrowRight'?1:-1));}if(e.key==='Enter')open();};
+$('prev').onclick=()=>focusCard(selected-1);$('next').onclick=()=>focusCard(selected+1);$('open').onclick=open;$('close').onclick=()=>$('detail').close();$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close();};
+$('auto').onclick=()=>setAuto(!auto);$('spread').oninput=()=>{$('spreadV').value=$('spread').value;};$('text').oninput=()=>{$('headline').textContent=$('text').value||'不按牌理展出';};
+let generation=0;$('file').onchange=async()=>{const token=++generation,files=[...$('file').files].slice(0,16);if(!files.length)return;const loaded=await Promise.all(files.map(file=>new Promise(resolve=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve({src:c,name:file.name.replace(/\.[^.]+$/,'')});};img.onerror=()=>{URL.revokeObjectURL(url);resolve(null);};img.src=url;})));if(token!==generation)return;const valid=loaded.filter(Boolean);if(valid.length){cards=valid;angle=0;select(0);$('status').textContent='已展出 '+valid.length+' 件作品'+(valid.length<files.length?'，部分圖片無法讀取':'');}else $('status').textContent='圖片無法讀取，請換一批圖片';};
+$('sample').onclick=()=>{generation++;samples();$('file').value='';$('status').textContent='已恢復六件範例';};
+$('png').onclick=()=>{render(0);const out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const a=out.getContext('2d'),d=cv.width/w;a.drawImage(cv,0,0);a.scale(d,d);a.fillStyle='#182a40';a.font=`900 ${Math.min(w*.065,64)}px "Microsoft JhengHei",sans-serif`;a.fillText($('text').value||'不按牌理展出',w*.06,h*.18,w*.88);a.font='18px "Microsoft JhengHei",sans-serif';a.fillText(cards[selected].name,w*.06,h*.94,w*.88);Media.download(out,'作品環遊.png');};
+// ===== 核心結束 =====
+if(innerWidth<760)$('settings').open=false;samples();setAuto(auto);resize();(function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(!document.hidden)render(dt);requestAnimationFrame(loop);})(0);
+})();
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

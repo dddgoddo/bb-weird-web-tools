@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>潮汐公路｜怪怪網頁工具箱</title>
+  <meta name="description" content="操控機車在沿海公路上左右移動，也能轉動鏡頭、拉開廣角和切換光線。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="view" aria-label="沿著海岸自動前進的 3D 摩托車"></main>
+  <header class="heading">
+    <a class="back" href="../">← 所有工具</a>
+    <div><h1>潮汐公路</h1><p>沿海騎行</p></div>
+  </header>
+  <p class="message" id="message" role="status">正在載入海岸…</p>
+  <section class="controls" aria-label="騎行控制" hidden>
+    <div class="steering" role="group" aria-label="機車轉向">
+      <button type="button" data-steer="-1" aria-keyshortcuts="ArrowLeft A">← 左轉</button>
+      <button type="button" data-steer="1" aria-keyshortcuts="ArrowRight D">右轉 →</button>
+    </div>
+    <p class="hint">← → 或 A / D 操控機車 · 拖曳環視 · 滾輪變焦</p>
+    <div class="console">
+      <div class="modes" role="group" aria-label="光線">
+        <button type="button" data-light="day" aria-pressed="false">日光</button>
+        <button type="button" data-light="dusk" aria-pressed="true">夕照</button>
+        <button type="button" data-light="night" aria-pressed="false">夜色</button>
+      </div>
+      <label class="lens">廣角 <input type="range" id="lens" min="0" max="100" value="20" aria-label="廣角程度"></label>
+      <div class="actions">
+        <button type="button" id="pause">暫停</button>
+        <button type="button" id="reset">鏡頭歸位</button>
+      </div>
+    </div>
+  </section>
+  <script src="ride.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>

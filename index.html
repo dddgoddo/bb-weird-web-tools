@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>怪怪網頁工具箱</title>
-<meta name="description" content="十五個免費、有點怪、但很好玩的瀏覽器小工具：照片特效、抖色、字元畫、沙畫、光絲、扭字、顆粒漸層、泡泡紙、音樂格子、果凍字、名字怪獸、藉口產生器、今日籤⋯⋯">
+<meta name="description" content="四十個免費又有點怪的瀏覽器小工具：動態網頁展演、潮汐公路、線形 3D 創作、照片特效與設計生成器。">
 <meta property="og:title" content="怪怪網頁工具箱">
-<meta property="og:description" content="二十二個免費又有點怪的瀏覽器小工具，包含 3D 樣機、立體字、配色、作品集展廳。不用安裝、不用註冊，檔案不會上傳。">
+<meta property="og:description" content="四十個免費又有點怪的瀏覽器小工具。逛動態網頁、沿著海岸騎行，或畫出自己的立體作品。不用安裝、不用註冊。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✺</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -39,10 +39,11 @@
 <body>
 <div class="wrap">
   <h1>怪怪網頁<br><em>工具箱</em></h1>
-  <p class="lede">二十二個超簡單、但好玩到不太合理的瀏覽器小工具，還有一整區 3D 和設計系必備工具。免費、不用註冊，所有東西都在你的裝置上跑，檔案不會上傳。</p>
+  <p class="lede">四十個可以創作、也可以亂玩的瀏覽器小工具。疊一棟水豚大樓、躲主管的需求，或畫一件立體作品。免費、不用註冊，影像都在你的裝置上處理。</p>
 
   <div class="filters" id="filters">
     <button data-f="all" class="on">全部</button>
+    <button data-f="game">小遊戲</button>
     <button data-f="3d">🧊 3D</button>
     <button data-f="student">🎓 設計系必備</button>
     <button data-f="photo">照片／影片</button>
@@ -53,6 +54,40 @@
   </div>
 
   <div class="grid">
+    <a class="card" data-cat="game toy" href="officepanic/"><span class="new">NEW · 遊戲</span><canvas data-demo="officepanic"></canvas>
+      <div class="txt"><div><h2>上班閃避王</h2><p>躲開「再改一下」，喝咖啡續命，活著下班</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="game toy" href="capystack/"><span class="new">NEW · 遊戲</span><canvas data-demo="capystack"></canvas>
+      <div class="txt"><div><h2>卡皮疊疊樂</h2><p>疊二十層水豚，牠們穩定，你的手不一定</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="game toy" href="pigeonrush/"><span class="new">NEW · 遊戲</span><canvas data-demo="pigeonrush"></canvas>
+      <div class="txt"><div><h2>鴿子放鳥快遞</h2><p>三線閃避送包裹，緊急時刻先放鳥</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="3d draw student design" href="formlab/"><span class="new">NEW · 自由創作</span><canvas data-demo="formlab"></canvas>
+      <div class="txt"><div><h2>線形工作室</h2><p>畫出立體曲線、修改路徑與組合物件，帶走你的 3D 作品</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="toy design photo" href="scrollstage/"><span class="new">NEW</span><canvas data-demo="scrollstage"></canvas>
+      <div class="txt"><div><h2>捲動劇場</h2><p>把滾輪變成電影推桿，穿過你的作品</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="3d toy design" href="heroform/"><span class="new">NEW · 3D</span><canvas data-demo="heroform"></canvas>
+      <div class="txt"><div><h2>主視覺雕塑</h2><p>讓金屬花瓣、環結與泡泡，替首頁說話</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="photo student design toy" href="folioorbit/"><span class="new">NEW</span><canvas data-demo="folioorbit"></canvas>
+      <div class="txt"><div><h2>作品環遊</h2><p>把作品集排成軌道，拖曳轉動、點選近看</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d toy" href="cityplay/"><span class="new">NEW · 3D</span><canvas data-demo="cityplay"></canvas>
+      <div class="txt"><div><h2>城市漫遊</h2><p>種一座口袋城市，沿著街道隨便走走</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d toy" href="tideroad/"><canvas data-demo="tideroad"></canvas>
+      <div class="txt"><div><h2>潮汐公路</h2><p>沿著海岸騎行，環視燈塔、浪潮和晚霞</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="design toy" href="designshowcase/index.html"><canvas data-demo="designshowcase"></canvas>
+      <div class="txt"><div><h2>動態網頁展演</h2><p>兌換路徑、概念跑車與街頭捲餅的互動頁</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="3d toy" href="ferrofluid/"><span class="new">NEW · 3D</span><canvas data-demo="ferrofluid"></canvas>
+      <div class="txt"><div><h2>磁流體實驗室</h2><p>把游標當磁鐵，讓液態金屬長出尖刺</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="3d toy" href="pocketgalaxy/"><span class="new">NEW · 3D</span><canvas data-demo="pocketgalaxy"></canvas>
+      <div class="txt"><div><h2>口袋星系</h2><p>移動引力，讓一整座星系跟著你流動</p></div><span class="go">↗</span></div></a>
+    <a class="card big" data-cat="3d toy student design" href="softposter/"><span class="new">NEW · 3D</span><canvas data-demo="softposter"></canvas>
+      <div class="txt"><div><h2>彈性海報</h2><p>抓住、拉扯、放手，讓你的作品保持柔軟</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d toy" href="portalride/"><span class="new">NEW · 3D</span><canvas data-demo="portalride"></canvas>
+      <div class="txt"><div><h2>無限穿越</h2><p>在霓虹與鉻金屬之間，穿過下一道門</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d photo toy" href="voxelmirror/"><span class="new">NEW · 鏡頭</span><canvas data-demo="voxelmirror"></canvas>
+      <div class="txt"><div><h2>體素鏡子</h2><p>把鏡頭變成立體積木，轉個角度看自己</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="3d photo toy" href="timesculpture/"><span class="new">NEW · 鏡頭</span><canvas data-demo="timesculpture"></canvas>
+      <div class="txt"><div><h2>時間切片</h2><p>把揮手的那一瞬間，留成一座時間雕塑</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="toy design" href="absurd-museum/"><canvas data-demo="absurdMuseum"></canvas>
+      <div class="txt"><div><h2>荒謬產品博物館</h2><p>試用六件為小事大費周章的發明</p></div><span class="go">↗</span></div></a>
     <a class="card" data-cat="photo toy" href="sandevistan/"><span class="new">NEW</span><canvas data-demo="sandevistan"></canvas>
       <div class="txt"><div><h2>斯安威斯坦</h2><p>對鏡頭皺眉，身後噴出彩虹殘影</p></div><span class="go">↗</span></div></a>
     <a class="card big" data-cat="3d student design" href="mockup/"><span class="new">NEW · 3D</span><canvas data-demo="mockup"></canvas>
@@ -85,6 +120,8 @@
       <div class="txt"><div><h2>顆粒漸層</h2><p>會流動的顆粒感漸層背景</p></div><span class="go">↗</span></div></a>
     <a class="card" data-cat="design student" href="pattern/"><canvas data-demo="pattern"></canvas>
       <div class="txt"><div><h2>磚紋</h2><p>隨機磁磚拼出迷宮與幾何圖案</p></div><span class="go">↗</span></div></a>
+    <a class="card" data-cat="design student" href="contour/"><canvas data-demo="contour"></canvas>
+      <div class="txt"><div><h2>等高線印刷所</h2><p>把虛構地形印成海報底紋</p></div><span class="go">↗</span></div></a>
     <a class="card" data-cat="toy" href="bubble/"><canvas data-demo="bubble"></canvas>
       <div class="txt"><div><h2>泡泡紙</h2><p>捏不完的氣泡紙，有聲音</p></div><span class="go">↗</span></div></a>
     <a class="card" data-cat="toy" href="tone/"><canvas data-demo="tone"></canvas>
@@ -117,6 +154,102 @@ document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
 
   const sandCols = {};
   const draw = {
+    officepanic(g,w,h,t){
+      g.fillStyle='#ebe6d9';g.fillRect(0,0,w,h);const x=w*.5+Math.sin(t)*w*.25,y=h*.6;g.fillStyle='#748fbd';g.fillRect(x-10,y,20,25);g.fillStyle='#e0b599';g.beginPath();g.arc(x,y-8,10,0,7);g.fill();g.font='700 '+h*.075+'px sans-serif';g.textAlign='center';for(let i=0;i<5;i++){const xx=((i*w*.24+t*30)%(w+80))-40,yy=h*(.18+i*.13);g.fillStyle='#f6c96d';g.fillRect(xx-35,yy-12,70,24);g.fillStyle='#6c4c2d';g.fillText(['再改一下','五分鐘','小小需求'][i%3],xx,yy+5);}
+    },
+    capystack(g,w,h,t){
+      g.fillStyle='#e7efcf';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const x=w*.5+(i===3?Math.sin(t*1.5)*w*.22:0),y=h*(.83-i*.18),ww=w*(.35-i*.025);g.fillStyle='#bb9063';g.beginPath();g.roundRect(x-ww/2,y-h*.065,ww,h*.13,h*.05);g.fill();g.strokeStyle='#563d2c';g.lineWidth=2;g.beginPath();g.moveTo(x-ww*.22,y);g.lineTo(x-ww*.12,y);g.moveTo(x+ww*.12,y);g.lineTo(x+ww*.22,y);g.stroke();g.fillStyle='#ee8d32';g.beginPath();g.arc(x,y-h*.09,h*.025,0,7);g.fill();}
+    },
+    pigeonrush(g,w,h,t){
+      g.fillStyle='#dcecf6';g.fillRect(0,0,w,h);g.fillStyle='#a2adb0';g.beginPath();g.moveTo(w*.4,h*.1);g.lineTo(w*.6,h*.1);g.lineTo(w*.93,h);g.lineTo(w*.07,h);g.fill();const x=w*(.5+.23*Math.sin(t));g.fillStyle='#d1d8df';g.beginPath();g.ellipse(x,h*.74,h*.06,h*.1,0,0,7);g.arc(x,h*.63,h*.055,0,7);g.fill();g.fillStyle='#dba947';g.fillRect(x+h*.02,h*.63,h*.05,h*.025);for(let i=0;i<4;i++){const z=(i/4+t*.2)%1;g.fillStyle='#dcad6e';g.fillRect(w*.5-w*.15*z,h*(.1+z*.6),8+z*14,8+z*14);}
+    },
+    formlab(g,w,h,t){
+      g.fillStyle='#d8dbd5';g.fillRect(0,0,w,h);g.save();g.translate(w*.5,h*.48);const yaw=t*.17,c=Math.cos(yaw),s=Math.sin(yaw);g.lineWidth=h*.07;g.lineCap='round';
+      const path=()=>{g.beginPath();for(let i=0;i<=180;i++){const a=i/180*Math.PI*2,x=(Math.sin(a)+2*Math.sin(2*a))*.67,y=(Math.cos(a)-2*Math.cos(2*a))*.67,z=-Math.sin(3*a)*.67,px=(x*c+z*s)*h*.14,py=(y*.9-(z*c-x*s)*.3)*h*.14;if(i)g.lineTo(px,py);else g.moveTo(px,py);}};
+      g.strokeStyle='#4b554b';path();g.stroke();g.lineWidth=h*.045;g.strokeStyle='#dbe0d5';path();g.stroke();g.lineWidth=h*.012;g.strokeStyle='#ffffff';path();g.stroke();g.restore();
+    },
+    scrollstage(g,w,h,t){
+      g.fillStyle='#100e1c';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){const s=((i/8+t*.06)%1);g.strokeStyle='#ff785366';g.strokeRect(w*.5-w*s*.6,h*.5-h*s*.6,w*s*1.2,h*s*1.2);}g.save();g.translate(w*.6,h*.5);g.rotate(Math.sin(t*.5)*.1);g.fillStyle='#ff7853';g.fillRect(-w*.13,-h*.32,w*.26,h*.64);g.fillStyle='#41305b';g.beginPath();g.arc(0,-h*.07,h*.1,0,7);g.fill();g.restore();g.fillStyle='#f7eee1';g.font='900 '+h*.19+'px sans-serif';g.fillText('另一種',w*.07,h*.4);g.fillText('可能。',w*.07,h*.62);
+    },
+    heroform(g,w,h,t){
+      g.fillStyle='#172b29';g.fillRect(0,0,w,h);g.save();g.translate(w*.5,h*.5);g.rotate(t*.12);for(let i=0;i<12;i++){g.save();g.rotate(i*Math.PI/6);const grad=g.createLinearGradient(-h*.08,0,h*.08,0);grad.addColorStop(0,'#617e77');grad.addColorStop(.4,'#edf5cb');grad.addColorStop(.6,'#b7c7bc');grad.addColorStop(1,'#40594f');g.strokeStyle=grad;g.lineWidth=h*.045;g.beginPath();g.ellipse(0,h*.16,h*.065,h*.22,0,0,7);g.stroke();g.restore();}g.restore();
+    },
+    folioorbit(g,w,h,t){
+      g.fillStyle='#dce7f1';g.fillRect(0,0,w,h);const items=Array.from({length:6},(_,i)=>({i,a:i*Math.PI/3+t*.22})).sort((a,b)=>Math.cos(a.a)-Math.cos(b.a));for(const {i,a} of items){const s=.7+Math.cos(a)*.25,x=w*.5+Math.sin(a)*w*.35,y=h*.5+Math.cos(a)*h*.12;g.fillStyle='#fff';g.fillRect(x-w*.08*s-3,y-h*.28*s-3,w*.16*s+6,h*.56*s+6);g.fillStyle=['#ff6746','#1b3144','#f1b6cd','#c5edb4','#354ce2','#f2c84b'][i];g.fillRect(x-w*.08*s,y-h*.28*s,w*.16*s,h*.56*s);g.fillStyle='#ffffffaa';g.beginPath();g.arc(x,y,h*.06*s,0,7);g.fill();}
+    },
+    cityplay(g,w,h,t){
+      g.fillStyle='#dce9df';g.fillRect(0,0,w,h);g.save();g.translate(w*.5,h*.59);g.scale(1,.53);g.rotate(-Math.PI/4);g.fillStyle='#9fc7af';g.fillRect(-h*.37,-h*.37,h*.74,h*.74);for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){const xx=x*h*.13,yy=y*h*.13,bh=(1+((x*x+y*y+5)%4))*h*.035;g.fillStyle='#637f74';g.fillRect(xx-h*.01,-h*.36,h*.025,h*.72);g.fillStyle=['#f2e8d2','#dd775b','#8eb4be'][(x+y+6)%3];g.fillRect(xx+h*.03,yy-bh,h*.075,h*.075+bh);}g.fillStyle='#ed6241';g.beginPath();g.arc(Math.sin(t*.4)*h*.3,h*.3,h*.025,0,7);g.fill();g.restore();
+    },
+    designshowcase(g,w,h,t){
+      const columns=['#18352f','#333640','#ffda51'];
+      for(let i=0;i<3;i++){
+        g.fillStyle=columns[i];g.fillRect(w*i/3,0,w/3,h);
+        const x=w*(i+.5)/3,y=h*.52;
+        g.save();g.translate(x,y);g.rotate(-.35+i*.15+Math.sin(t*.9+i)*.09);
+        g.strokeStyle=['#adf7b4','#f78769','#263f9e'][i];g.lineWidth=2;
+        for(let r=1;r<=5;r++){g.beginPath();g.ellipse(0,0,r*w*.023,r*h*.046,0,0,Math.PI*2);g.stroke();}
+        g.restore();
+      }
+    },
+    tideroad(g,w,h,t){
+      const sky=g.createLinearGradient(0,0,0,h*.68);sky.addColorStop(0,'#445f80');sky.addColorStop(1,'#f0a97d');g.fillStyle=sky;g.fillRect(0,0,w,h);
+      g.fillStyle='#ffe1a7';g.beginPath();g.arc(w*.27,h*.33,h*.09,0,Math.PI*2);g.fill();
+      g.fillStyle='#406b77';g.fillRect(0,h*.53,w,h*.47);
+      g.fillStyle='#685e5b';g.beginPath();g.moveTo(w*.38,h);g.lineTo(w*.65,h*.56);g.lineTo(w*.81,h*.31);g.lineTo(w,h*.16);g.lineTo(w,h);g.fill();
+      g.fillStyle='#343b41';g.beginPath();g.moveTo(w*.48,h);g.quadraticCurveTo(w*.76,h*.57,w*.66,h*.53);g.quadraticCurveTo(w*.85,h*.56,w*.91,h);g.fill();
+      for(let i=0;i<4;i++){const d=((t*.55+i/4)%1)**2;g.strokeStyle='#ffe0ae';g.lineWidth=1+d*3;g.beginPath();g.moveTo(w*(.695+d*.02),h*(.55+d*.43));g.lineTo(w*(.698+d*.022),h*(.56+d*.46));g.stroke();}
+      g.fillStyle='#e8c8a3';g.fillRect(w*.37,h*.40,w*.024,h*.19);g.fillStyle='#92534b';g.fillRect(w*.368,h*.445,w*.028,h*.027);g.fillRect(w*.365,h*.39,w*.034,h*.026);
+      g.fillStyle='#f07850';g.beginPath();g.arc(w*.72,h*.78,h*.039,0,Math.PI*2);g.fill();
+    },
+    ferrofluid(g, w, h, t) {
+      g.fillStyle='#e9ece7';g.fillRect(0,0,w,h);g.fillStyle='#a5afa0';g.beginPath();g.ellipse(w*.53,h*.7,w*.34,h*.2,0,0,Math.PI*2);g.fill();
+      for(let row=0;row<6;row++)for(let col=0;col<13;col++){const x=w*(.24+col*.046)+row%2*w*.023,y=h*(.52+row*.043),d=Math.hypot(col-6-Math.sin(t)*2,row-2),height=h*(.035+Math.exp(-d*d/12)*.28);g.fillStyle='#222d29';g.beginPath();g.moveTo(x-w*.022,y);g.quadraticCurveTo(x,y-height,x+w*.022,y);g.fill();}
+    },
+    pocketgalaxy(g,w,h,t){
+      g.fillStyle='#080914';g.fillRect(0,0,w,h);for(let i=0;i<750;i++){const r=((i*131)%751)/751,a=i*2.4+r*5+t*.12,x=w*.5+Math.cos(a)*r*w*.43,y=h*.53+Math.sin(a)*r*h*.32;g.fillStyle=i%3?'#b98c99':'#ffe9b6';g.globalAlpha=1-r*.65;g.fillRect(x,y,i%13?1.5:3,i%13?1.5:3);}g.globalAlpha=1;
+    },
+    softposter(g,w,h,t){
+      g.fillStyle='#e54d3d';g.fillRect(0,0,w,h);g.save();g.translate(w*.5,h*.52);g.rotate(Math.sin(t)*.045);g.fillStyle='#eff0b2';g.fillRect(-w*.2,-h*.42,w*.4,h*.84);g.fillStyle='#252c27';g.textAlign='center';g.font='900 '+Math.round(w*.12)+'px Arial';g.fillText('STAY',0,-h*.1);g.fillText('SOFT.',0,h*.09);g.strokeStyle='#e54d3d';for(let i=0;i<7;i++){g.beginPath();g.ellipse(0,h*.25,w*.1,h*.055,i*Math.PI/7,0,Math.PI*2);g.stroke();}g.restore();
+    },
+    portalride(g,w,h,t){
+      g.fillStyle='#080b0a';g.fillRect(0,0,w,h);for(let i=0;i<20;i++){const f=((i/20+t*.1)%1),r=f*f;g.strokeStyle=i%4?'#b9e765':'#5f8059';g.lineWidth=1+r*2;g.beginPath();g.ellipse(w*.5,h*.52,r*w*.75,r*h*.9,0,0,Math.PI*2);g.stroke();}
+    },
+    voxelmirror(g,w,h,t){
+      g.fillStyle='#152eb4';g.fillRect(0,0,w,h);for(let y=0;y<19;y++)for(let x=0;x<25;x++){const dx=x-12-Math.sin(t)*2,dy=y-8,face=dx*dx/36+dy*dy/42<1;g.fillStyle=face?'#ffd0aa':y>14&&Math.abs(dx)<9?'#6bd5c0':'#414b8f';const z=face?Math.cos(dx/6)*4:0;g.fillRect(w*.2+x*w*.025,h*.12+y*h*.04-z,w*.022,h*.035);}
+    },
+    timesculpture(g,w,h,t){
+      g.fillStyle='#170f20';g.fillRect(0,0,w,h);for(let i=17;i>=0;i--){const x=w*.21+i*w*.023,y=h*.2-i*h*.004;g.globalAlpha=i===0?.9:.18;g.fillStyle='#e8789f';g.fillRect(x,y,w*.3,h*.65);g.strokeStyle='#99e4cd';g.strokeRect(x,y,w*.3,h*.65);g.fillStyle='#ffdeae';g.beginPath();g.arc(x+w*(.15+.035*Math.sin(t-i*.2)),y+h*.23,h*.1,0,Math.PI*2);g.fill();}g.globalAlpha=1;
+    },
+    absurdMuseum(g, w, h, t) {
+      g.fillStyle = '#361a22'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f4e8d1';
+      g.fillRect(w * .34, h * .76, w * .32, h * .12);
+      g.save();
+      g.translate(w * .49, h * .53);
+      g.rotate(Math.sin(t * 1.7) * .16);
+      g.lineWidth = Math.max(2, h * .04); g.strokeStyle = '#edb150';
+      g.beginPath(); g.arc(h * .22, -h * .03, h * .115, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#edb150'; g.fillRect(-h * .19, -h * .22, h * .38, h * .38);
+      g.fillStyle = '#58331e';
+      g.beginPath(); g.ellipse(0, -h * .22, h * .19, h * .045, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    },
+    contour(g, w, h, t) {
+      g.fillStyle = '#eee8d5'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#294c3b';
+      for (let ring = 1; ring <= 16; ring++) {
+        g.lineWidth = ring % 4 === 0 ? 2 : 1;
+        g.beginPath();
+        for (let step = 0; step < 64; step++) {
+          const a = step / 64 * Math.PI * 2;
+          const r = ring * h * .06 * (1 + .23 * Math.sin(3 * a + t * .45) + .12 * Math.cos(2 * a - t * .6));
+          const x = w * .51 + r * Math.cos(a) * 1.65;
+          const y = h * .55 + r * Math.sin(a);
+          if (step === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.closePath(); g.stroke();
+      }
+    },
     sandevistan(g, w, h, t) {
       g.fillStyle = '#0b3d24'; g.fillRect(0, 0, w, h);
       for (let i = 12; i >= 0; i--) {

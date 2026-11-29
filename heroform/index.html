@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主視覺雕塑 — 給首頁一個會呼吸的形狀</title>
+<meta name="description" content="可旋轉的 3D 動態雕塑，切換花瓣、環結與泡泡，調整材質、展開程度與直橫構圖，輸出 PNG。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌺</text></svg>">
+<style>
+:root{--bg:#172b29;--ink:#edf5cb;--accent:#dae98c;--panel:#10211ee6}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}body{height:100svh;overflow:hidden}#viewport{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.top{position:fixed;left:28px;right:28px;top:24px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3}.top h1{font-size:16px;letter-spacing:.1em;margin:0}.back{font-size:14px;text-decoration:none;color:var(--ink);border:1px solid #edf5cb44;border-radius:30px;padding:9px 16px;background:#142520aa}.title{position:fixed;left:7%;top:17%;width:36%;pointer-events:none}.title p{font-size:14px;letter-spacing:.14em;margin:0 0 18px;color:#d3e3b8}.title h2{font-size:clamp(48px,6vw,96px);line-height:1.03;letter-spacing:-.075em;margin:0;overflow-wrap:anywhere;max-width:9ch}.title .sub{font-size:16px;letter-spacing:0;max-width:20ch;line-height:1.8;margin:24px 0 0}.ui{position:fixed;right:28px;bottom:24px;max-height:50svh;overflow:auto;width:264px;background:var(--panel);backdrop-filter:blur(18px);border:1px solid #edf5cb33;border-radius:16px;padding:16px;z-index:3}.ui summary{font-weight:700;cursor:pointer;font-size:16px}.controls{display:grid;gap:12px;margin-top:16px}label{display:flex;flex-direction:column;gap:5px;font-size:14px}label span{display:flex;justify-content:space-between}input,select,button{font:inherit}input[type=text],select{width:100%;min-width:0;padding:8px;color:var(--ink);background:#ffffff0b;border:1px solid #edf5cb44;border-radius:7px}select option{color:#15231a;background:#fff}input[type=range]{width:100%;accent-color:var(--accent)}button{padding:9px 12px;border:1px solid #edf5cb44;background:#ffffff09;color:var(--ink);border-radius:8px;cursor:pointer}button.main{background:var(--accent);color:#172b29;border:0;font-weight:700}.row{display:flex;gap:8px}.row>*{flex:1}.note{position:fixed;left:7%;bottom:24px;text-align:left;font-size:14px;color:#d5e1c1;pointer-events:none}#status{max-width:32ch}.loading{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;background:#172b29;z-index:2;pointer-events:none}.loading.hidden{display:none}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){.top{left:18px;right:18px;top:16px}.title{top:13%;left:8%;width:84%}.title h2{font-size:clamp(46px,14vw,76px);max-width:9ch}.title p{margin-bottom:12px}.title .sub{display:none}.ui{left:14px;right:14px;bottom:16px;width:auto;max-height:46svh}.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}.note{right:20px;bottom:85px;font-size:14px}.note p:first-child{display:none}.back{padding:8px 12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="viewport" aria-label="可拖曳旋轉的立體雕塑"></main>
+<header class="top"><h1>主視覺雕塑</h1><a class="back" href="../">← 所有工具</a></header>
+<div class="title"><p>讓形狀，自己說話</p><h2 id="headline">柔軟也有<br>自己的力量</h2><p class="sub">一座沒有標準答案的雕塑。<br>拖曳轉動，找到你的角度。</p></div>
+<details class="ui" id="settings" open><summary>調整雕塑</summary><div class="controls">
+<label>主標題<input id="text" type="text" maxlength="24" value="柔軟也有自己的力量"></label>
+<label>形狀<select id="shape"><option value="petal">金屬花瓣</option><option value="knot">無盡環結</option><option value="bubble">失重泡泡</option></select></label>
+<label>材質<select id="material"><option value="chrome">銀鉻</option><option value="copper">紅銅</option><option value="pearl">珍珠</option></select></label>
+<label><span>展開程度 <output id="spreadV">55</output></span><input id="spread" type="range" min="0" max="100" value="55"></label>
+<label>舞台<select id="mode"><option value="moss">苔綠</option><option value="red">朱紅</option><option value="blue">電光藍</option></select></label>
+<div class="row"><button class="main" id="png">存雕塑 PNG</button><button id="random">換個靈感</button></div>
+<div class="row"><button id="pause" aria-pressed="true">暫停轉動</button><button id="reset">正面構圖</button></div>
+</div></details>
+<div class="note"><p>拖曳旋轉 · 滾輪縮放</p><p id="status" role="status">桌機與手機，各有自己的構圖。</p></div>
+<div class="loading" id="loading" role="status">正在把雕塑搬進來…</div>
+<script src="../shared/media.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+try {
+const THREE=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;$('viewport').appendChild(renderer.domElement);
+const scene=new THREE.Scene(),pmrem=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();
+const camera=new THREE.PerspectiveCamera(38,1,.1,100),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5;controls.maxDistance=16;controls.autoRotate=!reduced;controls.autoRotateSpeed=.7;
+scene.add(new THREE.HemisphereLight('#f3ffc9','#172b29',2));const key=new THREE.DirectionalLight('#ffffff',4);key.position.set(-3,5,6);scene.add(key);const rim=new THREE.DirectionalLight('#ffb998',3);rim.position.set(4,0,-3);scene.add(rim);
+// ===== 核心：原生幾何組成的三種雕塑，直橫畫面各自構圖 =====
+const sculpture=new THREE.Group();scene.add(sculpture);let parts=[],geometries=[],kind='petal',spread=.55,rotation=0;
+const mat=new THREE.MeshPhysicalMaterial({color:'#e4e8df',metalness:1,roughness:.17,clearcoat:1});
+function build(){while(sculpture.children.length)sculpture.remove(sculpture.children[0]);geometries.forEach(g=>g.dispose());geometries=[];parts=[];kind=$('shape').value;
+if(kind==='petal'){const geo=new THREE.TorusGeometry(.7,.18,18,80);geometries.push(geo);for(let i=0;i<12;i++){const m=new THREE.Mesh(geo,mat);m.scale.set(.7,1.7,.6);sculpture.add(m);parts.push(m);}}
+if(kind==='knot'){const geo=new THREE.TorusKnotGeometry(1.25,.22,180,24,2,3);geometries.push(geo);const m=new THREE.Mesh(geo,mat);sculpture.add(m);parts.push(m);}
+if(kind==='bubble'){const geo=new THREE.SphereGeometry(1,32,24);geometries.push(geo);for(let i=0;i<22;i++){const m=new THREE.Mesh(geo,mat);sculpture.add(m);parts.push(m);}}}
+function material(){const m=$('material').value;mat.color.set({chrome:'#e4e8df',copper:'#d47e52',pearl:'#e4dcf3'}[m]);mat.metalness=m==='pearl'?.15:1;mat.roughness=m==='pearl'?.25:.17;mat.iridescence=m==='pearl'?1:0;}
+const palettes={moss:['#172b29','#edf5cb','#dae98c'],red:['#a92d27','#fff3d6','#f4c979'],blue:['#162cc3','#eef4ff','#c9e7ff']};
+function theme(){const [bg,ink,accent]=palettes[$('mode').value];scene.background=new THREE.Color(bg);document.documentElement.style.setProperty('--bg',bg);document.documentElement.style.setProperty('--ink',ink);document.documentElement.style.setProperty('--accent',accent);document.documentElement.style.setProperty('--panel',bg+'ed');}
+function reset(){const mobile=innerWidth<760;camera.position.set(0,mobile?.4:.6,mobile?10.2:8.4);controls.target.set(mobile?0:.5,mobile?.5:0,0);controls.update();}
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();const mobile=innerWidth<760;sculpture.position.set(mobile?0:1.3,mobile?-.15:.05,0);sculpture.scale.setScalar(mobile?.87:1);reset();}
+function update(t,dt){spread=+$('spread').value/100;$('spreadV').value=$('spread').value;if(controls.autoRotate)rotation+=dt*.12;sculpture.rotation.set(.2,rotation,-.12);
+if(kind==='petal')parts.forEach((m,i)=>{const a=i/parts.length*Math.PI*2,r=.48+spread*.9;m.position.set(Math.cos(a)*r,Math.sin(a)*r,Math.sin(a*3+(reduced?0:t*.45))*.14);m.rotation.set(Math.sin(a)*(.5+spread),Math.cos(a)*(.5+spread),a-Math.PI/2);});
+if(kind==='knot'){const s=.8+spread*.5;parts[0].scale.set(s,1.3-spread*.35,s);}
+if(kind==='bubble')parts.forEach((m,i)=>{const a=i*2.39996,r=(.45+Math.sqrt(i/parts.length)*1.4)*(.5+spread*.75),y=1-2*(i+.5)/parts.length;m.position.set(Math.cos(a)*Math.sqrt(1-y*y)*r,y*r,Math.sin(a)*Math.sqrt(1-y*y)*r);m.scale.setScalar(.18+((i*7)%11)/30);});}
+$('shape').onchange=build;$('material').onchange=material;$('mode').onchange=theme;$('text').oninput=()=>{$('headline').textContent=$('text').value||'讓形狀自己說話';};
+$('pause').onclick=()=>{controls.autoRotate=!controls.autoRotate;$('pause').textContent=controls.autoRotate?'暫停轉動':'繼續轉動';$('pause').setAttribute('aria-pressed',String(controls.autoRotate));};$('reset').onclick=reset;
+$('random').onclick=()=>{for(const id of ['shape','material','mode']){const el=$(id);el.selectedIndex=Math.floor(Math.random()*el.options.length);}$('spread').value=Math.round(Math.random()*100);build();material();theme();};
+$('png').onclick=()=>{renderer.render(scene,camera);Media.download(renderer.domElement,'主視覺雕塑.png');};
+// ===== 核心結束 =====
+if(innerWidth<760)$('settings').open=false;build();material();theme();resize();addEventListener('resize',resize);$('loading').classList.add('hidden');$('pause').textContent=controls.autoRotate?'暫停轉動':'繼續轉動';$('pause').setAttribute('aria-pressed',String(controls.autoRotate));
+const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(document.hidden)return;update(clock.elapsedTime,dt);controls.update(dt);renderer.render(scene,camera);});
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);$('status').textContent='3D 畫面已中斷，請重新整理頁面';});
+} catch(error){$('loading').textContent='無法啟動 3D。請確認網路可載入 Three.js，並使用支援 WebGL 的瀏覽器。';$('status').textContent='3D 載入失敗';document.querySelectorAll('.controls button,.controls input,.controls select').forEach(el=>el.disabled=true);console.error(error);}
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>
