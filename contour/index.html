@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="生成虛構地形的等高線底紋，下載 PNG 或 SVG。">
-<title>等高線印刷所</title>
+<meta name="description" content="用種子生成虛構山脈，控制線條和色彩，做出可列印底紋。">
+<title>等高線印刷所｜怪怪網頁工具箱</title>
 <style>
   :root { color-scheme: light; --ink: #253e32; --paper: #f5f2e9; }
   * { box-sizing: border-box; }
@@ -31,14 +31,15 @@
     canvas { width: 100%; }
   }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="contour">
 <div class="app">
   <aside>
-    <a href="../">← 所有工具</a>
+    <a href="../" class="tool-return">全部工具</a>
     <div>
       <h1>等高線印刷所</h1>
-      <p>把虛構山脈變成海報底紋。</p>
+      <p>用同一組種子重現山脈，再微調線條和配色。</p>
     </div>
     <label>地形種子<input type="text" id="seed" value="東海山脈" maxlength="48" spellcheck="false"></label>
     <label><span>線條密度 <output id="densityValue" for="density"></output></span><input type="range" id="density" min="8" max="36" value="22"></label>

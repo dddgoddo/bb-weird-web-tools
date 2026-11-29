@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>今日籤 — 搖一支完全不準的籤</title>
-<meta name="description" content="搖搖籤筒，抽一支今天的籤。宜、忌、幸運物，全部都不太準。">
+<title>今日籤｜怪怪網頁工具箱</title>
+<meta name="description" content="搖支籤，看看今天的宜忌和幸運物，再把籤詩存成圖片。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏮</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -36,11 +36,12 @@
   .btns button { background: #fbe9c6; color: #7a1418; border: 0; padding: 10px 18px; border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; }
   .btns button.alt { background: transparent; color: #fbe9c6; border: 2px solid #fbe9c6; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="fortune">
 <div class="app">
-  <div class="top"><h1>🏮 今日籤</h1><a href="../">← 所有工具</a></div>
-  <div class="hint" id="hint">誠心默念你的問題，然後按住籤筒搖一搖（手機可以直接甩）</div>
+  <div class="top"><h1>🏮 今日籤</h1><a href="../" class="tool-return">全部工具</a></div>
+  <div class="hint" id="hint">想一個問題，再按住籤筒搖一搖。手機也可以直接甩動。</div>
   <div class="stage" id="stage">
     <div class="sticks" id="sticks"></div>
     <div class="cup" id="cup"></div>

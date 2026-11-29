@@ -2,32 +2,33 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>線形工作室 — 畫一條線，做一件立體作品</title>
-<meta name="description" content="自由畫出三維曲線，編輯節點、組合物件、選擇金屬、陶瓷與玻璃，輸出 PNG、GLB 與可再編輯的專案。">
+<title>線形工作室｜怪怪網頁工具箱</title>
+<meta name="description" content="畫出立體曲線，拖動節點捏出形狀，再匯出 PNG、GLB 或專案。">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M15 70C15 5 85 5 85 40S15 95 15 55S85 15 85 85' fill='none' stroke='%23ed5d35' stroke-width='12'/%3E%3C/svg%3E">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="formlab">
 <header class="topbar">
-  <a class="brand" href="../" title="回到所有工具"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29C8 2 32 2 32 17S8 41 8 24S32 5 32 35"/></svg><span>線形<span class="brand-sub">立體創作工作室</span></span></a>
+  <a class="tool-return tool-return--branded brand" href="../" title="回到所有工具"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29C8 2 32 2 32 17S8 41 8 24S32 5 32 35"/></svg><span>線形<span class="brand-sub">立體創作工作室</span></span></a>
   <button id="library-toggle" aria-expanded="false">形狀</button><input id="project-name" aria-label="作品名稱" value="一個尚未命名的形狀" maxlength="60">
   <div class="top-actions"><button id="undo" title="復原 Ctrl+Z" disabled>復原</button><button id="redo" title="重做 Ctrl+Shift+Z" disabled>重做</button><button id="open-project">開啟專案</button><input id="project-file" type="file" accept=".json,application/json" hidden><button id="export-toggle" class="primary" aria-expanded="false">匯出作品</button></div>
 </header>
 <main>
   <aside class="library" aria-label="形狀與物件">
-    <div class="section-head"><h2>從一個形狀開始</h2><span>都可以繼續改</span></div>
+    <div class="section-head"><h2>形狀範例</h2><span>可編輯</span></div>
     <div class="presets">
       <button data-preset="knot" class="preset"><svg viewBox="0 0 160 90"><path d="M45 66C-5 6 94-1 117 34S48 107 37 49S132-4 125 62S27 80 45 28"/></svg><span>金屬結</span><small>一筆連續曲線</small></button>
       <button data-preset="ribbon" class="preset coral"><svg viewBox="0 0 160 90"><path d="M27 67C18-4 133-4 133 32S37 103 42 50S112 0 119 70"/></svg><span>扭帶</span><small>翻轉的平面</small></button>
       <button data-preset="beads" class="preset blue"><svg viewBox="0 0 160 90"><ellipse cx="80" cy="45" rx="48" ry="27"/></svg><span>珠鏈</span><small>把線拆成節奏</small></button>
       <button data-preset="loops" class="preset green"><svg viewBox="0 0 160 90"><ellipse cx="60" cy="45" rx="25" ry="32"/><ellipse cx="94" cy="45" rx="25" ry="32"/></svg><span>環的構成</span><small>組合與穿插</small></button>
     </div>
-    <div class="library-note">選一個起點，或切到畫筆直接畫。替換範例後仍可復原。</div>
+    <div class="library-note">選一個範例再改形狀，或按 B 切到畫筆，從第一筆開始。</div>
     <div class="section-head objects-heading"><h2>作品裡的物件</h2><span id="count">0</span></div>
     <div id="objects" class="objects"></div>
     <button id="blank" class="text-button">清空，從頭創作</button>
-    <a class="back-link" href="../">回到怪怪網頁工具箱</a>
+    <a class="tool-return back-link" href="../">全部工具</a>
   </aside>
   <section class="viewport" id="viewport" aria-label="三維創作畫布">
     <canvas id="canvas" aria-label="可繪製、旋轉與編輯的三維場景"></canvas>
@@ -40,7 +41,7 @@
     <div class="transformbar" id="transformbar" role="toolbar" aria-label="物件變換"><button data-transform="translate" class="on">移動</button><button data-transform="rotate">旋轉</button><button data-transform="scale">縮放</button><span></span><button id="duplicate">複製</button><button id="delete">刪除</button></div>
     <div class="canvas-note"><b id="mode-title">選取並組合作品</b><span id="mode-hint">點選物件可修改 · 拖曳空白處旋轉 · 滾輪縮放</span></div>
     <div class="scene-tools"><button id="grid" aria-pressed="false">格線</button><button id="spin" aria-pressed="false">展示旋轉</button><button id="help-toggle" aria-expanded="false">操作提示</button></div>
-    <div id="help" class="help" hidden><strong>你的線，不必停在一個平面。</strong><p>畫一筆後轉動視角，再畫下一筆。切到「改路徑」，拖動白色節點，把線拉進立體空間。</p><p>選取物件後可用座標軸移動、旋轉與縮放。右鍵拖曳隨時能轉動視角。</p><p>快捷鍵：B 畫筆 · V 選取 · E 路徑 · Delete 刪除 · Ctrl+Z 復原</p></div>
+    <div id="help" class="help" hidden><strong>在立體空間畫線</strong><p>畫一筆後轉動視角，再畫下一筆。切到「改路徑」，拖動白色節點，把線拉進立體空間。</p><p>選取物件後可用座標軸移動、旋轉與縮放。右鍵拖曳隨時能轉動視角。</p><p>快捷鍵：B 畫筆 · V 選取 · E 路徑 · Delete 刪除 · Ctrl+Z 復原</p></div>
     <div class="loading" id="loading">正在打開工作室</div>
   </section>
   <aside class="inspector" aria-label="作品調整">
@@ -60,7 +61,7 @@
     <p class="inspector-foot">作品在你的瀏覽器裡製作。儲存專案後，可以回來接著改。</p>
   </aside>
 </main>
-<div class="export-panel" id="export-panel" hidden><h2>帶走你的作品</h2><label>圖片尺寸<select id="export-size"><option value="square">正方形 · 2048 × 2048</option><option value="poster">直式 · 1600 × 2000</option><option value="wide">橫式 · 2400 × 1600</option></select></label><label class="check"><input id="transparent" type="checkbox">透明背景</label><button class="primary" id="png">下載 PNG 圖片</button><button id="glb">下載 GLB 立體模型</button><button id="save-project">儲存可編輯專案</button><p>PNG 是渲染圖片；GLB 保留幾何與材質；專案檔保留路徑與調整設定。</p></div>
+<div class="export-panel" id="export-panel" hidden><h2>選擇匯出格式</h2><label>圖片尺寸<select id="export-size"><option value="square">正方形 · 2048 × 2048</option><option value="poster">直式 · 1600 × 2000</option><option value="wide">橫式 · 2400 × 1600</option></select></label><label class="check"><input id="transparent" type="checkbox">透明背景</label><button class="primary" id="png">下載 PNG 圖片</button><button id="glb">下載 GLB 立體模型</button><button id="save-project">儲存可編輯專案</button><p>PNG 是渲染圖片；GLB 保留幾何與材質；專案檔保留路徑與調整設定。</p></div>
 <div class="toast" id="status" role="status" aria-live="polite"></div>
 <script src="../shared/media.js"></script>
 <script type="module">import('./app.js').catch(error=>{console.error(error);const el=document.getElementById('loading');el.textContent='工作室無法載入。請確認網路與 WebGL 後重新整理。';el.classList.add('error');});</script>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>音階格子 — 點格子就會變成音樂</title>
-<meta name="description" content="點亮格子，它就會自己變成一段好聽的旋律。不用懂音樂。">
+<title>音階格子｜怪怪網頁工具箱</title>
+<meta name="description" content="在十六拍格子上排旋律，換音色和音階，存成可分享的連結。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -30,11 +30,12 @@
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #b9bdff; color: #0b0b14; padding: 8px 16px; border-radius: 99px; opacity: 0; transition: .3s; }
   .toast.show { opacity: 1; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="tone">
 <div class="start" id="start"><div><b>▶</b>點一下開始（瀏覽器規定要先點才能出聲音）</div></div>
 <div class="app">
-  <div class="top"><h1>🎹 音階格子</h1><span>隨便點，怎麼點都好聽</span><a href="../">← 所有工具</a></div>
+  <div class="top"><h1>🎹 音階格子</h1><span>點亮格子編一段旋律，再換音色或分享。</span><a href="../" class="tool-return">全部工具</a></div>
   <div id="grid"></div>
   <div class="bar">
     <button id="play" class="on">⏸ 暫停</button>

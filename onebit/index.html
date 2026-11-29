@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>onebit 一位元 — 抖色實驗室</title>
-<meta name="description" content="把照片、影片或攝影機畫面變成顆粒感的 1-bit 抖色點陣圖。支援 Floyd–Steinberg、Atkinson、Bayer 等演算法。">
+<title>onebit 一位元｜怪怪網頁工具箱</title>
+<meta name="description" content="試不同抖色演算法和色票，把影像轉成有顆粒感的點陣圖。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>▦</text></svg>">
 <style>
   :root { --ink: #111; --paper: #f2f0ea; --line: #111; }
@@ -52,11 +52,12 @@
   .meta { position: absolute; left: 16px; bottom: 12px; opacity: .6; }
   @media (max-width: 800px) { .app { grid-template-columns: 1fr; height: auto; } .panel { border-right: 0; } main { min-height: 70vh; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="onebit">
 <div class="app">
   <div class="panel">
-    <div class="brand"><h1>onebit</h1><a href="../">所有工具 ↗</a></div>
+    <div class="brand"><h1>onebit 一位元</h1><a href="../" class="tool-return">全部工具</a></div>
 
     <div class="group">
       <h2>演算法</h2>
@@ -100,7 +101,7 @@
     </div>
 
     <div class="buttons">
-      <label class="b dark wide" for="file">開啟圖片／影片</label>
+      <label class="b dark wide" for="file">開啟圖片或影片</label>
       <input type="file" id="file" accept="image/*,video/*">
       <button class="b" id="cam">攝影機</button>
       <button class="b" id="sample">範例圖</button>

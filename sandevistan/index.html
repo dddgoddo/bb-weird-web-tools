@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>斯安威斯坦 — 皺眉就啟動殘影</title>
-<meta name="description" content="對著鏡頭皺眉，啟動電馭叛客風的彩色殘影。畫面只在你的裝置上處理。">
+<title>斯安威斯坦｜怪怪網頁工具箱</title>
+<meta name="description" content="用皺眉或空白鍵觸發彩色殘影，可搭配鏡頭或上傳影片。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 <style>
   :root { --bg: #07110d; --ink: #d8ffe9; --accent: #00c46a; --panel: #0d1c16; }
@@ -35,18 +35,19 @@
     canvas#c { max-height: 70vh; }
   }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="sandevistan">
 <div class="app">
   <aside>
-    <a class="back" href="../">← 所有工具</a>
+    <a class="tool-return back" href="../">全部工具</a>
     <h1>⚡ 斯安威斯坦</h1>
     <div class="row">
       <button class="main" id="cam">📷 開攝影機</button>
       <button id="upload">📁 上傳影片</button>
       <input type="file" id="file" accept="video/*" hidden>
     </div>
-    <p class="note" id="status">現在是示範畫面。開攝影機後，皺眉就能啟動。</p>
+    <p class="note" id="status">先用空白鍵試殘影。開啟攝影機後，也能皺眉觸發。</p>
     <label><span>皺眉程度 <b id="frownV">—</b></span><div class="meter"><i id="level"></i><b id="mark"></b></div></label>
     <label><span>啟動門檻 <b id="thV"></b></span><input type="range" id="th" min="5" max="80" value="35"></label>
     <label><span>殘影數量 <b id="countV"></b></span><input type="range" id="count" min="4" max="24" value="14"></label>

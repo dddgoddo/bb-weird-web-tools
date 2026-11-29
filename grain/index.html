@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>顆粒漸層 — 會流動的顆粒感漸層產生器</title>
-<meta name="description" content="做出有顆粒質感、會慢慢流動的漸層背景，下載 PNG、影片或複製 CSS。">
+<title>顆粒漸層｜怪怪網頁工具箱</title>
+<meta name="description" content="調出有顆粒的動態漸層，匯出 PNG、影片或複製 CSS。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌈</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -34,12 +34,13 @@
   .toast.show { opacity: 1; }
   @media (max-width: 700px) { .panel { top: auto; left: 12px; right: 12px; width: auto; height: 50vh; } body.framed #out { inset: 0; width: 100vw; height: 50vh; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="grain">
 <canvas id="out"></canvas>
 <div class="panel">
-  <h1>顆粒漸層 <a href="../">← 所有工具</a></h1>
-  <div><div class="lab">配色靈感</div><div class="presets" id="presets"></div></div>
+  <h1>顆粒漸層 <a href="../" class="tool-return">全部工具</a></h1>
+  <div><div class="lab">搭配色票</div><div class="presets" id="presets"></div></div>
   <div><div class="lab">自訂顏色</div><div class="cols" id="cols"></div></div>
   <div class="r"><span>柔和度</span><input type="range" id="soft" min="2" max="24" value="10"><output></output></div>
   <div class="r"><span>顆粒</span><input type="range" id="grain" min="0" max="100" value="38"><output></output></div>
@@ -53,7 +54,7 @@
   </div></div>
   <div class="btns">
     <button class="btn main" id="png">下載 PNG</button>
-    <button class="btn" id="shuffle">🎲 換個樣子</button>
+    <button class="btn" id="shuffle">隨機配色</button>
     <button class="btn" id="css">複製 CSS</button>
     <button class="btn" id="rec">● 錄影片</button>
     <button class="btn" id="hide">隱藏面板</button>

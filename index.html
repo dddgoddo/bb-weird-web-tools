@@ -3,154 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>怪怪網頁工具箱</title>
-<meta name="description" content="四十個免費又有點怪的瀏覽器小工具：動態網頁展演、潮汐公路、線形 3D 創作、照片特效與設計生成器。">
-<meta property="og:title" content="怪怪網頁工具箱">
-<meta property="og:description" content="四十個免費又有點怪的瀏覽器小工具。逛動態網頁、沿著海岸騎行，或畫出自己的立體作品。不用安裝、不用註冊。">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✺</text></svg>">
-<style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: #f3efe6; color: #141414; font: 15px/1.6 "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 24px 80px; }
-  h1 { font-size: clamp(48px, 9vw, 112px); line-height: 1; letter-spacing: -0.03em; margin: 0 0 18px; font-weight: 900; }
-  h1 em { font-style: normal; display: inline-block; transform: rotate(-4deg); background: #141414; color: #f3efe6; padding: 0 .14em; border-radius: .08em; }
-  .lede { max-width: 560px; font-size: 18px; color: #444; margin: 0 0 40px; }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .filters button { border: 2px solid #141414; background: none; border-radius: 99px; padding: 5px 14px; font: inherit; cursor: pointer; }
-  .filters button.on { background: #141414; color: #f3efe6; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  a.card { position: relative; display: block; border: 2px solid #141414; border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none; background: #fff; transition: transform .15s, box-shadow .15s; }
-  a.card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 #141414; }
-  a.card.hidden { display: none; }
-  a.card.big { grid-column: span 1; }
-  @media (min-width: 961px) { a.card.big canvas { height: 240px; } }
-  .card canvas { display: block; width: 100%; height: 200px; border-bottom: 2px solid #141414; }
-  .card .txt { padding: 14px 16px 16px; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
-  .card h2 { margin: 0; font-size: 22px; }
-  .card h2 small { font-size: 12px; color: #999; font-weight: 500; margin-left: 6px; }
-  .card p { margin: 2px 0 0; color: #555; font-size: 14px; }
-  .card .go { font-size: 22px; }
-  .new { position: absolute; top: 12px; left: 12px; background: #ff4b1f; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; border: 2px solid #141414; }
-  footer { margin-top: 48px; color: #777; font-size: 13px; }
-  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
-</style>
+<meta name="theme-color" content="#f5f5ef">
+<title>怪怪網頁工具箱｜瀏覽器創作實驗室</title>
+<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 40 個免費工具。">
+<meta property="og:title" content="怪怪網頁工具箱｜瀏覽器創作實驗室">
+<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 40 個免費工具和互動作品。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232539d9'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='white'%3E✳%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="shared/home.css">
+<script src="shared/hero-art.js" defer></script>
 </head>
-<body>
-<div class="wrap">
-  <h1>怪怪網頁<br><em>工具箱</em></h1>
-  <p class="lede">四十個可以創作、也可以亂玩的瀏覽器小工具。疊一棟水豚大樓、躲主管的需求，或畫一件立體作品。免費、不用註冊，影像都在你的裝置上處理。</p>
-
-  <div class="filters" id="filters">
-    <button data-f="all" class="on">全部</button>
-    <button data-f="game">小遊戲</button>
-    <button data-f="3d">🧊 3D</button>
-    <button data-f="student">🎓 設計系必備</button>
-    <button data-f="photo">照片／影片</button>
-    <button data-f="draw">畫畫</button>
-    <button data-f="design">設計素材</button>
-    <button data-f="toy">互動玩具</button>
-    <button data-f="gen">沒用生成器</button>
-  </div>
-
-  <div class="grid">
-    <a class="card" data-cat="game toy" href="officepanic/"><span class="new">NEW · 遊戲</span><canvas data-demo="officepanic"></canvas>
-      <div class="txt"><div><h2>上班閃避王</h2><p>躲開「再改一下」，喝咖啡續命，活著下班</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="game toy" href="capystack/"><span class="new">NEW · 遊戲</span><canvas data-demo="capystack"></canvas>
-      <div class="txt"><div><h2>卡皮疊疊樂</h2><p>疊二十層水豚，牠們穩定，你的手不一定</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="game toy" href="pigeonrush/"><span class="new">NEW · 遊戲</span><canvas data-demo="pigeonrush"></canvas>
-      <div class="txt"><div><h2>鴿子放鳥快遞</h2><p>三線閃避送包裹，緊急時刻先放鳥</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d draw student design" href="formlab/"><span class="new">NEW · 自由創作</span><canvas data-demo="formlab"></canvas>
-      <div class="txt"><div><h2>線形工作室</h2><p>畫出立體曲線、修改路徑與組合物件，帶走你的 3D 作品</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="toy design photo" href="scrollstage/"><span class="new">NEW</span><canvas data-demo="scrollstage"></canvas>
-      <div class="txt"><div><h2>捲動劇場</h2><p>把滾輪變成電影推桿，穿過你的作品</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d toy design" href="heroform/"><span class="new">NEW · 3D</span><canvas data-demo="heroform"></canvas>
-      <div class="txt"><div><h2>主視覺雕塑</h2><p>讓金屬花瓣、環結與泡泡，替首頁說話</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="photo student design toy" href="folioorbit/"><span class="new">NEW</span><canvas data-demo="folioorbit"></canvas>
-      <div class="txt"><div><h2>作品環遊</h2><p>把作品集排成軌道，拖曳轉動、點選近看</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d toy" href="cityplay/"><span class="new">NEW · 3D</span><canvas data-demo="cityplay"></canvas>
-      <div class="txt"><div><h2>城市漫遊</h2><p>種一座口袋城市，沿著街道隨便走走</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d toy" href="tideroad/"><canvas data-demo="tideroad"></canvas>
-      <div class="txt"><div><h2>潮汐公路</h2><p>沿著海岸騎行，環視燈塔、浪潮和晚霞</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="design toy" href="designshowcase/index.html"><canvas data-demo="designshowcase"></canvas>
-      <div class="txt"><div><h2>動態網頁展演</h2><p>兌換路徑、概念跑車與街頭捲餅的互動頁</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d toy" href="ferrofluid/"><span class="new">NEW · 3D</span><canvas data-demo="ferrofluid"></canvas>
-      <div class="txt"><div><h2>磁流體實驗室</h2><p>把游標當磁鐵，讓液態金屬長出尖刺</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d toy" href="pocketgalaxy/"><span class="new">NEW · 3D</span><canvas data-demo="pocketgalaxy"></canvas>
-      <div class="txt"><div><h2>口袋星系</h2><p>移動引力，讓一整座星系跟著你流動</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d toy student design" href="softposter/"><span class="new">NEW · 3D</span><canvas data-demo="softposter"></canvas>
-      <div class="txt"><div><h2>彈性海報</h2><p>抓住、拉扯、放手，讓你的作品保持柔軟</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d toy" href="portalride/"><span class="new">NEW · 3D</span><canvas data-demo="portalride"></canvas>
-      <div class="txt"><div><h2>無限穿越</h2><p>在霓虹與鉻金屬之間，穿過下一道門</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d photo toy" href="voxelmirror/"><span class="new">NEW · 鏡頭</span><canvas data-demo="voxelmirror"></canvas>
-      <div class="txt"><div><h2>體素鏡子</h2><p>把鏡頭變成立體積木，轉個角度看自己</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d photo toy" href="timesculpture/"><span class="new">NEW · 鏡頭</span><canvas data-demo="timesculpture"></canvas>
-      <div class="txt"><div><h2>時間切片</h2><p>把揮手的那一瞬間，留成一座時間雕塑</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="toy design" href="absurd-museum/"><canvas data-demo="absurdMuseum"></canvas>
-      <div class="txt"><div><h2>荒謬產品博物館</h2><p>試用六件為小事大費周章的發明</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="photo toy" href="sandevistan/"><span class="new">NEW</span><canvas data-demo="sandevistan"></canvas>
-      <div class="txt"><div><h2>斯安威斯坦</h2><p>對鏡頭皺眉，身後噴出彩虹殘影</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d student design" href="mockup/"><span class="new">NEW · 3D</span><canvas data-demo="mockup"></canvas>
-      <div class="txt"><div><h2>樣機工作室</h2><p>上傳作品，套到海報、書、手機、包裝、馬克杯的 3D Mockup</p></div><span class="go">↗</span></div></a>
-    <a class="card big" data-cat="3d student" href="gallery/"><span class="new">NEW · 3D</span><canvas data-demo="gallery"></canvas>
-      <div class="txt"><div><h2>作品集展廳</h2><p>把作品掛進一座可以走進去逛的 3D 美術館</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d student design" href="type3d/"><span class="new">NEW · 3D</span><canvas data-demo="type3d"></canvas>
-      <div class="txt"><div><h2>立體字</h2><p>中英文都能用的 3D 文字產生器</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d student design" href="palette3d/"><span class="new">NEW · 3D</span><canvas data-demo="palette3d"></canvas>
-      <div class="txt"><div><h2>配色宇宙</h2><p>3D 色彩空間配色＋對比檢查＋色盲模擬</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d student design" href="head/"><span class="new">NEW · 3D</span><canvas data-demo="head"></canvas>
-      <div class="txt"><div><h2>3D 頭像主視覺</h2><p>鉻金屬、抖色、粒子爆散的網站首頁模板</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="3d toy" href="jellyisle/"><span class="new">NEW · 3D</span><canvas data-demo="jellyisle"></canvas>
-      <div class="txt"><div><h2>果凍小島</h2><p>封在果凍裡的小島，會晃、會起漣漪</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="photo" href="fxbox/"><canvas data-demo="fx"></canvas>
-      <div class="txt"><div><h2>fxbox<small>特效盒</small></h2><p>照片與影片的特效遊樂場</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="photo student" href="onebit/"><canvas data-demo="dither"></canvas>
-      <div class="txt"><div><h2>onebit<small>一位元</small></h2><p>把照片變成顆粒感的抖色點陣圖</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="photo" href="glyph/"><canvas data-demo="ascii"></canvas>
-      <div class="txt"><div><h2>glyph<small>字元畫</small></h2><p>圖片和影片變成 ASCII 字元藝術</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="draw" href="blobby/"><canvas data-demo="blob"></canvas>
-      <div class="txt"><div><h2>blobby<small>泡泡素描</small></h2><p>畫出會呼吸的怪怪有機形狀</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="draw" href="sand/"><canvas data-demo="sand"></canvas>
-      <div class="txt"><div><h2>沙畫</h2><p>倒沙、倒水、種花，堆出一片風景</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="draw" href="silk/"><canvas data-demo="silk"></canvas>
-      <div class="txt"><div><h2>絲光</h2><p>隨手一畫就變成對稱的發光絲線</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="design student" href="warp/"><canvas data-demo="warp"></canvas>
-      <div class="txt"><div><h2>扭字</h2><p>把文字扭曲、融化成怪怪海報</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="design student" href="grain/"><canvas data-demo="grain"></canvas>
-      <div class="txt"><div><h2>顆粒漸層</h2><p>會流動的顆粒感漸層背景</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="design student" href="pattern/"><canvas data-demo="pattern"></canvas>
-      <div class="txt"><div><h2>磚紋</h2><p>隨機磁磚拼出迷宮與幾何圖案</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="design student" href="contour/"><canvas data-demo="contour"></canvas>
-      <div class="txt"><div><h2>等高線印刷所</h2><p>把虛構地形印成海報底紋</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="toy" href="bubble/"><canvas data-demo="bubble"></canvas>
-      <div class="txt"><div><h2>泡泡紙</h2><p>捏不完的氣泡紙，有聲音</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="toy" href="tone/"><canvas data-demo="tone"></canvas>
-      <div class="txt"><div><h2>音階格子</h2><p>隨便點格子，就會變成好聽的音樂</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="toy" href="jelly/"><canvas data-demo="jelly"></canvas>
-      <div class="txt"><div><h2>果凍字</h2><p>可以戳、可以丟的 Q 彈文字</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="gen" href="monster/"><canvas data-demo="monster"></canvas>
-      <div class="txt"><div><h2>名字怪獸</h2><p>你的名字會變成哪隻像素怪獸？</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="gen" href="excuse/"><canvas data-demo="excuse"></canvas>
-      <div class="txt"><div><h2>藉口產生器</h2><p>遲到、已讀不回，永遠不缺理由</p></div><span class="go">↗</span></div></a>
-    <a class="card" data-cat="gen" href="fortune/"><canvas data-demo="fortune"></canvas>
-      <div class="txt"><div><h2>今日籤</h2><p>搖一支完全不準的籤</p></div><span class="go">↗</span></div></a>
-  </div>
-
-  <footer>做好玩的 · 你在這裡打開的東西都不會離開你的瀏覽器</footer>
-</div>
-
+<body id="top">
+<a class="skip" href="#tools">跳到工具列表</a>
+<header class="masthead wrap">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true">✳</span>怪怪網頁工具箱</a>
+  <nav aria-label="主導覽">
+    <a class="nav-link" href="#tools">瀏覽工具</a>
+    <a class="nav-link" href="designshowcase/">互動展演</a>
+    <button type="button" class="button button--outline" id="surprise" hidden>隨機玩一個</button>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <p class="kicker">瀏覽器創作實驗室</p>
+      <h1 id="home-title">怪怪網頁<span>工具箱</span></h1>
+      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。40 個免費工具和互動實驗，打開就能玩。</p>
+      <div class="hero-actions">
+        <a class="button button--primary" href="#tools">探索全部工具</a>
+        <a class="button button--outline" href="designshowcase/">看互動展演</a>
+      </div>
+    </div>
+    <a class="feature" href="formlab/">
+      <div class="feature-top"><span>精選工具</span><span>3D 曲線創作</span></div>
+      <div class="feature-art"><canvas id="feature-art" aria-hidden="true"></canvas></div>
+      <div class="feature-bottom"><div><strong>線形工作室</strong><small>把一筆曲線變成立體作品</small></div><span class="card-open" aria-hidden="true">開始創作</span></div>
+    </a>
+  </section>
+  <section class="collection" id="tools" tabindex="-1" aria-labelledby="collection-title">
+    <div class="collection-heading">
+      <h2 id="collection-title">探索工具</h2>
+      <label class="search" id="search-field" hidden><span class="search-icon" aria-hidden="true"></span><span class="sr-only">搜尋工具</span><input id="search" type="search" placeholder="搜尋工具、效果或關鍵字" autocomplete="off"></label>
+    </div>
+    <div class="toolbar" id="toolbar" hidden>
+      <div class="filters" id="filters" role="group" aria-label="工具分類">
+        <button type="button" data-f="all" aria-pressed="true">全部</button>
+        <button type="button" data-f="game" aria-pressed="false">小遊戲</button>
+        <button type="button" data-f="3d" aria-pressed="false">3D</button>
+        <button type="button" data-f="student" aria-pressed="false">設計工作流</button>
+        <button type="button" data-f="photo" aria-pressed="false">照片／影片</button>
+        <button type="button" data-f="draw" aria-pressed="false">繪圖</button>
+        <button type="button" data-f="design" aria-pressed="false">設計素材</button>
+        <button type="button" data-f="toy" aria-pressed="false">互動玩具</button>
+        <button type="button" data-f="gen" aria-pressed="false">趣味生成</button>
+      </div>
+      <p class="count" id="result-count" role="status">40 個工具</p>
+    </div>
+    <div class="grid">
+      <a class="card" data-cat="3d draw student design" href="formlab/">
+        <canvas data-demo="formlab" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 創作</span><h3>線形工作室</h3><p>畫出立體曲線，拖動節點捏出形狀，再匯出 PNG、GLB 或專案。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="officepanic/">
+        <canvas data-demo="officepanic" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>上班閃避王</h3><p>躲開飛來的臨時需求，撿咖啡補血，撐到六十秒後下班。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d student design" href="mockup/">
+        <canvas data-demo="mockup" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 創作</span><h3>樣機工作室</h3><p>把設計套進海報、包裝盒或手機等 3D 樣機，調好打光再匯出。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="capystack/">
+        <canvas data-demo="capystack" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>卡皮疊疊樂</h3><p>抓準時機放下水豚。對得越準，越容易疊到二十層。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="toy design photo" href="scrollstage/">
+        <canvas data-demo="scrollstage" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動敘事</span><h3>捲動劇場</h3><p>放進自己的圖片，用捲動控制三幕故事的景深和節奏。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="pigeonrush/">
+        <canvas data-demo="pigeonrush" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>鴿子放鳥快遞</h3><p>在三條路線之間換道，閃過貓和交通錐，趕在時間內送完包裹。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy" href="tideroad/">
+        <canvas data-demo="tideroad" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 探索</span><h3>潮汐公路</h3><p>騎機車沿海前進，自由轉向與環視，感受日光、夕照與夜色。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="design toy" href="designshowcase/index.html">
+        <canvas data-demo="designshowcase" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動展覽</span><h3>動態網頁展演</h3><p>試算代幣兌換、拆看概念車的輪廓，或點一份街頭捲餅。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy design" href="heroform/">
+        <canvas data-demo="heroform" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 創作</span><h3>主視覺雕塑</h3><p>挑一種形狀和材質，轉到喜歡的角度，存成首頁主視覺。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="photo student design toy" href="folioorbit/">
+        <canvas data-demo="folioorbit" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">作品展示</span><h3>作品環遊</h3><p>把圖片排成環形或扇形作品集，拖曳轉動，點選看大圖。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy" href="cityplay/">
+        <canvas data-demo="cityplay" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 探索</span><h3>城市漫遊</h3><p>生成一座虛構城市，沿街散步、跟著車走，或從空中找地標。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy" href="ferrofluid/">
+        <canvas data-demo="ferrofluid" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 互動</span><h3>磁流體實驗室</h3><p>用游標吸起金屬尖刺，也可以固定磁場，觀察形狀如何變化。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy" href="pocketgalaxy/">
+        <canvas data-demo="pocketgalaxy" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 互動</span><h3>口袋星系</h3><p>移動引力中心、調整星系旋臂，或讓星塵瞬間爆開。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy student design" href="softposter/">
+        <canvas data-demo="softposter" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 創作</span><h3>彈性海報</h3><p>把自己的圖掛上布面，拉一下、吹點風，看看海報怎麼動。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy" href="portalride/">
+        <canvas data-demo="portalride" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 探索</span><h3>無限穿越</h3><p>在發光隧道裡轉向、加速，讓一道光波追過每扇門。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d photo toy" href="voxelmirror/">
+        <canvas data-demo="voxelmirror" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">影像處理</span><h3>體素鏡子</h3><p>用範例、鏡頭或自己的影像，做出可以旋轉觀看的方塊浮雕。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d photo toy" href="timesculpture/">
+        <canvas data-demo="timesculpture" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">影像處理</span><h3>時間切片</h3><p>把一段動作的影格堆成立體雕塑，凍結後轉個角度看。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="toy design" href="absurd-museum/">
+        <canvas data-demo="absurdMuseum" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動展覽</span><h3>荒謬產品博物館</h3><p>六件為日常小事做的虛構發明，可以看機構、試用和收藏。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="photo toy" href="sandevistan/">
+        <canvas data-demo="sandevistan" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">影像特效</span><h3>斯安威斯坦</h3><p>用皺眉或空白鍵觸發彩色殘影，可搭配鏡頭或上傳影片。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d student" href="gallery/">
+        <canvas data-demo="gallery" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">作品展示</span><h3>作品集展廳</h3><p>把作品掛到立體展廳，在展牆間移動，點選畫作看細節。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d student design" href="type3d/">
+        <canvas data-demo="type3d" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 創作</span><h3>立體字</h3><p>替中英文文字加上厚度、扭轉或波浪，存成透明 PNG 或影片。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d student design" href="palette3d/">
+        <canvas data-demo="palette3d" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">設計素材</span><h3>配色宇宙</h3><p>在立體色彩空間挑配色，檢查文字對比並模擬色覺差異。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d student design" href="head/">
+        <canvas data-demo="head" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 創作</span><h3>3D 頭像主視覺</h3><p>在鉻金屬、抖色和粒子效果間切換，也能換成自己的 GLB。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy" href="jellyisle/">
+        <canvas data-demo="jellyisle" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 玩具</span><h3>果凍小島</h3><p>拖一拖果凍、餵魚、按汽笛，或等小島換上夜色。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="photo" href="fxbox/">
+        <canvas data-demo="fx" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">影像特效</span><h3>fxbox 特效盒</h3><p>用漸層映射、網點、像素排序等效果改造照片或影片。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="photo student" href="onebit/">
+        <canvas data-demo="dither" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">影像特效</span><h3>onebit 一位元</h3><p>試不同抖色演算法和色票，把影像轉成有顆粒感的點陣圖。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="photo" href="glyph/">
+        <canvas data-demo="ascii" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">影像特效</span><h3>glyph 字元畫</h3><p>用字元、方塊、短線或字雨重畫影像，也能複製成純文字。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="draw" href="blobby/">
+        <canvas data-demo="blob" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">繪圖</span><h3>blobby 泡泡素描</h3><p>畫幾筆會晃動的泡泡形狀，存成圖片、向量圖或動畫。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="draw" href="sand/">
+        <canvas data-demo="sand" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">繪圖</span><h3>沙畫</h3><p>倒沙、引水、種花，看不同材料在畫布上堆疊和流動。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="draw" href="silk/">
+        <canvas data-demo="silk" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">繪圖</span><h3>絲光</h3><p>用對稱和鏡像畫出發光絲線，讓筆跡在畫布上慢慢消散。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="design student" href="warp/">
+        <canvas data-demo="warp" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">設計素材</span><h3>扭字</h3><p>把文字扭成波浪、漩渦或融化效果，搭配海報及限動尺寸。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="design student" href="grain/">
+        <canvas data-demo="grain" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">設計素材</span><h3>顆粒漸層</h3><p>調出有顆粒的動態漸層，匯出 PNG、影片或複製 CSS。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="design student" href="pattern/">
+        <canvas data-demo="pattern" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">設計素材</span><h3>磚紋</h3><p>挑一種磁磚樣式，點格子轉出新花樣，存成 SVG 或 PNG。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="design student" href="contour/">
+        <canvas data-demo="contour" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">設計素材</span><h3>等高線印刷所</h3><p>用種子生成虛構山脈，控制線條和色彩，做出可列印底紋。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="toy" href="bubble/">
+        <canvas data-demo="bubble" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動玩具</span><h3>泡泡紙</h3><p>按破氣泡紙做連擊，順便找找藏在裡面的金色泡泡。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="toy" href="tone/">
+        <canvas data-demo="tone" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">聲音玩具</span><h3>音階格子</h3><p>在十六拍格子上排旋律，換音色和音階，存成可分享的連結。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="toy" href="jelly/">
+        <canvas data-demo="jelly" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動玩具</span><h3>果凍字</h3><p>輸入文字，抓住它甩一甩，打開重力看它怎麼掉。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="gen" href="monster/">
+        <canvas data-demo="monster" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">趣味生成</span><h3>名字怪獸</h3><p>輸入名字召喚專屬像素怪獸，看看牠的能力值並下載卡片。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="gen" href="excuse/">
+        <canvas data-demo="excuse" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">趣味生成</span><h3>藉口產生器</h3><p>挑個情境、調整離譜程度，看看今天能找出什麼理由。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="gen" href="fortune/">
+        <canvas data-demo="fortune" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">趣味生成</span><h3>今日籤</h3><p>搖支籤，看看今天的宜忌和幸運物，再把籤詩存成圖片。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+    </div>
+    <div class="empty" id="empty" hidden><p>這裡找不到符合的工具，試試其他關鍵字或分類。</p><button type="button" class="button button--outline" id="reset-search">清除搜尋及分類</button></div>
+  </section>
+</main>
+<footer class="footer wrap">
+  <p>怪怪網頁工具箱 · 影像在你的裝置上處理。</p>
+  <a href="#top">回到頁首</a>
+</footer>
 <script>
-document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('a.card').forEach(c => c.classList.toggle('hidden', b.dataset.f !== 'all' && !c.dataset.cat.split(' ').includes(b.dataset.f)));
-  dispatchEvent(new Event('resize'));
-});
+(() => {
+  const buttons = [...document.querySelectorAll('#filters button')];
+  const cards = [...document.querySelectorAll('.card')];
+  const search = document.querySelector('#search');
+  const empty = document.querySelector('#empty');
+  const counter = document.querySelector('#result-count');
+  const surprise = document.querySelector('#surprise');
+  const normalize = text => text.normalize('NFKC').toLowerCase();
+  const catalog = cards.map(card => ({
+    card,
+    categories: card.dataset.cat.split(' '),
+    text: normalize(card.textContent + ' ' + card.getAttribute('href') + ' ' +
+      buttons.filter(button => card.dataset.cat.split(' ').includes(button.dataset.f)).map(button => button.textContent).join(' ')),
+  }));
+  let selected = 'all';
 
-/* animated previews on each card */
+  function update() {
+    const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    let count = 0;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.f === selected)));
+    for (const item of catalog) {
+      const matches = (selected === 'all' || item.categories.includes(selected)) && words.every(word => item.text.includes(word));
+      item.card.hidden = !matches;
+      if (matches) count++;
+    }
+    counter.textContent = `${count} 個工具`;
+    empty.hidden = count > 0;
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => { selected = button.dataset.f; update(); }));
+  search.addEventListener('input', update);
+  document.querySelector('#reset-search').addEventListener('click', () => {
+    search.value = '';
+    selected = 'all';
+    update();
+    search.focus();
+  });
+  surprise.addEventListener('click', () => {
+    location.href = cards[Math.floor(Math.random() * cards.length)].href;
+  });
+  for (const id of ['toolbar', 'search-field', 'surprise']) document.getElementById(id).hidden = false;
+})();
+
+/* Animated previews retain the individual tools’ visual styles. */
 (() => {
   const demos = [...document.querySelectorAll('canvas[data-demo]')];
-  const fit = c => { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d); };
-  demos.forEach(fit); addEventListener('resize', () => demos.forEach(fit));
+  const active = new Set();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  let last = 0;
+  function paint(canvas, time) {
+    if (canvas.width && canvas.height) draw[canvas.dataset.demo](canvas.getContext('2d'), canvas.width, canvas.height, time);
+  }
 
   const sandCols = {};
   const draw = {
@@ -460,11 +590,40 @@ document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
       [['#e2574c', -.2], ['#3f7fd6', .15], ['#ffd84a', .3]].forEach(([c, o]) => { g.fillStyle = c; g.fillRect(cx + sk + o * s * 1.4, cy - s * .55, s * .16, s * .18); });
     },
   };
-  (function loop(now) {
-    const t = now / 1000;
-    demos.forEach(c => { if (c.offsetParent) draw[c.dataset.demo](c.getContext('2d'), c.width, c.height, t); });
-    requestAnimationFrame(loop);
-  })(0);
+  function animate(now) {
+    frame = 0;
+    if (!active.size || motion.matches || document.hidden) return;
+    if (now - last >= 42) {
+      for (const canvas of active) paint(canvas, now / 1000);
+      last = now;
+    }
+    frame = requestAnimationFrame(animate);
+  }
+  function resume() {
+    if (!frame && active.size && !motion.matches && !document.hidden) frame = requestAnimationFrame(animate);
+  }
+  const viewport = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) active.add(target);
+      else active.delete(target);
+    }
+    resume();
+  });
+  const size = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      if (!contentRect.width || !contentRect.height) continue;
+      const ratio = Math.min(1.5, devicePixelRatio || 1);
+      target.width = Math.round(contentRect.width * ratio);
+      target.height = Math.round(contentRect.height * ratio);
+      paint(target, 3);
+    }
+  });
+  demos.forEach(canvas => { viewport.observe(canvas); size.observe(canvas); });
+  motion.addEventListener('change', () => {
+    if (motion.matches) demos.forEach(canvas => { if (canvas.offsetWidth) paint(canvas, 3); });
+    else resume();
+  });
+  document.addEventListener('visibilitychange', resume);
 })();
 </script>
 <script src="shared/stats.js" defer></script>

@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>城市漫遊 — 在口袋城市裡，隨便走走</title>
-<meta name="description" content="可旋轉、縮放與沿街漫遊的虛構 3D 地圖。探索六個地標、生成新街區、切換日夜並存成 PNG，無需定位或金鑰。">
+<title>城市漫遊｜怪怪網頁工具箱</title>
+<meta name="description" content="生成一座虛構城市，沿街散步、跟著車走，或從空中找地標。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏙️</text></svg>">
 <style>
 :root{--bg:#dce9df;--ink:#20372f;--accent:#dc5d3e;--panel:#f7fbf5ed}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}canvas{display:block;touch-action:none}.top{position:fixed;left:26px;right:26px;top:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;pointer-events:none;z-index:3}.top h1{font-size:24px;letter-spacing:-1px;margin:0}.top p{font-size:14px;margin:2px 0 0;color:#49675a}.back{pointer-events:auto;background:var(--panel);border:1px solid #20372f30;padding:9px 16px;border-radius:30px;font-size:14px;text-decoration:none;color:var(--ink)}.ui{position:fixed;left:24px;bottom:24px;width:270px;background:var(--panel);backdrop-filter:blur(15px);border:1px solid #20372f25;border-radius:16px;padding:16px;max-height:66svh;overflow:auto;z-index:3}.ui summary{cursor:pointer;font-weight:700}.controls{display:grid;gap:13px;margin-top:16px}label{display:flex;flex-direction:column;gap:6px;font-size:14px}label span{display:flex;justify-content:space-between}input,select,button{font:inherit}select{width:100%;background:#fff;color:var(--ink);border:1px solid #20372f40;border-radius:8px;padding:8px}input[type=range]{width:100%;accent-color:var(--accent)}button{padding:10px 12px;border:1px solid #20372f35;background:#fff;color:var(--ink);border-radius:8px;cursor:pointer}button.main{background:var(--accent);color:#fff;border:0;font-weight:700}.row{display:flex;gap:8px}.row>*{flex:1}.place{position:fixed;right:24px;bottom:24px;width:270px;max-width:calc(100vw - 48px);border-radius:16px;padding:20px;background:var(--panel);border:1px solid #20372f25;backdrop-filter:blur(15px);z-index:2}.place .tag{font-size:14px;color:#b84c32;margin:0}.place h2{font-size:30px;margin:6px 0 12px;letter-spacing:-1px}.place p{font-size:14px;margin:0 0 14px;color:#49675a}.place button{width:100%}#status{font-size:14px;line-height:1.7;color:#49675a;margin:0}.loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:32px;background:var(--bg);z-index:2;pointer-events:none}.loading.hidden{display:none}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 @media(max-width:760px){.top{left:18px;right:18px;top:16px}.top h1{font-size:22px}.top p{max-width:20ch}.back{padding:8px 12px;white-space:nowrap}.ui{left:14px;bottom:14px;width:calc(100% - 28px);max-height:47svh}.controls{grid-template-columns:1fr 1fr}.controls label:nth-child(3){grid-column:1/-1}#status{grid-column:1/-1}.place{left:14px;right:14px;bottom:86px;width:auto;max-width:none;padding:14px 16px}.place h2{font-size:23px;margin:2px 0 5px}.place p{margin-bottom:8px}.place .tag{font-size:14px}.place button{padding:8px}body:has(.ui[open]) .place{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="scene" data-experience="cityplay">
 <main id="viewport" aria-label="可拖曳旋轉的虛構城市地圖"></main>
-<header class="top"><div><h1>城市漫遊</h1><p>今天沒有目的地。隨便走走吧。</p></div><a class="back" href="../">← 所有工具</a></header>
+<header class="top"><div><h1>城市漫遊</h1><p>沿街散步、跟車，或從空中找地標。</p></div><a class="tool-return back" href="../">全部工具</a></header>
 <details class="ui" id="settings" open><summary>城市控制室</summary><div class="controls">
 <label>城市樣貌<select id="mode"><option value="day">薄荷日光</option><option value="sunset">杏桃黃昏</option><option value="night">靛藍夜行</option></select></label>
 <label>街區密度<select id="density"><option value="low">慢活小鎮</option><option value="high" selected>熱鬧街區</option></select></label>
@@ -23,7 +24,7 @@
 <label><span>沿街位置 <output id="progressV">0%</output></span><input id="progress" type="range" min="0" max="100" step="0.1" value="0"></label>
 <div class="row"><button class="main" id="walk" aria-pressed="false">開始漫遊</button><button id="view" aria-pressed="false">跟著車走</button></div>
 <div class="row"><button id="random">換座城市</button><button id="png">存城市 PNG</button></div>
-<p id="status" role="status">虛構城市，無須定位。<br>拖曳旋轉、滾輪縮放；點地標建築探索。</p>
+<p id="status" role="status">街區由瀏覽器即時生成。<br>拖曳旋轉、滾輪縮放；點地標建築探索。</p>
 </div></details>
 <article class="place" aria-live="polite"><p class="tag" id="category">今日散步提案</p><h2 id="placeName">城市觀察所</h2><p id="description">找個高處，看街道把日常串在一起。</p><button id="visit">把鏡頭移過去</button></article>
 <div class="loading" id="loading" role="status">正在種下一座城市…</div>

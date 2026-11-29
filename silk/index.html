@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>絲光 — 對稱發光的絲線繪圖</title>
-<meta name="description" content="隨手一畫，就變成對稱、會飄動的發光絲線。">
+<title>絲光｜怪怪網頁工具箱</title>
+<meta name="description" content="用對稱和鏡像畫出發光絲線，讓筆跡在畫布上慢慢消散。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -23,10 +23,11 @@
   .top b { color: #fff; font-size: 18px; letter-spacing: .1em; margin-right: 10px; }
   .hint { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; color: #ffffff40; font-size: 18px; letter-spacing: .2em; transition: opacity 1s; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="silk">
 <canvas id="c"></canvas>
-<div class="top"><span><b>絲光</b>按住拖曳來畫 · 空白鍵清除 · H 隱藏面板</span><a href="../">← 所有工具</a></div>
+<div class="top"><span><b>絲光</b>拖曳畫出絲線 · 空白鍵清除 · H 隱藏控制項</span><a href="../" class="tool-return">全部工具</a></div>
 <div class="hint" id="hint">在任何地方畫一筆</div>
 <div class="hud" id="hud">
   <label>對稱 <input type="range" id="sym" min="1" max="16" value="6"><output id="symO">6</output></label>

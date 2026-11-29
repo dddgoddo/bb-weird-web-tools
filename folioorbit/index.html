@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>作品環遊 — 讓作品集繞著你轉</title>
-<meta name="description" content="把圖片排成環形或扇形互動作品集，拖曳轉動、點選放大，並匯出當前構圖。">
+<title>作品環遊｜怪怪網頁工具箱</title>
+<meta name="description" content="把圖片排成環形或扇形作品集，拖曳轉動，點選看大圖。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎠</text></svg>">
 <style>
 :root{--bg:#dce7f1;--ink:#182a40;--accent:#3258e8;--panel:#f5f8fb}*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}.app{display:grid;grid-template-columns:260px 1fr;min-height:100svh}aside{padding:30px 22px;background:var(--panel);border-right:1px solid #182a4022;display:flex;flex-direction:column;gap:20px;overflow:auto}h1{font-size:24px;margin:18px 0 0;letter-spacing:-1px}p{margin:0;font-size:14px;color:#586b7f}.back{position:fixed;right:20px;top:18px;z-index:5;border:1px solid #182a4030;padding:9px 16px;border-radius:30px;background:#f5f8fbe8;color:var(--ink);font-size:14px;text-decoration:none}label{display:flex;flex-direction:column;gap:8px;font-size:14px}label span{display:flex;justify-content:space-between}input,button,select{font:inherit}input[type=range]{accent-color:var(--accent);width:100%}input[type=text],select{width:100%;border:1px solid #182a4040;padding:10px;border-radius:8px;color:var(--ink);background:#fff}input[type=file]{width:100%;font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid #182a4030;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);cursor:pointer}button.main{background:var(--accent);color:#fff;border-color:transparent}.hint{margin-top:auto}main{position:relative;min-width:0;min-height:650px;overflow:hidden}canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}.caption{position:absolute;left:6%;top:8%;pointer-events:none}.caption p{letter-spacing:.16em;color:var(--accent);font-size:14px}.caption h2{font-size:clamp(40px,6vw,90px);margin:10px 0;line-height:1.08;letter-spacing:-.07em}.bottom{position:absolute;bottom:30px;left:6%;right:6%;display:flex;gap:16px;justify-content:space-between;align-items:end}.bottom h3{font-size:24px;margin:0}.bottom p{margin-top:4px}.nav{display:flex;gap:8px}.nav button{min-width:44px}.status{min-height:1.5em;color:var(--accent)}dialog{padding:0;border:0;background:#f5f8fb;color:var(--ink);border-radius:18px;max-width:min(90vw,920px);max-height:90svh}dialog::backdrop{background:#101b2ac9;backdrop-filter:blur(10px)}dialog img{display:block;max-width:100%;max-height:70svh;object-fit:contain;margin:auto}dialog header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:24px}dialog h3{margin:0;overflow-wrap:anywhere;font-size:18px}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 @media(max-width:760px){.app{display:flex;flex-direction:column}aside{padding:24px 20px;gap:14px;border:0}h1{margin:0;padding-right:110px}main{min-height:80svh}.caption{top:7%}.caption h2{font-size:52px}.back{right:12px;top:14px}.bottom{bottom:22px}.bottom h3{font-size:20px}.hint{margin:0}.row button{flex:1}}
 .settings summary{cursor:pointer;font-weight:700;font-size:14px}.controls{display:flex;flex-direction:column;gap:18px;padding-top:18px}
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
-<a class="back" href="../">← 所有工具</a>
+<body data-appearance="scene" data-experience="folioorbit">
+<a class="tool-return back" href="../">全部工具</a>
 <div class="app"><aside>
-<h1>作品環遊</h1><p>一張張排好，有點太乖了。<br>讓你的作品繞著你轉。</p>
+<h1>作品環遊</h1><p>上傳作品，選環形或扇形排列。<br>拖動展場，點一下看大圖。</p>
 <details class="settings" id="settings" open><summary>調整展覽</summary><div class="controls">
 <label>展覽名稱<input id="text" type="text" value="不按牌理展出" maxlength="24"></label>
 <label>構圖<select id="mode"><option value="orbit">環形軌道</option><option value="fan">散開的撲克牌</option></select></label>
@@ -25,7 +26,7 @@
 <div class="row"><button id="png">存構圖 PNG</button><button id="open">近看作品</button></div>
 <p id="status" class="status" role="status"></p>
 </div></details>
-<p class="hint">左右拖曳轉動，點作品近看。<br>鍵盤左右鍵切換，Enter 放大。<br>圖片只留在你的裝置上。</p>
+<p class="hint">左右拖曳轉動，點作品近看。<br>鍵盤左右鍵切換，Enter 放大。<br>每次最多加入 16 張圖片，檔案由瀏覽器讀取。</p>
 </aside><main id="stage">
 <canvas id="c" tabindex="0" role="group" aria-label="作品環遊，左右方向鍵切換作品，Enter 放大"></canvas>
 <div class="caption"><p>你的作品，自有軌道</p><h2 id="headline">不按牌理展出</h2></div>

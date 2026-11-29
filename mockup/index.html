@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>樣機工作室 — 免費 3D Mockup 產生器</title>
-<meta name="description" content="上傳你的設計，馬上套到 3D 海報、書本、手機、包裝盒、馬克杯、名片上，可以旋轉角度、調光線，輸出高解析 PNG。">
+<title>樣機工作室｜怪怪網頁工具箱</title>
+<meta name="description" content="把設計套進海報、包裝盒或手機等 3D 樣機，調好打光再匯出。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -40,14 +40,15 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="mockup">
 <canvas id="gl"></canvas>
-<div class="top"><h1>📦 樣機工作室</h1><span>把你的設計放進 3D 場景</span><a href="../">← 所有工具</a></div>
+<div class="top"><h1>📦 樣機工作室</h1><span>替作品選一個 3D 樣機</span><a href="../" class="tool-return">全部工具</a></div>
 <div class="hint">拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 圖片可以直接拖進視窗</div>
 <div class="side">
   <div><div class="lab">你的作品</div>
-    <label class="drop" for="file" id="drop"><img id="thumb" alt="">點這裡上傳，或拖曳圖片進來</label><input type="file" id="file" accept="image/*"></div>
+    <label class="drop" for="file" id="drop"><img id="thumb" alt="">點擊選圖，或把圖片拖進畫面</label><input type="file" id="file" accept="image/*"></div>
   <div><div class="lab">背景</div><div class="bgs" id="bgs"></div></div>
   <div><div class="lab">角度</div><div class="chips"><button data-v="front">正面</button><button data-v="angle">斜角</button><button data-v="top">俯視</button><button data-v="low">仰角</button></div></div>
   <div class="r"><span>光線</span><input type="range" id="light" min="0" max="360" value="40"></div>

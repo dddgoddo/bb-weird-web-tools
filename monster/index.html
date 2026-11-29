@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>名字怪獸 — 你的名字會變成哪隻怪獸？</title>
-<meta name="description" content="輸入名字，生成一隻專屬於你的像素怪獸和完全沒用的能力值。同一個名字永遠是同一隻。">
+<title>名字怪獸｜怪怪網頁工具箱</title>
+<meta name="description" content="輸入名字召喚專屬像素怪獸，看看牠的能力值並下載卡片。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -22,13 +22,14 @@
   canvas { width: min(420px, 92vw); height: auto; border-radius: 22px; box-shadow: 0 20px 60px #0008; }
   .hint { color: #b8a9e8; font-size: 13px; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="monster">
 <div class="app">
-  <div class="top"><h1>👾 名字怪獸</h1><a href="../">← 所有工具</a></div>
+  <div class="top"><h1>👾 名字怪獸</h1><a href="../" class="tool-return">全部工具</a></div>
   <form id="f"><input id="name" placeholder="輸入你的名字" maxlength="16" value="小明"><button>召喚！</button><button type="button" class="alt" id="rand">🎲 隨機名字</button><button type="button" class="alt" id="dl">下載卡片</button></form>
   <canvas id="c" width="600" height="840"></canvas>
-  <div class="hint">同一個名字永遠會召喚出同一隻怪獸，叫朋友也來試試看</div>
+  <div class="hint">同一個名字會產生同一隻怪獸。可以下載卡片和朋友交換。</div>
 </div>
 <script src="../shared/media.js"></script>
 <script>

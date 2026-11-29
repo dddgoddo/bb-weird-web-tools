@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D 頭像主視覺 — 鉻金屬、抖色、粒子爆散的網站首頁模板</title>
-<meta name="description" content="一個會轉頭的 3D 頭像網站主視覺模板。可切換鉻金屬、抖色、網點、粒子爆散、彩虹材質，文字可直接編輯，也能上傳自己的 3D 模型。">
+<title>3D 頭像主視覺｜怪怪網頁工具箱</title>
+<meta name="description" content="在鉻金屬、抖色和粒子效果間切換，也能換成自己的 GLB。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗿</text></svg>">
 <style>
   :root { --bg: #efefea; --fg: #111; --dot: #d4f53c; --muted: #8a8a84; }
@@ -47,22 +47,22 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="scene" data-experience="head">
 <canvas id="gl"></canvas>
 <div class="loading" id="loading">載入模型中⋯</div>
 <nav>
   <div class="logo" contenteditable spellcheck="false">MODEL/01</div>
-  <div class="links"><span>計畫</span><span>資源</span><span>文章</span><span>價格</span></div>
-  <span class="cta">立即加入</span>
-  <a class="back" href="../">← 所有工具</a>
+  <div class="links"><span>3D 頭像主視覺</span></div>
+  <a class="tool-return back" href="../">全部工具</a>
 </nav>
-<div class="h" id="h1" contenteditable spellcheck="false">新的<br>思考方式</div>
-<div class="h" id="h2" contenteditable spellcheck="false">為進化<br>而設計</div>
-<div class="tag" id="t1"><i></i><div><b>0.002s</b><span>神經反應時間</span></div></div>
-<div class="tag" id="t2"><i></i><div><b>V2.4</b><span>最新版本</span></div></div>
-<div class="tag" id="t3"><i></i><div><b>∞</b><span>可能性</span></div></div>
-<div class="intro" contenteditable spellcheck="false">智慧的新維度。為下一代的人機互動，打造更直覺的設計語言。</div>
+<div class="h" id="h1" contenteditable spellcheck="false">一張臉，<br>多種材質</div>
+<div class="h" id="h2" contenteditable spellcheck="false">拖曳轉動，<br>換個角度</div>
+<div class="tag" id="t1"><i></i><div><b>6</b><span>種材質效果</span></div></div>
+<div class="tag" id="t2"><i></i><div><b>GLB</b><span>替換模型</span></div></div>
+<div class="tag" id="t3"><i></i><div><b>PNG</b><span>匯出畫面</span></div></div>
+<div class="intro" contenteditable spellcheck="false">試試抖色、鉻金屬或粒子，用這個範例排出自己的首頁主視覺。</div>
 <div class="panel" id="panel">
   <button data-m="chrome" class="on">鉻金屬</button>
   <button data-m="dither">抖色</button>

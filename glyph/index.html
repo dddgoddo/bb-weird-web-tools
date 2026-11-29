@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>glyph 字元畫 — 把圖片和影片變成 ASCII 字元藝術</title>
-<meta name="description" content="即時把照片、影片、攝影機畫面變成字元、方塊、圓點、短線效果。可輸出 PNG、影片或純文字。">
+<title>glyph 字元畫｜怪怪網頁工具箱</title>
+<meta name="description" content="用字元、方塊、短線或字雨重畫影像，也能複製成純文字。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>@</text></svg>">
 <style>
   :root { --bg: #0a0b0d; --panel: #111317; --line: #1f232a; --text: #d6dbe3; --dim: #6f7785; --acc: #4de1ff; }
@@ -46,8 +46,9 @@
   .toast.show { opacity: 1; }
   @media (max-width: 820px) { .app { grid-template-columns: 1fr; grid-template-rows: 40px 60vh auto 34px; height: auto; } .side { border-left: 0; border-top: 1px solid var(--line); } .modes { display: none; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="glyph">
 <div class="app">
   <div class="top">
     <span><b>glyph</b>_fx</span>
@@ -59,7 +60,7 @@
       <button data-m="matrix">字雨</button>
     </div>
     <div class="sp"></div>
-    <a href="../">← 所有工具</a>
+    <a href="../" class="tool-return">全部工具</a>
   </div>
 
   <main id="stage"><canvas id="out"></canvas></main>
@@ -102,13 +103,13 @@
     </div>
 
     <div class="btns">
-      <label class="btn acc w" for="file">載入圖片／影片</label>
+      <label class="btn acc w" for="file">開啟圖片或影片</label>
       <input type="file" id="file" accept="image/*,video/*">
       <button class="btn" id="cam">攝影機</button>
       <button class="btn" id="sample">範例圖</button>
       <button class="btn" id="png">PNG</button>
       <button class="btn" id="rec">● 錄影</button>
-      <button class="btn w" id="txt">複製成文字</button>
+      <button class="btn w" id="txt">複製純文字</button>
     </div>
   </div>
 
