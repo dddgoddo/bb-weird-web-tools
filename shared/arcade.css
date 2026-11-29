@@ -1,0 +1,39 @@
+:root {
+  color-scheme: dark;
+  color: var(--ink, #f4eee2);
+  background: var(--background, #171a23);
+  font: 16px/1.5 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: .25em; }
+main, .arcade-nav { width: min(100% - 2rem, 940px); margin: auto; }
+.arcade-nav { padding-block: 1.1rem .5rem; font-size: .9rem; }
+h1 { font-size: clamp(2.4rem, 8vw, 5.4rem); line-height: 1; letter-spacing: -.07em; margin: .4rem 0 .6rem; }
+.goal { margin: 0 0 1rem; }
+.playfield { position: relative; border: 1px solid var(--line, #ffffff38); overflow: hidden; background: var(--background); }
+canvas { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.playfield:focus-within { border-color: var(--accent); }
+.toolbar, .keys, .commands, .stats { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.toolbar { justify-content: space-between; gap: .65rem 1rem; padding-block: .85rem; }
+.stats { margin: 0; gap: .55rem 1.1rem; }
+.stats div { display: flex; align-items: baseline; gap: .4rem; }
+.stats dt { font-size: .85rem; }
+.stats dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.keys { padding-block: .15rem .6rem; }
+button {
+  font: inherit; font-weight: 720; color: inherit; border: 1px solid var(--line, #ffffff56);
+  min-height: 44px; padding: .4rem .85rem; background: transparent; cursor: pointer;
+}
+button[data-active="true"], #play { background: var(--accent, #e9c783); color: var(--on-accent, #131822); border-color: transparent; }
+button:disabled { opacity: .47; cursor: default; }
+button:not(:disabled):hover { border-color: var(--accent); }
+.keys button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+:focus-visible { outline: 2px solid var(--accent, #e9c783); outline-offset: 3px; }
+.notice { min-height: 1.5em; margin: .05rem 0 1.5rem; }
+@media (max-width: 540px) {
+  main, .arcade-nav { width: min(100% - 1.2rem, 940px); }
+  .toolbar { gap: .5rem; }
+  .stats { column-gap: .65rem; }
+}

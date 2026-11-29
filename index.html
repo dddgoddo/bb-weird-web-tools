@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5ef">
 <title>怪怪網頁工具箱｜瀏覽器創作實驗室</title>
-<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 40 個免費工具。">
+<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 50 個免費工具。">
 <meta property="og:title" content="怪怪網頁工具箱｜瀏覽器創作實驗室">
-<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 40 個免費工具和互動作品。">
+<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 50 個免費工具和互動作品。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232539d9'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='white'%3E✳%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="shared/home.css">
 <script src="shared/hero-art.js" defer></script>
@@ -27,7 +27,7 @@
     <div class="hero-copy">
       <p class="kicker">瀏覽器創作實驗室</p>
       <h1 id="home-title">怪怪網頁<span>工具箱</span></h1>
-      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。40 個免費工具和互動實驗，打開就能玩。</p>
+      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。50 個免費工具和互動實驗，打開就能玩。</p>
       <div class="hero-actions">
         <a class="button button--primary" href="#tools">探索全部工具</a>
         <a class="button button--outline" href="designshowcase/">看互動展演</a>
@@ -56,7 +56,7 @@
         <button type="button" data-f="toy" aria-pressed="false">互動玩具</button>
         <button type="button" data-f="gen" aria-pressed="false">趣味生成</button>
       </div>
-      <p class="count" id="result-count" role="status">40 個工具</p>
+      <p class="count" id="result-count" role="status">50 個工具</p>
     </div>
     <div class="grid">
       <a class="card" data-cat="3d draw student design" href="formlab/">
@@ -85,7 +85,47 @@
       </a>
       <a class="card" data-cat="3d toy" href="tideroad/">
         <canvas data-demo="tideroad" aria-hidden="true"></canvas>
-        <div class="txt"><div><span class="category">3D 探索</span><h3>潮汐公路</h3><p>騎機車沿海前進，自由轉向與環視，感受日光、夕照與夜色。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+        <div class="txt"><div><span class="category">3D 探索</span><h3>潮汐公路</h3><p>騎機車沿海前進，自由轉向、環視，也能衝進海裡。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="canyonfly/">
+        <canvas data-demo="canyonfly" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>峽谷紙翼</h3><p>在夕陽峽谷左右滑翔，避開岩壁並穿過十道風門。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="nightdock/">
+        <canvas data-demo="nightdock" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>夜港靠岸</h3><p>調整船頭、推進、煞船，把小船穩穩停進夜港泊位。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="vineswing/">
+        <canvas data-demo="vineswing" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>樹冠擺盪</h3><p>抓準放手時機，讓三顆種子飛進不同的樹冠花盆。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="skippost/">
+        <canvas data-demo="skippost" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>飛石信使</h3><p>蓄力打水漂，把三封信丟進對岸浮台。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="spectrumrelay/">
+        <canvas data-demo="spectrumrelay" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>光譜接力</h3><p>看六座燈站依序亮起，再按相同順序接力。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="icecourier/">
+        <canvas data-demo="icecourier" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>冰原郵差</h3><p>在冰面滑行收集三封信，最後停在郵局。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="rainbeat/">
+        <canvas data-demo="rainbeat" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>雨棚節拍</h3><p>對準白線敲雨棚，接住至少二十三滴雨。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="mossbalance/">
+        <canvas data-demo="mossbalance" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>苔島配重</h3><p>在浮島另一側放下配重石，抵銷平台傾斜。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="sundialbeam/">
+        <canvas data-demo="sundialbeam" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>日晷追光</h3><p>轉動一到兩面鏡子，把日光依序反射進三扇光窗。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="game toy" href="moonguide/">
+        <canvas data-demo="moonguide" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>月潮引路</h3><p>移動提燈引導五隻水母穿過暗礁，趕在退潮前游進潮池。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
       </a>
       <a class="card" data-cat="design toy" href="designshowcase/index.html">
         <canvas data-demo="designshowcase" aria-hidden="true"></canvas>
@@ -283,7 +323,111 @@
   }
 
   const sandCols = {};
+  function previewFill(g,w,h,color,x=0,y=0) {
+    g.fillStyle=color;
+    g.fillRect(x,y,w,h);
+  }
+  function previewDisc(g,x,y,r,color) {
+    g.fillStyle=color;
+    g.beginPath();
+    g.arc(x,y,r,0,Math.PI*2);
+    g.fill();
+  }
+  function previewShape(g,vertices,color) {
+    g.fillStyle=color;
+    g.beginPath();
+    vertices.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+    g.closePath();
+    g.fill();
+  }
   const draw = {
+    canyonfly(g,w,h,t) {
+      const x=w*(.5+.19*Math.sin(t));
+      previewFill(g,w,h,'#b96b63');
+      previewDisc(g,w*.63,h*.27,h*.16,'#ffca8d');
+      previewShape(g,[[0,h],[0,h*.44],[w*.41,h*.5],[w*.2,h]],'#72495c');
+      previewShape(g,[[w,h],[w,h*.36],[w*.6,h*.51],[w*.86,h]],'#875263');
+      g.strokeStyle='#ffde9e'; g.lineWidth=h*.04;
+      g.beginPath(); g.ellipse(x,h*.56,w*.10,h*.13,0,0,Math.PI*2); g.stroke();
+      previewShape(g,[[x-w*.13,h*.85],[x,h*.71],[x+w*.13,h*.85],[x,h*.81]],'#fff0cb');
+    },
+    nightdock(g,w,h,t) {
+      previewFill(g,w,h,'#1d3f53');
+      for(let i=0;i<25;i++) previewFill(g,w*.055,h*.009,'#7ac4c647',w*(i*17%29)/29,h*(i*13%29)/29);
+      previewFill(g,w*.43,h*.22,'#675460',w*.57,0);
+      previewDisc(g,w*.76,h*.42,h*.19,'#5ae0b85c');
+      const x=w*(.32+.13*Math.sin(t*.7)), y=h*.72;
+      previewShape(g,[[x-w*.11,y+h*.09],[x+w*.05,y-h*.13],[x+w*.13,y-h*.16],[x+w*.1,y-h*.03],[x-w*.05,y+h*.16]],'#f9ddb0');
+    },
+    vineswing(g,w,h,t) {
+      previewFill(g,w,h,'#244538');
+      for(let i=0;i<6;i++) previewDisc(g,w*i*.2,h*.04,h*.31,i%2?'#38674c':'#588053');
+      const x=w*(.37+.2*Math.sin(t)), y=h*(.55+.15*Math.cos(t*2));
+      g.strokeStyle='#adcc75'; g.lineWidth=h*.03; g.beginPath(); g.moveTo(w*.37,h*.05); g.lineTo(x,y); g.stroke();
+      previewDisc(g,x,y,h*.055,'#ffda81');
+      previewShape(g,[[w*.7,h*.69],[w*.91,h*.69],[w*.86,h*.92],[w*.75,h*.92]],'#d79759');
+    },
+    skippost(g,w,h,t) {
+      previewFill(g,w,h,'#f4bd87');
+      previewDisc(g,w*.72,h*.25,h*.14,'#f9dda2');
+      previewFill(g,w,h*.58,'#316365',0,h*.42);
+      previewFill(g,w*.22,h*.13,'#df925f',w*.65,h*.69);
+      const p=(t*.65)%1;
+      previewDisc(g,w*(.12+p*.72),h*(.70-Math.abs(Math.sin(p*3*Math.PI))*.24),h*.05,'#ffdc9f');
+    },
+    spectrumrelay(g,w,h,t) {
+      previewFill(g,w,h,'#2e254a');
+      const colors=['#ffc183','#ed8890','#a292ff','#70d5f0','#a5ed91','#f3dd6f'];
+      for(let i=0;i<colors.length;i++){
+        const x=w*(.27+i%3*.23),y=h*(.32+Math.floor(i/3)*.37);
+        previewDisc(g,x,y,h*.137,colors[i]);
+        if(Math.floor(t*3)%6!==i) previewDisc(g,x,y,h*.105,'#332b4a');
+      }
+    },
+    icecourier(g,w,h,t) {
+      previewFill(g,w,h,'#27495b');
+      const cell=h*.17,sx=w*.5-cell*2.5,sy=h*.075;
+      for(let row=0;row<5;row++) for(let col=0;col<5;col++){
+        previewFill(g,cell-2,cell-2,(col+row*3)%5===0?'#5d8496':'#a6d2d4',sx+col*cell,sy+row*cell);
+      }
+      previewDisc(g,sx+cell*(1.5+1.5*Math.sin(t)),sy+cell*2.5,cell*.3,'#484774');
+      previewFill(g,cell*.57,cell*.36,'#ffe2a3',sx+cell*3.2,sy+cell*3.28);
+    },
+    rainbeat(g,w,h,t) {
+      previewFill(g,w,h,'#272e4f');
+      const colors=['#96e4fc','#c8f6b5','#eeb3ee'];
+      for(let i=0;i<3;i++){
+        const x=w*(.27+i*.23),y=h*((t*.68+i/3)%1);
+        previewFill(g,w*.17,h*.76,'#354368',x-w*.085,h*.10);
+        previewFill(g,w*.14,h*.026,'#e8eef8',x-w*.07,h*.75);
+        previewDisc(g,x,y,h*.045,colors[i]);
+      }
+    },
+    mossbalance(g,w,h,t) {
+      previewFill(g,w,h,'#557874');
+      previewShape(g,[[w*.42,h*.9],[w*.48,h*.63],[w*.52,h*.63],[w*.58,h*.9]],'#575458');
+      g.save(); g.translate(w*.5,h*.63);g.rotate(Math.sin(t)*.15);
+      previewShape(g,[[-w*.38,0],[w*.38,0],[w*.27,h*.16],[-w*.24,h*.15]],'#66605c');
+      previewFill(g,w*.76,h*.035,'#a7c66f',-w*.38,0);
+      previewDisc(g,-w*.22,-h*.08,h*.08,'#d98e68');
+      previewDisc(g,w*.19,-h*.1,h*.10,'#bcdf83');g.restore();
+    },
+    sundialbeam(g,w,h,t) {
+      previewFill(g,w,h,'#745867');
+      const x=w*.4,y=h*.63,ty=h*(.29+Math.sin(t)*.12);
+      previewDisc(g,w*.82,h*.29,h*.12,'#d9af83');
+      previewDisc(g,x,y,h*.095,'#54445c');
+      g.strokeStyle='#fff0a9';g.lineWidth=h*.035;
+      g.beginPath();g.moveTo(0,y);g.lineTo(x,y);g.lineTo(w*.89,ty);g.stroke();
+    },
+    moonguide(g,w,h,t) {
+      previewFill(g,w,h,'#254c69');
+      previewDisc(g,w*.82,h*.48,h*.25,'#58b9cc87');
+      previewDisc(g,w*.60,h*.79,h*.15,'#182944');
+      for(let i=0;i<4;i++) previewDisc(g,w*(.25+i*.12+Math.sin(t+i)*.03),h*(.43+i%2*.22),h*.052,i%2?'#edd4f2':'#a8f5e9');
+      previewDisc(g,w*.37,h*.42,h*.19,'#ffed9e23');
+      previewDisc(g,w*.37,h*.42,h*.033,'#ffed9e');
+    },
     officepanic(g,w,h,t){
       g.fillStyle='#ebe6d9';g.fillRect(0,0,w,h);const x=w*.5+Math.sin(t)*w*.25,y=h*.6;g.fillStyle='#748fbd';g.fillRect(x-10,y,20,25);g.fillStyle='#e0b599';g.beginPath();g.arc(x,y-8,10,0,7);g.fill();g.font='700 '+h*.075+'px sans-serif';g.textAlign='center';for(let i=0;i<5;i++){const xx=((i*w*.24+t*30)%(w+80))-40,yy=h*(.18+i*.13);g.fillStyle='#f6c96d';g.fillRect(xx-35,yy-12,70,24);g.fillStyle='#6c4c2d';g.fillText(['再改一下','五分鐘','小小需求'][i%3],xx,yy+5);}
     },

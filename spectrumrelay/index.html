@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>光譜接力｜怪怪網頁工具箱</title>
+  <meta name="description" content="看六座燈站依序亮起，再按相同順序接力。">
+  <link rel="stylesheet" href="../shared/arcade.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
+</head>
+<body style="--background:#252039;--accent:#eac1ee" data-appearance="arcade" data-experience="spectrumrelay">
+  <header class="arcade-nav"><a href="../index.html#tools" class="tool-return">全部工具</a></header>
+  <main>
+    <h1>光譜接力</h1>
+    <p class="goal">看六座燈站依序亮起，再按相同順序接力。</p>
+    <div class="playfield"><canvas id="game" width="760" height="440" aria-label="光譜接力遊戲畫面"></canvas></div>
+    <div class="toolbar">
+      <dl class="stats" id="stats" aria-label="目前成績"></dl>
+      <div class="commands">
+        <button type="button" id="play" disabled>開始</button>
+        <button type="button" id="restart" disabled>重新開始</button>
+      </div>
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="遊戲操作"></div>
+    <p class="notice" id="notice" role="status">正在載入遊戲…</p>
+  </main>
+  <script src="../shared/arcade.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>樹冠擺盪｜怪怪網頁工具箱</title>
+  <meta name="description" content="抓準放手時機，讓三顆種子飛進不同的樹冠花盆。">
+  <link rel="stylesheet" href="../shared/arcade.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
+</head>
+<body style="--background:#172e24;--accent:#dce698" data-appearance="arcade" data-experience="vineswing">
+  <header class="arcade-nav"><a href="../index.html#tools" class="tool-return">全部工具</a></header>
+  <main>
+    <h1>樹冠擺盪</h1>
+    <p class="goal">抓準放手時機，讓三顆種子飛進不同的樹冠花盆。</p>
+    <div class="playfield"><canvas id="game" width="760" height="440" aria-label="樹冠擺盪遊戲畫面"></canvas></div>
+    <div class="toolbar">
+      <dl class="stats" id="stats" aria-label="目前成績"></dl>
+      <div class="commands">
+        <button type="button" id="play" disabled>開始</button>
+        <button type="button" id="restart" disabled>重新開始</button>
+      </div>
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="遊戲操作"></div>
+    <p class="notice" id="notice" role="status">正在載入遊戲…</p>
+  </main>
+  <script src="../shared/arcade.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>

@@ -99,9 +99,29 @@ function start(T) {
     `
   });
   const ocean = new T.Mesh(new T.PlaneGeometry(710, 770), water);
+  const seaLevel = -12.5;
   ocean.rotation.x = -Math.PI / 2;
-  ocean.position.set(-188, -12.5, 0);
+  ocean.position.set(-188, seaLevel, 0);
   scene.add(ocean);
+
+  const splash = new T.Group();
+  const rings = Array.from({ length: 3 }, () => {
+    const ring = new T.Mesh(new T.RingGeometry(.86, 1, 40),
+      new T.MeshBasicMaterial({ color: '#d8f5f0', transparent: true, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    splash.add(ring);
+    return ring;
+  });
+  const sprayCount = 36;
+  const sprayPositions = new T.BufferAttribute(new Float32Array(sprayCount * 3), 3);
+  const sprayGeometry = new T.BufferGeometry();
+  sprayGeometry.setAttribute('position', sprayPositions);
+  const spray = new T.Points(sprayGeometry,
+    new T.PointsMaterial({ color: '#d8f5f0', size: .17, transparent: true, depthWrite: false }));
+  spray.frustumCulled = false;
+  splash.add(spray);
+  splash.visible = false;
+  scene.add(splash);
 
   function light(mode) {
     const [top, bottom, star, sea, key, power, fill, density, elevation] = themes[mode];
@@ -356,6 +376,7 @@ function start(T) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lens = get('lens');
   const pause = get('pause');
+  const diveStatus = get('dive-status');
   const controls = document.querySelector('.controls');
   const steeringButtons = document.querySelectorAll('[data-steer]');
   const steeringKeys = new Map([['ArrowLeft', -1], ['ArrowRight', 1], ['KeyA', -1], ['KeyD', 1]]);
@@ -366,6 +387,7 @@ function start(T) {
   const laneLimit = 2.65;
   let distance = 18;
   let lane = startingLane, laneGoal = lane;
+  let leadIn = 0, dive = null;
   let paused = reducedMotion;
   let yawGoal = -.53, pitchGoal = .2;
   let yaw = yawGoal, pitch = pitchGoal, focal = .2;
@@ -373,13 +395,13 @@ function start(T) {
   let prevX, prevY;
   function syncPause() {
     pause.textContent = paused ? '繼續騎行' : '暫停';
-    steeringButtons.forEach((button) => { button.disabled = paused; });
+    steeringButtons.forEach((button) => { button.disabled = paused || !!dive; });
   }
   function steerBy(delta) {
     laneGoal = clamp(laneGoal + delta, -laneLimit, laneLimit);
   }
   function beginSteering(input, direction) {
-    if (paused || steeringInputs.has(input)) return;
+    if (paused || dive || steeringInputs.has(input)) return;
     steeringInputs.set(input, direction);
     steerBy(direction * .35);
   }
@@ -444,18 +466,19 @@ function start(T) {
   steeringButtons.forEach((button) => {
     const direction = Number(button.dataset.steer);
     button.addEventListener('pointerdown', (event) => {
-      if (paused || event.button !== 0) return;
+      if (paused || dive || event.button !== 0) return;
       button.setPointerCapture(event.pointerId);
       beginSteering(event.pointerId, direction);
     });
     button.addEventListener('lostpointercapture', (event) => steeringInputs.delete(event.pointerId));
     button.addEventListener('click', (event) => {
-      if (!paused && event.detail === 0) steerBy(direction * .35);
+      if (!paused && !dive && event.detail === 0) steerBy(direction * .35);
     });
   });
   pause.addEventListener('click', () => {
     paused = !paused;
     steeringInputs.clear();
+    leadIn = 0;
     laneGoal = lane;
     syncPause();
   });
@@ -486,20 +509,77 @@ function start(T) {
   let last = performance.now();
   let elapsed = 0;
   const target = new T.Vector3();
+  function updateSplash(time, x) {
+    splash.position.set(x, seaLevel + .035, 0);
+    for (let i = 0; i < rings.length; i++) {
+      const age = Math.max(0, time - i * .12);
+      rings[i].scale.setScalar(.4 + age * 5.3);
+      rings[i].material.opacity = age ? Math.max(0, .78 - age * .73) : 0;
+    }
+    for (let i = 0; i < sprayCount; i++) {
+      const angle = i * 2.39996;
+      const speed = 2.6 + ((i * 13) % 19) * .16;
+      const height = Math.max(0, time * (4 + (i % 8) * .45 - 8 * time));
+      sprayPositions.setXYZ(i, Math.cos(angle) * speed * time, height, Math.sin(angle) * speed * time);
+    }
+    sprayPositions.needsUpdate = true;
+    spray.material.opacity = Math.max(0, .86 - time * 1.15);
+  }
+  function updateDive(dt, ground) {
+    dive.time += dt;
+    if (dive.impact !== null) {
+      const age = dive.time - dive.impact;
+      if (age >= 1.12) {
+        dive = null;
+        lane = laneGoal = startingLane;
+        leadIn = 0;
+        diveStatus.textContent = '已回到公路，可再按住左轉';
+        syncPause();
+        return ground;
+      }
+      return seaLevel;
+    }
+    const flight = Math.max(0, dive.time - .37);
+    if (!flight) {
+      lane = T.MathUtils.lerp(dive.start, -5.7, dive.time / .37);
+      return ground;
+    }
+    lane = -5.7 - flight * 13;
+    const height = ground + flight * (2.9 - 7.4 * flight);
+    if (height > seaLevel) return height;
+    dive.impact = dive.time;
+    diveStatus.textContent = '落水了，準備回到公路';
+    return seaLevel;
+  }
   function render(now) {
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
     let lateralSpeed = 0;
-    if (!paused) {
+    if (!paused && (!dive || dive.impact === null)) {
       distance = (distance + dt * rideSpeed) % period;
       elapsed += dt;
       wheels.forEach((wheel) => { wheel.rotation.x -= dt * rideSpeed / .34; });
+    }
+    const ground = grade(distance);
+    let y = ground;
+    if (dive) {
+      const previous = lane;
+      y = updateDive(paused ? 0 : dt, ground);
+      if (dive && !paused && dt > 0) lateralSpeed = (lane - previous) / dt;
+    } else if (!paused) {
       let steering = 0;
       for (const direction of steeringInputs.values()) steering += direction;
       steerBy(Math.sign(steering) * dt * 3);
       const lateralStep = (laneGoal - lane) * (1 - Math.exp(-dt * 9));
       lane += lateralStep;
       if (dt > 0) lateralSpeed = lateralStep / dt;
+      leadIn = steering < 0 && lane < -laneLimit + .08 ? leadIn + dt : 0;
+      if (leadIn >= .56) {
+        dive = { time: 0, impact: null, start: lane };
+        steeringInputs.clear();
+        diveStatus.textContent = '衝出海側';
+        syncPause();
+      }
     }
     const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 12);
     yaw += (yawGoal - yaw) * ease;
@@ -508,18 +588,23 @@ function start(T) {
     tiles.forEach((tile, i) => { tile.position.z = distance + (i - 1) * period; });
     const roadX = center(distance);
     const x = roadX + lane;
-    const y = grade(distance);
     const direction = -Math.atan((center(distance + .1) - center(distance - .1)) / .2);
     bike.position.set(x, y + Math.sin(elapsed * 20) * .008, 0);
     bike.rotation.y = direction - Math.atan(lateralSpeed / rideSpeed);
-    bike.rotation.z = (center(distance + 4) + center(distance - 4) - 2 * roadX) * .12 - lateralSpeed * .08;
-    shadow.position.set(x, y + .018, 0);
+    bike.rotation.z = (center(distance + 4) + center(distance - 4) - 2 * roadX) * .12 - clamp(lateralSpeed, -5, 5) * .08;
+    const inWater = !!dive && dive.impact !== null;
+    bike.visible = !inWater;
+    shadow.visible = !dive || dive.time <= .37;
+    shadow.position.set(x, ground + .018, 0);
     shadow.rotation.z = direction;
+    splash.visible = inWater;
+    if (inWater) updateSplash(dive.time - dive.impact, x);
     const fov = T.MathUtils.lerp(39, 92, focal);
     const widthFactor = camera.aspect < .8 ? 1.18 : 1;
     const radius = Math.max(2.95, 6.7 * Math.tan(.4) / Math.tan(T.MathUtils.degToRad(fov / 2))) * widthFactor;
     const a = yaw + direction;
-    const cameraX = roadX + T.MathUtils.lerp(startingLane, lane, .55);
+    const follow = dive ? T.MathUtils.lerp(.55, 1, clamp(dive.time / .55, 0, 1)) : .55;
+    const cameraX = roadX + T.MathUtils.lerp(startingLane, lane, follow);
     target.set(cameraX, y + .95, 0);
     camera.position.set(cameraX + Math.sin(a) * Math.cos(pitch) * radius, y + .95 + Math.sin(pitch) * radius, Math.cos(a) * Math.cos(pitch) * radius);
     camera.fov = fov;

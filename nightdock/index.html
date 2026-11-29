@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>夜港靠岸｜怪怪網頁工具箱</title>
+  <meta name="description" content="調整船頭、推進、煞船，把小船穩穩停進夜港泊位。">
+  <link rel="stylesheet" href="../shared/arcade.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
+</head>
+<body style="--background:#101d2d;--accent:#a8ebd5" data-appearance="arcade" data-experience="nightdock">
+  <header class="arcade-nav"><a href="../index.html#tools" class="tool-return">全部工具</a></header>
+  <main>
+    <h1>夜港靠岸</h1>
+    <p class="goal">調整船頭、推進、煞船，把小船穩穩停進夜港泊位。</p>
+    <div class="playfield"><canvas id="game" width="760" height="440" aria-label="夜港靠岸遊戲畫面"></canvas></div>
+    <div class="toolbar">
+      <dl class="stats" id="stats" aria-label="目前成績"></dl>
+      <div class="commands">
+        <button type="button" id="play" disabled>開始</button>
+        <button type="button" id="restart" disabled>重新開始</button>
+      </div>
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="遊戲操作"></div>
+    <p class="notice" id="notice" role="status">正在載入遊戲…</p>
+  </main>
+  <script src="../shared/arcade.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>
