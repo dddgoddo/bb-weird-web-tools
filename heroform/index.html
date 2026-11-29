@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>主視覺雕塑 — 給首頁一個會呼吸的形狀</title>
-<meta name="description" content="可旋轉的 3D 動態雕塑，切換花瓣、環結與泡泡，調整材質、展開程度與直橫構圖，輸出 PNG。">
+<title>主視覺雕塑｜怪怪網頁工具箱</title>
+<meta name="description" content="挑一種形狀和材質，轉到喜歡的角度，存成首頁主視覺。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌺</text></svg>">
 <style>
 :root{--bg:#172b29;--ink:#edf5cb;--accent:#dae98c;--panel:#10211ee6}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}body{height:100svh;overflow:hidden}#viewport{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.top{position:fixed;left:28px;right:28px;top:24px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3}.top h1{font-size:16px;letter-spacing:.1em;margin:0}.back{font-size:14px;text-decoration:none;color:var(--ink);border:1px solid #edf5cb44;border-radius:30px;padding:9px 16px;background:#142520aa}.title{position:fixed;left:7%;top:17%;width:36%;pointer-events:none}.title p{font-size:14px;letter-spacing:.14em;margin:0 0 18px;color:#d3e3b8}.title h2{font-size:clamp(48px,6vw,96px);line-height:1.03;letter-spacing:-.075em;margin:0;overflow-wrap:anywhere;max-width:9ch}.title .sub{font-size:16px;letter-spacing:0;max-width:20ch;line-height:1.8;margin:24px 0 0}.ui{position:fixed;right:28px;bottom:24px;max-height:50svh;overflow:auto;width:264px;background:var(--panel);backdrop-filter:blur(18px);border:1px solid #edf5cb33;border-radius:16px;padding:16px;z-index:3}.ui summary{font-weight:700;cursor:pointer;font-size:16px}.controls{display:grid;gap:12px;margin-top:16px}label{display:flex;flex-direction:column;gap:5px;font-size:14px}label span{display:flex;justify-content:space-between}input,select,button{font:inherit}input[type=text],select{width:100%;min-width:0;padding:8px;color:var(--ink);background:#ffffff0b;border:1px solid #edf5cb44;border-radius:7px}select option{color:#15231a;background:#fff}input[type=range]{width:100%;accent-color:var(--accent)}button{padding:9px 12px;border:1px solid #edf5cb44;background:#ffffff09;color:var(--ink);border-radius:8px;cursor:pointer}button.main{background:var(--accent);color:#172b29;border:0;font-weight:700}.row{display:flex;gap:8px}.row>*{flex:1}.note{position:fixed;left:7%;bottom:24px;text-align:left;font-size:14px;color:#d5e1c1;pointer-events:none}#status{max-width:32ch}.loading{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;background:#172b29;z-index:2;pointer-events:none}.loading.hidden{display:none}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 @media(max-width:760px){.top{left:18px;right:18px;top:16px}.title{top:13%;left:8%;width:84%}.title h2{font-size:clamp(46px,14vw,76px);max-width:9ch}.title p{margin-bottom:12px}.title .sub{display:none}.ui{left:14px;right:14px;bottom:16px;width:auto;max-height:46svh}.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}.note{right:20px;bottom:85px;font-size:14px}.note p:first-child{display:none}.back{padding:8px 12px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="scene" data-experience="heroform">
 <main id="viewport" aria-label="可拖曳旋轉的立體雕塑"></main>
-<header class="top"><h1>主視覺雕塑</h1><a class="back" href="../">← 所有工具</a></header>
-<div class="title"><p>讓形狀，自己說話</p><h2 id="headline">柔軟也有<br>自己的力量</h2><p class="sub">一座沒有標準答案的雕塑。<br>拖曳轉動，找到你的角度。</p></div>
+<header class="top"><h1>主視覺雕塑</h1><a class="tool-return back" href="../">全部工具</a></header>
+<div class="title"><p>讓形狀，自己說話</p><h2 id="headline">柔軟也有<br>自己的力量</h2><p class="sub">選形狀、材質與舞台。<br>拖曳轉動，找到要匯出的角度。</p></div>
 <details class="ui" id="settings" open><summary>調整雕塑</summary><div class="controls">
 <label>主標題<input id="text" type="text" maxlength="24" value="柔軟也有自己的力量"></label>
 <label>形狀<select id="shape"><option value="petal">金屬花瓣</option><option value="knot">無盡環結</option><option value="bubble">失重泡泡</option></select></label>
@@ -25,7 +26,7 @@
 <div class="row"><button class="main" id="png">存雕塑 PNG</button><button id="random">換個靈感</button></div>
 <div class="row"><button id="pause" aria-pressed="true">暫停轉動</button><button id="reset">正面構圖</button></div>
 </div></details>
-<div class="note"><p>拖曳旋轉 · 滾輪縮放</p><p id="status" role="status">桌機與手機，各有自己的構圖。</p></div>
+<div class="note"><p>拖曳旋轉 · 滾輪縮放</p><p id="status" role="status">直式與橫式螢幕會自動調整構圖。</p></div>
 <div class="loading" id="loading" role="status">正在把雕塑搬進來…</div>
 <script src="../shared/media.js"></script>
 <script type="module">

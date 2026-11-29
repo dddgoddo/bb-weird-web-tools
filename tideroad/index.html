@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>潮汐公路｜怪怪網頁工具箱</title>
-  <meta name="description" content="操控機車在沿海公路上左右移動，也能轉動鏡頭、拉開廣角和切換光線。">
+  <meta name="description" content="騎機車沿海前進，自由轉向與環視，感受日光、夕照與夜色。">
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="scene" data-experience="tideroad">
   <main id="view" aria-label="沿著海岸自動前進的 3D 摩托車"></main>
   <header class="heading">
-    <a class="back" href="../">← 所有工具</a>
-    <div><h1>潮汐公路</h1><p>沿海騎行</p></div>
+    <a class="tool-return back" href="../">全部工具</a>
+    <div><h1>潮汐公路</h1><p>沿著海岸騎到天黑</p></div>
   </header>
   <p class="message" id="message" role="status">正在載入海岸…</p>
   <section class="controls" aria-label="騎行控制" hidden>
@@ -19,7 +20,7 @@
       <button type="button" data-steer="-1" aria-keyshortcuts="ArrowLeft A">← 左轉</button>
       <button type="button" data-steer="1" aria-keyshortcuts="ArrowRight D">右轉 →</button>
     </div>
-    <p class="hint">← → 或 A / D 操控機車 · 拖曳環視 · 滾輪變焦</p>
+    <p class="hint">方向鍵或 A／D 轉向 · 拖曳環視 · 滾輪變焦</p>
     <div class="console">
       <div class="modes" role="group" aria-label="光線">
         <button type="button" data-light="day" aria-pressed="false">日光</button>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="六件為小事大費周章的虛構發明，附產品圖、機構說明和試用。">
-<title>荒謬產品博物館</title>
+<meta name="description" content="六件為日常小事做的虛構發明，可以看機構、試用和收藏。">
+<title>荒謬產品博物館｜怪怪網頁工具箱</title>
 <style>
   :root { --paper: #f7f3e9; --ink: #291f20; --muted: #665650; --wine: #351f2a; --line: #cec3b6; --gold: #f1bb63; color-scheme: light; }
   * { box-sizing: border-box; }
@@ -79,15 +79,16 @@
   }
   @media (prefers-reduced-motion: reduce) { .photo::before { transition: none; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="exhibit" data-experience="absurd-museum">
 <header class="museum">
   <div class="shell">
-    <div class="masthead"><span class="brand">荒謬產品博物館</span><a href="../index.html">← 所有工具</a></div>
+    <div class="masthead"><span class="brand">荒謬產品博物館</span><a href="../index.html" class="tool-return">全部工具</a></div>
     <div class="hero">
       <div>
-        <h1>小事，<br>大費周章。</h1>
-        <p>杯耳轉不到順手的位置？鬧鐘響了還是起不來？六件虛構發明，替這些小事裝上了機構。</p>
+        <h1>日常小事，<br>值得做一台機器嗎？</h1>
+        <p>從會自己旋轉的杯耳到叫你起床的鬧鐘，六件虛構發明都有機構可以拆看，也有試用台可以玩。</p>
         <div class="actions">
           <a class="button accent" href="#exhibits">逛展品</a>
           <button class="button" id="random" type="button">隨機看一件</button>
@@ -95,7 +96,7 @@
       </div>
       <figure class="feature">
         <div class="photo" id="feature-photo"></div>
-        <figcaption><span>展品 01</span><span>永遠順手杯</span></figcaption>
+        <figcaption><span>本日推薦</span><span>永遠順手杯</span></figcaption>
       </figure>
     </div>
   </div>
@@ -115,7 +116,7 @@
   <p class="empty" id="empty" hidden>打開一件展品，就能把它加進收藏。</p>
   <noscript>請啟用 JavaScript 以瀏覽展品和互動試用。</noscript>
 </main>
-<footer class="shell foot">館內展品皆為虛構概念。試用為網頁模擬。</footer>
+<footer class="shell foot">這裡展示的是虛構設計。打開展品，就能在網頁上模擬試用。</footer>
 <dialog id="viewer" aria-labelledby="product-name">
   <div class="dialog-bar">
     <span id="catalog"></span>

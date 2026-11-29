@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>泡泡紙 — 捏不完的氣泡紙</title>
-<meta name="description" content="一張永遠捏不完的氣泡紙。完全沒用，但是停不下來。">
+<title>泡泡紙｜怪怪網頁工具箱</title>
+<meta name="description" content="按破氣泡紙做連擊，順便找找藏在裡面的金色泡泡。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫧</text></svg>">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -33,16 +33,17 @@
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #24506b; color: #fff; padding: 10px 18px; border-radius: 99px; opacity: 0; transition: opacity .3s; z-index: 7; }
   .toast.show { opacity: 1; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="bubble">
 <header>
   <h1>🫧 泡泡紙</h1>
   <span class="stat">這張還剩 <b id="left">0</b> 顆</span>
-  <span class="stat">你這輩子總共捏了 <b id="total">0</b> 顆</span>
+  <span class="stat">本機累計捏破 <b id="total">0</b> 顆</span>
   <span class="sp"></span>
   <button class="ghost" id="mute">🔊 聲音</button>
-  <button id="next">換一張新的</button>
-  <a href="../">← 所有工具</a>
+  <button id="next">換一張泡泡紙</button>
+  <a href="../" class="tool-return">全部工具</a>
 </header>
 <div id="sheet"></div>
 <div class="toast" id="toast"></div>

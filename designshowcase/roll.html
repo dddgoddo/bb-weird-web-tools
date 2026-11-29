@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>轉角捲店｜街頭餐飲示範</title>
+  <title>轉角捲店｜怪怪網頁工具箱</title>
+<meta name="description" content="翻看三款街頭捲餅，把喜歡的口味放進點餐籃並試算總額。">
   <link rel="stylesheet" href="showcase.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body class="roll">
-  <header class="nav wrap"><a href="index.html">← 動態網頁展演</a><a href="#basket" id="basket-jump">點餐籃 <span id="quantity">0</span></a></header>
+<body class="roll" data-appearance="showcase" data-experience="roll">
+  <header class="nav wrap"><a href="index.html" class="tool-return">動態網頁展演</a><a href="#basket" id="basket-jump">點餐籃 <span id="quantity">0</span></a></header>
   <main>
     <section class="roll-hero wrap">
-      <div><p class="brand">轉角捲店</p><h1>今天，<br>捲一個。</h1><p>炙烤餅皮包住新鮮配料，酸香、酥脆，一手拿著走。</p><a class="primary" href="#menu">看菜單</a></div>
+      <div><p class="brand">轉角捲店</p><h1>轉個彎，<br>捲一份走。</h1><p>香檸脆雞、椒香烤牛、芝麻烤菇。炙烤餅皮一裹，一手就能拿著走。</p><a class="primary" href="#menu">看菜單</a></div>
       <img src="assets/roll.webp" alt="切開的脆雞捲餅、紫高麗菜與青檸，擺在藍色餐盤上">
     </section>
     <section class="wrap panel-section" id="menu">
-      <div class="section-intro"><h2>捲餅菜單</h2><p>自選口味，試算點餐金額。</p></div>
+      <div class="section-intro"><h2>捲餅菜單</h2><p>加入喜歡的口味，可在點餐籃調整份數。</p></div>
       <div class="menu-grid">
         <div class="menu-items">
           <article><div><h3>香檸脆雞</h3><p>脆雞、紫高麗菜、青檸醬 · NT$145</p></div><button type="button" data-add="chicken" aria-label="加入香檸脆雞">加入</button></article>
@@ -26,7 +28,7 @@
           <p id="empty">還沒選擇捲餅。</p>
           <ul id="orders"></ul>
           <p class="basket-total" aria-live="polite">總額 <output id="total">NT$0</output></p>
-          <p class="basket-note">在這裡試點餐與試算總額。</p>
+          <p class="basket-note">這是互動展示，點餐籃用來試算金額。</p>
         </aside>
       </div>
     </section>

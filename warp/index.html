@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>扭字 — 把文字扭成怪怪海報</title>
-<meta name="description" content="輸入一段字，扭曲、融化、旋轉、切片，一鍵輸出成海報或動態影片。">
+<title>扭字｜怪怪網頁工具箱</title>
+<meta name="description" content="把文字扭成波浪、漩渦或融化效果，搭配海報及限動尺寸。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌀</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -31,12 +31,13 @@
   canvas { max-width: 100%; max-height: calc(100vh - 48px); box-shadow: 12px 12px 0 #111; }
   @media (max-width: 760px) { .app { grid-template-columns: 1fr; height: auto; } main { min-height: 80vh; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="warp">
 <div class="app">
   <div class="side">
-    <h1>扭字 <a href="../">← 所有工具</a></h1>
-    <div><div class="lab">文字（可換行）</div><textarea id="text">怪怪的
+    <h1>扭字 <a href="../" class="tool-return">全部工具</a></h1>
+    <div><div class="lab">輸入海報文字，支援換行</div><textarea id="text">怪怪的
 WEIRD
 工具</textarea></div>
     <div><div class="lab">字體</div><div class="chips" id="fonts">
@@ -64,7 +65,7 @@ WEIRD
       <button data-s="1080x1920">限動 9:16</button>
       <button data-s="1600x900">橫幅 16:9</button>
     </div></div>
-    <div class="colors">字 <input type="color" id="fg" value="#111111"> 底 <input type="color" id="bg" value="#f3ede0"> <button class="chips" id="swap" style="all:unset;cursor:pointer;color:#ff4b1f">⇄ 對調</button> <button id="rand" style="all:unset;cursor:pointer;color:#ff4b1f">🎲 隨機配色</button></div>
+    <div class="colors">字 <input type="color" id="fg" value="#111111"> 底 <input type="color" id="bg" value="#f3ede0"> <button class="chips" id="swap" style="all:unset;cursor:pointer;color:#ff4b1f">⇄ 對調</button> <button id="rand" style="all:unset;cursor:pointer;color:#ff4b1f">隨機配色</button></div>
     <label class="colors"><input type="checkbox" id="anim" checked> 動起來</label>
     <div class="btns">
       <button class="main" id="png">下載 PNG</button>

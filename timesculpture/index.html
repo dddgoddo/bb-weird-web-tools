@@ -2,22 +2,23 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時間切片 — 怪怪網頁工具箱</title>
-<meta name="description" content="把一個動作，留成一座雕塑。揮揮手，看時間如何堆疊。">
+<title>時間切片｜怪怪網頁工具箱</title>
+<meta name="description" content="把一段動作的影格堆成立體雕塑，凍結後轉個角度看。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✳%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../shared/immersive.css">
 <style>:root{--paper:#170f20;--ink:#f3e7f0;--accent:#99e4cd;--panel:rgba(40,27,49,.9);--line:rgba(243,231,240,.23);--button-ink:#15372d;color-scheme:dark}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body data-tool="timesculpture">
+<body data-tool="timesculpture" data-appearance="immersive" data-experience="timesculpture">
 <div id="stage" role="img" aria-label="時間切片互動畫布"></div>
-<header class="topbar"><a href="../"><span class="brand-mark" aria-hidden="true"></span>怪怪網頁工具箱</a><span class="edition">PLAY WITH THE UNEXPECTED</span></header>
-<div class="hero"><div class="eyebrow">TIME SCULPTURE / MOVEMENT, HELD</div><h1>Stay here.<br><em>Leave a trace.</em><span class="chinese">時間切片</span></h1><p>把一個動作，留成一座雕塑。揮揮手，看時間如何堆疊。</p></div>
+<header class="topbar"><a href="../" class="tool-return tool-return--branded"><span class="brand-mark" aria-hidden="true"></span>怪怪網頁工具箱</a></header>
+<div class="hero"><div class="eyebrow">影像處理</div><h1>時間切片</h1><p>揮揮手，讓一個動作逐格堆起來。凍結後可轉個角度觀察。</p></div>
 <details class="controls" open><summary>調整作品</summary><div class="fields"><label class="field"><span class="label">時間切片<output id="slices-value">20</output></span><input id="slices" type="range" min="6" max="32" step="1" value="20"></label><label class="field"><span class="label">取樣間隔<output id="interval-value">0.12 秒</output></span><input id="interval" type="range" min=".05" max=".35" step=".01" value=".12"></label><label class="field"><span class="label">空間深度<output id="depth-value">5.0</output></span><input id="depth" type="range" min="1" max="9" step=".2" value="5"></label><label class="field"><span class="label">上傳影片或圖片</span><input id="file" type="file" accept="video/*,image/*"></label><p class="note">影像只在本機處理。凍結後可旋轉、下載，或繼續累積新的動作。</p></div></details>
 <div class="dock" aria-label="作品操作"><button id="camera" class="primary">開啟鏡頭</button><button id="freeze">凍結時間</button><button id="reset">重來</button><button id="pause" aria-pressed="false">暫停</button><button id="png">存成圖片</button></div>
 <div class="bottom-note">拖曳觀看時間的側面<br><span id="source-label">範例播放中</span></div><div class="vignette"></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
-<div class="loading" id="loading">正在準備你的遊樂場</div>
+<div class="loading" id="loading">正在載入 3D 場景…</div>
 <noscript>這個互動作品需要啟用 JavaScript。</noscript>
 <script src="../shared/media.js"></script>
 <script type="module">import('./app.js').catch(error=>{console.error(error);const el=document.getElementById('loading');el.textContent='無法載入 3D 場景。請確認網路、WebGL 與 CDN 連線，再重新整理。';el.classList.add('error');});</script>

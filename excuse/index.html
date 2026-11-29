@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>藉口產生器 — 永遠不缺理由</title>
-<meta name="description" content="遲到、沒交作業、不想出門、已讀不回……一鍵產生一個完全不可信的藉口。">
+<title>藉口產生器｜怪怪網頁工具箱</title>
+<meta name="description" content="挑個情境、調整離譜程度，看看今天能找出什麼理由。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🙇</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -34,10 +34,11 @@
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #3f2d0c; color: #fef3c7; padding: 8px 16px; border-radius: 99px; opacity: 0; transition: .3s; }
   .toast.show { opacity: 1; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="excuse">
 <div class="app">
-  <div class="top"><h1>🙇 藉口產生器</h1><a href="../">← 所有工具</a></div>
+  <div class="top"><h1>🙇 藉口產生器</h1><a href="../" class="tool-return">全部工具</a></div>
   <div class="chips" id="cats">
     <button data-c="late" class="on">⏰ 遲到</button>
     <button data-c="homework">📚 沒交作業</button>
@@ -49,9 +50,9 @@
   <div class="card"><span class="q">“</span><div id="text"></div>
     <div class="meter">可信度 <div class="bar"><div class="fill" id="fill"></div></div> <span id="pct">0%</span></div>
   </div>
-  <label class="chaos">離譜程度 <input type="range" id="chaos" min="0" max="3" value="1"> <span id="chaosL">有點扯</span></label>
+  <label class="chaos">藉口要多離譜？ <input type="range" id="chaos" min="0" max="3" value="1"> <span id="chaosL">有點扯</span></label>
   <div class="actions">
-    <button id="go">🎲 再給我一個</button>
+    <button id="go">再產生一個藉口</button>
     <button class="alt" id="copy">📋 複製</button>
   </div>
 </div>

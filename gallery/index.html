@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>作品集展廳 — 把你的作品放進 3D 美術館</title>
-<meta name="description" content="上傳作品，生成一座可以走進去逛的 3D 線上展廳。適合設計系作品集、畢展、個展。">
+<title>作品集展廳｜怪怪網頁工具箱</title>
+<meta name="description" content="把作品掛到立體展廳，在展牆間移動，點選畫作看細節。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -35,15 +35,16 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
-<div class="intro" id="intro"><div><h1 id="introName">王小明 作品集</h1><p>2026 · 視覺傳達設計 · 線上個展</p><span>點擊進入展廳</span></div></div>
+<body data-appearance="scene" data-experience="gallery">
+<div class="intro" id="intro"><div><h1 id="introName">範例作品集</h1><p>先逛範例，再把自己的作品掛上展牆。</p><span>點擊進入展廳</span></div></div>
 <div class="hud">
-  <div class="name" id="name" contenteditable spellcheck="false">王小明 作品集</div>
+  <div class="name" id="name" contenteditable spellcheck="false">範例作品集</div>
   <div class="sp"></div>
-  <label for="files">＋ 放入你的作品</label><input type="file" id="files" accept="image/*" multiple>
+  <label for="files">加入作品</label><input type="file" id="files" accept="image/*" multiple>
   <button id="theme">黑展廳</button>
-  <a href="../">← 所有工具</a>
+  <a href="../" class="tool-return">全部工具</a>
 </div>
 <div class="help">滾輪／↑↓ 前進後退 · 移動滑鼠環顧 · 點作品近看 · Esc 回到走道</div>
 <div class="progress" id="progress"><i id="bar"></i></div>

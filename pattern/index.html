@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>磚紋 — 隨機磁磚圖案產生器</title>
-<meta name="description" content="用簡單的磁磚隨機拼出迷宮、曲線和幾何圖案，點一下就能轉動，可下載 SVG。">
+<title>磚紋｜怪怪網頁工具箱</title>
+<meta name="description" content="挑一種磁磚樣式，點格子轉出新花樣，存成 SVG 或 PNG。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -37,13 +37,14 @@
   .btns .main { grid-column: 1 / -1; }
   @media (max-width: 760px) { .app { grid-template-columns: 1fr; height: auto; } .side { border-left: 0; border-top: 2px solid #1d1d1d; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="pattern">
 <div class="app">
   <main><svg id="art" xmlns="http://www.w3.org/2000/svg"></svg></main>
   <div class="side">
-    <h1>磚紋 <a href="../">← 所有工具</a></h1>
-    <p>點任何一格就會轉動它</p>
+    <h1>磚紋 <a href="../" class="tool-return">全部工具</a></h1>
+    <p>點一塊磁磚即可轉向，整張圖可匯出為 SVG 或 PNG。</p>
     <div><div class="lab">磁磚樣式</div><div class="styles" id="styles"></div></div>
     <div class="r"><span>格數</span><input type="range" id="n" min="3" max="40" value="12"><output></output></div>
     <div class="r"><span>線寬</span><input type="range" id="sw" min="2" max="50" value="16"><output></output></div>

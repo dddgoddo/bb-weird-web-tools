@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>立體字 — 中英文都能用的 3D 文字產生器</title>
-<meta name="description" content="輸入文字就變成 3D 立體字，可以扭轉、波浪、換配色，輸出透明背景 PNG 或影片。支援中文。">
+<title>立體字｜怪怪網頁工具箱</title>
+<meta name="description" content="替中英文文字加上厚度、扭轉或波浪，存成透明 PNG 或影片。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🅰️</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -38,12 +38,13 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" id="type3d">
 <canvas id="gl"></canvas>
 <div class="side">
-  <h1>立體字 <a href="../">← 所有工具</a></h1>
-  <div><div class="lab">文字（中英文都可以，可換行）</div><textarea id="text">好設計
+  <h1>立體字 <a href="../" class="tool-return">全部工具</a></h1>
+  <div><div class="lab">輸入中英文文字，支援換行</div><textarea id="text">好設計
 GOOD</textarea></div>
   <div><div class="lab">字體</div><div class="chips" id="fonts">
     <button class="on" data-f="900 {s}px 'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif">粗黑</button>
@@ -66,7 +67,7 @@ GOOD</textarea></div>
   <label class="chk"><input type="checkbox" id="anim"> 扭轉／波浪動起來</label>
   <label class="chk"><input type="checkbox" id="transparent"> 輸出透明背景</label>
   <div class="btns">
-    <button class="main" id="png">下載 PNG（2 倍解析度）</button>
+    <button class="main" id="png">下載 2 倍解析度 PNG</button>
     <button id="rec">● 錄影片</button>
     <button id="reset">重設角度</button>
   </div>

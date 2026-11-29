@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>果凍字 — 可以戳、可以丟的 Q 彈文字</title>
-<meta name="description" content="輸入一段字，每個字都變成 Q 彈的果凍。戳它、甩它、讓它掉下來。">
+<title>果凍字｜怪怪網頁工具箱</title>
+<meta name="description" content="輸入文字，抓住它甩一甩，打開重力看它怎麼掉。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍮</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -20,10 +20,11 @@
   .top b { font-size: 20px; } .top span { color: #a0735a; margin-left: 10px; }
   .top a { pointer-events: auto; color: #a0735a; text-decoration: none; }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="play" data-experience="jelly">
 <canvas id="c"></canvas>
-<div class="top"><div><b>🍮 果凍字</b><span>戳它、抓起來甩、打開地心引力</span></div><a href="../">← 所有工具</a></div>
+<div class="top"><div><b>🍮 果凍字</b><span>打幾個字，再抓起來甩，或打開重力讓它掉下去。</span></div><a href="../" class="tool-return">全部工具</a></div>
 <div class="ui">
   <input id="text" value="戳戳我 JELLY" maxlength="40">
   <button id="gravity">🌍 地心引力</button>

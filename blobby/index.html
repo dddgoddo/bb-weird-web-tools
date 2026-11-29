@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>blobby 泡泡素描 — 畫出怪怪的有機形狀</title>
-<meta name="description" content="一個小小的復古畫板，畫出會晃動、會呼吸的有機形狀。可輸出 PNG 或 SVG。">
+<title>blobby 泡泡素描｜怪怪網頁工具箱</title>
+<meta name="description" content="畫幾筆會晃動的泡泡形狀，存成圖片、向量圖或動畫。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫧</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -62,9 +62,10 @@
   .status { border-top: 2px solid #000; padding: 4px 8px; display: flex; justify-content: space-between; background: #fff; }
   @media (max-width: 600px) { .body { grid-template-columns: 1fr; } .tools { flex-direction: row; flex-wrap: wrap; } .toolgrid { grid-template-columns: repeat(6, 1fr); } .sliders { grid-template-columns: 1fr; } }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
-<a class="back" href="../">← 所有工具</a>
+<body data-appearance="play" data-experience="blobby">
+<a class="tool-return back" href="../">全部工具</a>
 <div class="win">
   <div class="menubar">
     <div class="menu"><button>檔案</button><div class="drop">
@@ -118,7 +119,7 @@
       <div class="sl"><span>速度</span><input type="range" id="speed" min="0" max="100" value="35"><output></output></div>
     </div>
   </div>
-  <div class="status"><span id="status">隨便畫點什麼，它會開始呼吸。</span><span id="count">0 個形狀</span></div>
+  <div class="status"><span id="status">在畫布上拖出一筆，看看形狀如何晃動。</span><span id="count">0 個形狀</span></div>
 </div>
 
 <script src="../shared/media.js"></script>

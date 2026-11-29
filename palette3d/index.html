@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>配色宇宙 — 在 3D 色彩空間裡配色</title>
-<meta name="description" content="在 3D 的 HSL 色彩空間裡看見你的配色。和諧規則、鎖定、對比檢查、色盲模擬、匯出 CSS，一次搞定。">
+<title>配色宇宙｜怪怪網頁工具箱</title>
+<meta name="description" content="在立體色彩空間挑配色，檢查文字對比並模擬色覺差異。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -44,13 +44,14 @@
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
 </script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" id="palette3d">
 <canvas id="gl"></canvas>
-<div class="top"><h1>🎨 配色宇宙</h1><span>你的配色，在 HSL 色彩空間裡的位置</span></div>
+<div class="top"><h1>🎨 配色宇宙</h1><span>在 HSL 色彩空間配色，順手檢查文字對比。</span></div>
 <div class="hint">空白鍵：換一組 · 點色塊：複製色碼 · 🔒 鎖住喜歡的顏色 · 拖曳旋轉色彩空間</div>
 <div class="side">
-  <a href="../">← 所有工具</a>
+  <a href="../" class="tool-return">全部工具</a>
   <div><div class="lab">配色規則</div><div class="chips" id="rules">
     <button data-r="analog" class="on">類比色</button><button data-r="comp">互補色</button><button data-r="triad">三角色</button>
     <button data-r="split">分裂互補</button><button data-r="square">四方色</button><button data-r="mono">單色</button><button data-r="random">隨機</button>
@@ -58,7 +59,7 @@
   <div><div class="lab">氛圍</div><div class="chips" id="moods">
     <button data-m="any" class="on">不限</button><button data-m="pastel">粉嫩</button><button data-m="vivid">鮮豔</button><button data-m="earth">大地</button><button data-m="dark">暗黑</button><button data-m="neon">霓虹</button>
   </div></div>
-  <button class="btn" id="gen">🎲 產生新配色（空白鍵）</button>
+  <button class="btn" id="gen">產生新配色（空白鍵）</button>
   <div><div class="lab">色盲模擬</div><div class="chips" id="cb">
     <button data-c="none" class="on">正常</button><button data-c="protan">紅色盲</button><button data-c="deutan">綠色盲</button><button data-c="tritan">藍色盲</button><button data-c="gray">灰階</button>
   </div></div>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>鴿子放鳥快遞 — 三線閃避送包裹，緊急放鳥清路障，六十秒內完成十二件配送。</title>
-<meta name="description" content="三線閃避送包裹，緊急放鳥清路障，六十秒內完成十二件配送。">
+<title>鴿子放鳥快遞｜怪怪網頁工具箱</title>
+<meta name="description" content="在三條路線之間換道，閃過貓和交通錐，趕在時間內送完包裹。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐦</text></svg>">
 <style>
   :root { --bg: #dcecf6; --ink: #314d65; --accent: #ffd073; --panel: #f4f9fd; }
@@ -44,10 +44,11 @@ canvas#c{width:100%;height:100%;max-height:none;max-width:none;object-fit:contai
 .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0000002b;backdrop-filter:blur(5px);padding:20px;z-index:2}.overlay[hidden]{display:none}.modal{max-width:380px;width:100%;padding:30px;background:var(--panel);border:2px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 #0002;text-align:center}.modal .face{font-size:56px;line-height:1.2}.modal h2{font-size:30px;letter-spacing:-1px;margin:15px 0}.modal p{font-size:16px;line-height:1.8;margin:0 0 24px;white-space:pre-line}.modal button{width:100%;background:var(--accent);color:var(--ink);padding:13px;font-size:18px}.controls{display:grid;gap:10px}.tip{margin-top:auto!important}.action{width:100%;background:var(--accent);padding:14px;color:var(--ink);font-size:16px}.arrows{display:flex;gap:8px}.arrows button{flex:1;font-size:18px;padding:12px}.statsline{display:flex;justify-content:space-between;font-size:14px;gap:8px}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:760px){.app{display:flex;flex-direction:column;height:100svh;min-height:0}aside{flex:none;border:0;border-bottom:1px solid #0002;padding:12px 14px;gap:8px;overflow:visible}aside h1{font-size:21px;padding-right:105px}a.back{top:10px;right:12px;padding:6px 10px;font-size:14px}.eyebrow,.intro,details,.tip{display:none}.hud{gap:6px}.hud div{padding:4px 6px}.hud span{font-size:14px}.hud strong{font-size:21px;line-height:1.3}.best{font-size:14px}.row{flex-wrap:nowrap}.row button{padding:6px}.controls{display:flex;gap:6px}.controls .action{flex:1;padding:8px}.arrows{flex:1;gap:6px}.arrows button{font-size:16px;padding:8px}.message{min-height:0;padding:6px 9px;font-size:14px;line-height:1.4}.statsline{font-size:14px}main{flex:1;min-height:0}.modal{padding:22px;max-width:330px}.modal h2{font-size:25px;margin:10px 0}.modal p{font-size:15px;margin-bottom:16px}.modal .face{font-size:40px}.modal button{padding:10px;font-size:17px}}
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
-<a class="back" href="../">← 所有工具</a>
-<div class="app"><aside><div class="eyebrow">怪怪遊戲間</div><h1>鴿子放鳥快遞</h1><p class="intro">業界首家會放鳥的物流。<br>目前還沒有倒。</p><div class="hud"><div><span>業績分</span><strong id="score">0</strong></div><div><span>已送達</span><strong id="delivery">0 / 12</strong></div><div><span>鳥生</span><strong id="health">3 / 3</strong></div></div><div class="statsline"><span id="stage">巷口菜鳥</span><span id="time">60秒</span><span>最高 <b id="best">0</b></span></div><div class="controls"><div class="arrows"><button id="left" aria-label="往左換道" disabled>往左</button><button id="right" aria-label="往右換道" disabled>往右</button></div><button class="action" id="power" disabled>空白鍵・緊急放鳥</button></div><p class="message" id="message" role="status">包裹上寫「易碎」，鴿子看不懂。</p><details open><summary>怎麼不被客訴</summary><p>左右鍵 / A、D 換道。手機左右滑，或用按鈕。<br>碰包裹即送達，躲開貓與交通錐。<br>空白鍵或「緊急放鳥」可清除前方路障並收取包裹，冷卻九秒。六十秒送十二件過關，按 P 暫停。</p></details>
+<body data-appearance="arcade" data-experience="pigeonrush">
+<a class="tool-return back" href="../">全部工具</a>
+<div class="app"><aside><div class="eyebrow">怪怪遊戲間</div><h1>鴿子放鳥快遞</h1><p class="intro">在三線之間換道，<br>六十秒內送完十二件包裹。</p><div class="hud"><div><span>業績分</span><strong id="score">0</strong></div><div><span>已送達</span><strong id="delivery">0 / 12</strong></div><div><span>鳥生</span><strong id="health">3 / 3</strong></div></div><div class="statsline"><span id="stage">巷口菜鳥</span><span id="time">60秒</span><span>最高 <b id="best">0</b></span></div><div class="controls"><div class="arrows"><button id="left" aria-label="往左換道" disabled>往左</button><button id="right" aria-label="往右換道" disabled>往右</button></div><button class="action" id="power" disabled>空白鍵・緊急放鳥</button></div><p class="message" id="message" role="status">遇上貓或交通錐，試著用緊急放鳥清路。</p><details open><summary>怎麼不被客訴</summary><p>左右鍵 / A、D 換道。手機左右滑，或用按鈕。<br>碰包裹即送達，躲開貓與交通錐。<br>空白鍵或「緊急放鳥」可清除前方路障並收取包裹，冷卻九秒。六十秒送十二件過關，按 P 暫停。</p></details>
 <div class="row"><button id="pause" disabled>暫停</button><button id="restart" disabled>重來</button><button id="sound" aria-pressed="false">音效：關</button></div>
 <p class="tip">最高分只存在這台裝置。<br>切換分頁會自動暫停。</p>
 </aside><main><canvas id="c" width="720" height="900" tabindex="0" role="img" aria-label="鴿子放鳥快遞遊戲畫面"></canvas>

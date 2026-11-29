@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>流徑｜鏈上兌換路徑展示</title>
+  <title>流徑｜怪怪網頁工具箱</title>
+<meta name="description" content="比較兩種代幣的直達與分段兌換，看看費率和到手數量。所有結果使用固定示例匯率。">
   <link rel="stylesheet" href="showcase.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body class="flow">
-  <header class="nav wrap"><a href="index.html">← 動態網頁展演</a><a href="#quote">試算路徑</a></header>
+<body class="flow" data-appearance="showcase" data-experience="flow">
+  <header class="nav wrap"><a href="index.html" class="tool-return">動態網頁展演</a><a href="#quote">試算路徑</a></header>
   <main>
     <section class="flow-hero wrap">
-      <div class="flow-head"><p class="brand">流徑</p><h1>一筆兌換，<br>有幾條路？</h1><p>選擇兩種代幣，看看直接兌換與分段路徑的費用、步驟及預估到手數量。</p><a class="primary" href="#quote">試算一筆</a></div>
+      <div class="flow-head"><p class="brand">流徑</p><h1>同一筆兌換，<br>試走兩條路。</h1><p>選兩種代幣與支付金額，比一比兩條路徑的費率、步驟和預計收到的數量。</p><a class="primary" href="#quote">試算一筆</a></div>
       <canvas id="flow-art" width="720" height="640" aria-hidden="true"></canvas>
     </section>
     <section class="wrap panel-section" id="quote">
-      <div class="section-intro"><h2>比較兌換路徑</h2><p>使用固定示例匯率。所有計算皆在本機完成。</p></div>
+      <div class="section-intro"><h2>比較兌換路徑</h2><p>這裡使用固定示例匯率，輸入金額就會在本機算出兩種結果。</p></div>
       <div class="flow-grid">
         <form class="flow-form" id="trade">
           <label>支付數量<input id="amount" type="number" min="0.01" max="1000000" step="any" value="100" required></label>

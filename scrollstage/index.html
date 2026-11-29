@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>捲動劇場 — 把滾輪變成電影推桿</title>
-<meta name="description" content="三幕可逆的捲動敘事：穿過遠景、文字與你的圖片，調整景深、配色與標題。">
+<title>捲動劇場｜怪怪網頁工具箱</title>
+<meta name="description" content="放進自己的圖片，用捲動控制三幕故事的景深和節奏。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <style>
 :root{--bg:#100e1c;--ink:#f7eee1;--accent:#ff7853;--panel:#191625}
@@ -12,12 +12,13 @@
 @media(max-width:760px){.app{display:block}aside{position:relative;height:auto;padding:24px 20px;gap:14px;border:0}aside h1{padding-right:120px}aside label{max-width:none}.row button{flex:1}.back{right:12px;top:14px;padding:8px 12px}.hint{margin:0}.story{height:360svh}.caption{top:12%;left:7%;max-width:86%}.caption h2{font-size:clamp(50px,15vw,92px)}.caption p{max-width:24ch}.foot{bottom:24px}}
 .settings summary{cursor:pointer;font-weight:700;font-size:14px}.controls{display:flex;flex-direction:column;gap:18px;padding-top:18px}
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
-<a class="back" href="../">← 所有工具</a>
+<body data-appearance="scene" data-experience="scrollstage">
+<a class="tool-return back" href="../">全部工具</a>
 <div class="app">
 <aside>
-  <h1>捲動劇場</h1><p>把滾輪變成電影推桿。<br>往下走，也能倒帶。</p>
+  <h1>捲動劇場</h1><p>用捲動控制三幕故事。<br>往下向前，往上倒帶。</p>
   <details class="settings" id="settings" open><summary>調整場景</summary><div class="controls">
   <label>片名<input id="text" type="text" maxlength="24" value="走進另一種可能"></label>
   <label><span>景深 <output id="depthV">70</output></span><input id="depth" type="range" min="0" max="100" value="70"></label>
@@ -28,7 +29,7 @@
   <div class="row"><button id="png">存畫面 PNG</button><button id="sample">恢復範例</button></div>
   <p id="status" class="status" role="status"></p>
   </div></details>
-  <p class="hint">用滾輪、觸控捲動，或拖動進度。<br>圖片只在你的瀏覽器裡。</p>
+  <p class="hint">可用滑鼠滾輪、觸控捲動或進度條切換畫面。<br>圖片只在你的瀏覽器裡。</p>
 </aside>
 <main class="story" id="story">
   <div class="stage" id="stage">

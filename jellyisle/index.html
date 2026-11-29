@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>果凍小島 — 封在一塊果凍裡的 3D 小島</title>
-<meta name="description" content="一座封在果凍裡的小島。拖它會晃、點水面會起漣漪、可以鳴笛嚇海鷗、餵魚、切換白天黑夜。">
+<title>果凍小島｜怪怪網頁工具箱</title>
+<meta name="description" content="拖一拖果凍、餵魚、按汽笛，或等小島換上夜色。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>">
 <style>
   * { box-sizing: border-box; }
@@ -42,11 +42,12 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
-<div class="title"><h1>果凍<br>小島</h1><p>一座被封在果凍裡的小島。島上的人好像不太介意。</p>
+<body data-appearance="scene" data-experience="jellyisle">
+<div class="title"><h1>果凍<br>小島</h1><p>拖動果凍讓小島晃起來，再試著餵魚或鳴笛。</p>
 <small>拖果凍會晃 · 點水面起漣漪 · 點小船會跳 · 空白鍵鳴笛 · 拖空白處旋轉視角 · 滾輪縮放</small></div>
-<a class="back" href="../">← 所有工具</a>
+<a class="tool-return back" href="../">全部工具</a>
 <div class="panel">
   <div><div class="lab">島上活動</div>
     <div class="row"><button id="horn">📯 鳴笛</button><button id="feed">🐟 餵魚</button><button id="drop">🍒 丟櫻桃</button></div></div>

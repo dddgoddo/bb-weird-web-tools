@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>fxbox 特效盒 — 免費的照片與影片特效遊樂場</title>
-<meta name="description" content="丟一張照片、一段影片或打開攝影機，套上漸層映射、網點、像素排序、故障風等特效。全部在瀏覽器裡執行。">
+<title>fxbox 特效盒｜怪怪網頁工具箱</title>
+<meta name="description" content="用漸層映射、網點、像素排序等效果改造照片或影片。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
 <style>
   :root {
@@ -70,14 +70,15 @@
     .fx-list { grid-template-columns: repeat(4, 1fr); }
   }
 </style>
+<link rel="stylesheet" href="../shared/tool-theme.css">
 </head>
-<body>
+<body data-appearance="workspace" data-experience="fxbox">
 <div class="app">
   <header>
     <div class="logo">fx<b>box</b></div>
-    <div class="tag">免費的照片與影片特效遊樂場</div>
+    <div class="tag">照片與影片特效</div>
     <div class="spacer"></div>
-    <a href="../">← 所有工具</a>
+    <a href="../" class="tool-return">全部工具</a>
   </header>
 
   <aside class="left">
@@ -102,7 +103,7 @@
       <button id="sample">範例圖</button>
       <button id="png">存成 PNG</button>
       <button id="rec">● 錄影</button>
-      <div class="hint wide">可以直接拖放或貼上圖片。全部在本機處理，不會上傳。</div>
+      <div class="hint wide">可拖曳或貼上圖片，也能上傳影片。處理與匯出都在瀏覽器完成。</div>
     </div>
   </aside>
 </div>
