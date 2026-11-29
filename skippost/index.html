@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>飛石信使｜怪怪網頁工具箱</title>
+  <meta name="description" content="蓄力打水漂，把三封信丟進對岸浮台。">
+  <link rel="stylesheet" href="../shared/arcade.css">
+<link rel="stylesheet" href="../shared/tool-theme.css">
+</head>
+<body style="--background:#1d3239;--accent:#ffca86" data-appearance="arcade" data-experience="skippost">
+  <header class="arcade-nav"><a href="../index.html#tools" class="tool-return">全部工具</a></header>
+  <main>
+    <h1>飛石信使</h1>
+    <p class="goal">蓄力打水漂，把三封信丟進對岸浮台。</p>
+    <div class="playfield"><canvas id="game" width="760" height="440" aria-label="飛石信使遊戲畫面"></canvas></div>
+    <div class="toolbar">
+      <dl class="stats" id="stats" aria-label="目前成績"></dl>
+      <div class="commands">
+        <button type="button" id="play" disabled>開始</button>
+        <button type="button" id="restart" disabled>重新開始</button>
+      </div>
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="遊戲操作"></div>
+    <p class="notice" id="notice" role="status">正在載入遊戲…</p>
+  </main>
+  <script src="../shared/arcade.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>

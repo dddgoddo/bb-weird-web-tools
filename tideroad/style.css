@@ -8,6 +8,8 @@
 [hidden] { display: none !important; }
 body { margin: 0; overflow: hidden; }
 #view, #view canvas { width: 100vw; height: 100dvh; display: block; }
+#view, .heading, .controls { -webkit-user-select: none; user-select: none; }
+#view, .steering, .console { -webkit-touch-callout: none; }
 #view { position: fixed; inset: 0; touch-action: none; cursor: grab; }
 #view:active { cursor: grabbing; }
 body::after {
@@ -24,8 +26,9 @@ body::after {
 .back { color: inherit; pointer-events: auto; text-underline-offset: .25em; font-size: .9rem; }
 .message { inset: 42% 1.25rem auto; text-align: center; }
 .controls { inset: auto clamp(1rem, 4vw, 4rem) max(1.2rem, env(safe-area-inset-bottom)); display: grid; justify-items: start; gap: .65rem; pointer-events: none; }
-.steering { display: flex; gap: .55rem; pointer-events: auto; }
-.steering button { min-width: 5.5rem; min-height: 2.9rem; padding-inline: .8rem; background: #161c24eb; border-color: #fff2da69; font-weight: 700; touch-action: none; user-select: none; }
+.steering { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.steering button { min-width: 5.5rem; min-height: 2.9rem; padding-inline: .8rem; background: #161c24eb; border-color: #fff2da69; font-weight: 700; touch-action: none; pointer-events: auto; }
+.steering-tip { margin: 0 .25rem; font-size: .875rem; text-shadow: 0 1px 4px #10151b; }
 .steering button:active { background: #f1bc80; color: #201a19; }
 .steering button:disabled { opacity: .5; cursor: default; }
 .hint { margin: 0; font-size: .875rem; text-shadow: 0 1px 4px #10151b; }
