@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轉角捲店｜街頭餐飲示範</title>
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body class="roll">
+  <header class="nav wrap"><a href="index.html">← 動態網頁展演</a><a href="#basket" id="basket-jump">點餐籃 <span id="quantity">0</span></a></header>
+  <main>
+    <section class="roll-hero wrap">
+      <div><p class="brand">轉角捲店</p><h1>今天，<br>捲一個。</h1><p>炙烤餅皮包住新鮮配料，酸香、酥脆，一手拿著走。</p><a class="primary" href="#menu">看菜單</a></div>
+      <img src="assets/roll.webp" alt="切開的脆雞捲餅、紫高麗菜與青檸，擺在藍色餐盤上">
+    </section>
+    <section class="wrap panel-section" id="menu">
+      <div class="section-intro"><h2>捲餅菜單</h2><p>自選口味，試算點餐金額。</p></div>
+      <div class="menu-grid">
+        <div class="menu-items">
+          <article><div><h3>香檸脆雞</h3><p>脆雞、紫高麗菜、青檸醬 · NT$145</p></div><button type="button" data-add="chicken" aria-label="加入香檸脆雞">加入</button></article>
+          <article><div><h3>椒香烤牛</h3><p>烤牛肉、甜椒、煙燻辣醬 · NT$165</p></div><button type="button" data-add="beef" aria-label="加入椒香烤牛">加入</button></article>
+          <article><div><h3>芝麻烤菇</h3><p>烤鮑菇、醃蘿蔔、芝麻醬 · NT$135</p></div><button type="button" data-add="mushroom" aria-label="加入芝麻烤菇">加入</button></article>
+        </div>
+        <aside id="basket" class="basket" aria-labelledby="basket-title">
+          <h3 id="basket-title">點餐籃</h3>
+          <p id="empty">還沒選擇捲餅。</p>
+          <ul id="orders"></ul>
+          <p class="basket-total" aria-live="polite">總額 <output id="total">NT$0</output></p>
+          <p class="basket-note">在這裡試點餐與試算總額。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <script src="roll.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>

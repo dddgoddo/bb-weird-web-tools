@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>體素鏡子 — 怪怪網頁工具箱</title>
+<meta name="description" content="把自己變成立體方塊。轉個角度，看見影像的厚度。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E✳%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../shared/immersive.css">
+<style>:root{--paper:#152eb4;--ink:#eef1ff;--accent:#c4ff7d;--panel:rgba(14,31,116,.9);--line:rgba(238,241,255,.25);--button-ink:#102410;color-scheme:dark}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-tool="voxelmirror">
+<div id="stage" role="img" aria-label="體素鏡子互動畫布"></div>
+<header class="topbar"><a href="../"><span class="brand-mark" aria-hidden="true"></span>怪怪網頁工具箱</a><span class="edition">PLAY WITH THE UNEXPECTED</span></header>
+<div class="hero"><div class="eyebrow">VOXEL MIRROR / ANOTHER DIMENSION</div><h1>You, in<br><em>another dimension.</em><span class="chinese">體素鏡子</span></h1><p>把自己變成立體方塊。轉個角度，看見影像的厚度。</p></div>
+<details class="controls" open><summary>調整作品</summary><div class="fields"><label class="field"><span class="label">浮雕深度<output id="depth-value">1.6</output></span><input id="depth" type="range" min="0" max="4" step=".1" value="1.6"></label><label class="field"><span class="label">顆粒大小</span><select id="resolution"><option value="64">細緻方塊</option><option value="40">大顆積木</option><option value="88">微型像素</option></select></label><label class="field"><span class="label">方塊間距<output id="gap-value">0.15</output></span><input id="gap" type="range" min="0" max=".7" step=".05" value=".15"></label><label class="check"><input id="invert" type="checkbox">反轉深淺</label><label class="field"><span class="label">上傳圖片或影片</span><input id="file" type="file" accept="image/*,video/*"></label><p class="note">鏡頭需經你同意才會啟動。影像在本機處理，切換到其他分頁會關閉鏡頭。</p></div></details>
+<div class="dock" aria-label="作品操作"><button id="camera" class="primary">開啟鏡頭</button><button id="reset">重設</button><button id="pause" aria-pressed="false">暫停</button><button id="png">存成圖片</button></div>
+<div class="bottom-note">拖曳旋轉 · 滾輪靠近<br><span id="source-label">範例播放中</span></div><div class="vignette"></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="loading" id="loading">正在準備你的遊樂場</div>
+<noscript>這個互動作品需要啟用 JavaScript。</noscript>
+<script src="../shared/media.js"></script>
+<script type="module">import('./app.js').catch(error=>{console.error(error);const el=document.getElementById('loading');el.textContent='無法載入 3D 場景。請確認網路、WebGL 與 CDN 連線，再重新整理。';el.classList.add('error');});</script>
+<script src="../shared/stats.js" defer></script>
+</body></html>
+

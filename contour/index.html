@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="生成虛構地形的等高線底紋，下載 PNG 或 SVG。">
+<title>等高線印刷所</title>
+<style>
+  :root { color-scheme: light; --ink: #253e32; --paper: #f5f2e9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .app { min-height: 100svh; display: grid; grid-template-columns: 280px minmax(0, 1fr); }
+  aside { background: #fcfaf4; border-right: 1px solid #c9c8b9; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  aside a { color: inherit; font-size: 13px; }
+  h1, p { margin: 0; }
+  h1 { font-size: 24px; line-height: 1.3; }
+  p { font-size: 14px; }
+  label { display: grid; gap: 5px; font-size: 14px; }
+  label span { display: flex; justify-content: space-between; }
+  label.check { display: flex; align-items: center; }
+  input, button, select { font: inherit; accent-color: var(--ink); }
+  input[type="text"], select, button { min-width: 0; background: #fff; border: 1px solid #899287; border-radius: 4px; padding: 7px 9px; color: var(--ink); }
+  button { cursor: pointer; }
+  button#random { background: var(--ink); color: white; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  main { display: grid; place-items: center; padding: clamp(14px, 4vw, 48px); background: #e2e1d8; }
+  canvas { display: block; width: min(100%, calc(100svh - 96px), 1080px); height: auto; box-shadow: 0 5px 24px #26372b24; background: repeating-conic-gradient(#d8d8d8 0% 25%, #fff 0% 50%) 0 0 / 18px 18px; }
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; }
+    aside { border: 0; border-bottom: 1px solid #c9c8b9; }
+    canvas { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <a href="../">← 所有工具</a>
+    <div>
+      <h1>等高線印刷所</h1>
+      <p>把虛構山脈變成海報底紋。</p>
+    </div>
+    <label>地形種子<input type="text" id="seed" value="東海山脈" maxlength="48" spellcheck="false"></label>
+    <label><span>線條密度 <output id="densityValue" for="density"></output></span><input type="range" id="density" min="8" max="36" value="22"></label>
+    <label>配色
+      <select id="palette">
+        <option value="pine">松綠／米白</option>
+        <option value="blueprint">奶白／藍曬</option>
+        <option value="brick">磚紅／淡粉</option>
+        <option value="ink">黑墨／白紙</option>
+      </select>
+    </label>
+    <label class="check"><input id="transparent" type="checkbox">透明背景</label>
+    <button id="random" type="button">換一座山</button>
+    <div class="row">
+      <button id="png" type="button">下載 PNG</button>
+      <button id="svg" type="button">下載 SVG</button>
+    </div>
+  </aside>
+  <main><canvas id="c" width="1080" height="1080" aria-label="虛構地形的等高線預覽"></canvas></main>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('c');
+  const context = canvas.getContext('2d');
+  const size = canvas.width;
+  const cells = 95;
+  const stride = cells + 1;
+  const palettes = {
+    pine: ['#eee8d5', '#294c3b'],
+    blueprint: ['#193b6b', '#fff2cb'],
+    brick: ['#f9e3d7', '#882f27'],
+    ink: ['#ffffff', '#161616']
+  };
+  let paths;
+  let frame;
+
+  function terrain(seed) {
+    let hash = 2166136261;
+    for (const char of seed) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+    const next = () => {
+      hash = (Math.imul(hash, 1664525) + 1013904223) >>> 0;
+      return hash / 4294967296;
+    };
+    const mountains = Array.from({ length: 7 }, () => ({
+      x: next(), y: next(), width: .018 + next() * .052,
+      height: .35 + next() * .75
+    }));
+    const phase = next() * Math.PI * 2;
+    return Float64Array.from({ length: stride ** 2 }, (_, index) => {
+      const x = (index % stride) / cells;
+      const y = Math.floor(index / stride) / cells;
+      let height = .08 * Math.sin(18 * x + 8 * y + phase) + .045 * Math.cos(20 * y - 8 * x);
+      for (const mountain of mountains) {
+        const distance = (x - mountain.x) ** 2 + (y - mountain.y) ** 2;
+        height += mountain.height * Math.exp(-distance / mountain.width);
+      }
+      return height;
+    });
+  }
+
+  function trace(grid, level) {
+    const points = new Map();
+    function edge(a, b) {
+      const key = a * 2 + Number(b - a === stride);
+      if (!points.has(key)) {
+        const mix = (level - grid[a]) / (grid[b] - grid[a]);
+        const x = a % stride + (b % stride - a % stride) * mix;
+        const y = Math.floor(a / stride) + (b - a === stride ? mix : 0);
+        const scale = size / cells;
+        points.set(key, { position: `${(x * scale).toFixed(2)} ${(y * scale).toFixed(2)}`, neighbors: [] });
+      }
+      return points.get(key);
+    }
+    function connect(a, b) {
+      a.neighbors.push(b);
+      b.neighbors.push(a);
+    }
+    for (let y = 0; y < cells; y++) {
+      for (let x = 0; x < cells; x++) {
+        const a = y * stride + x, b = a + 1, d = a + stride, c = d + 1;
+        const corners = [a, b, c, d].map(index => grid[index] >= level);
+        if (corners.every(value => value === corners[0])) continue;
+        const edges = [[a, b], [b, c], [d, c], [a, d]];
+        const crossed = edges.filter((_, i) => corners[i] !== corners[(i + 1) % 4])
+          .map(([from, to]) => edge(from, to));
+        if (crossed.length === 2) {
+          connect(crossed[0], crossed[1]);
+        } else {
+          const centerAbove = (grid[a] + grid[b] + grid[c] + grid[d]) / 4 >= level;
+          const offset = centerAbove === corners[0] ? 0 : 1;
+          connect(crossed[offset], crossed[offset + 1]);
+          connect(crossed[offset + 2], crossed[(offset + 3) % 4]);
+        }
+      }
+    }
+    const visited = new Set();
+    const commands = [];
+    function walk(start) {
+      if (visited.has(start)) return;
+      commands.push('M' + start.position);
+      let previous;
+      for (let point = start; point;) {
+        visited.add(point);
+        const next = point.neighbors.find(neighbor => neighbor !== previous);
+        if (next === start) {
+          commands.push('Z');
+          break;
+        }
+        if (!next || visited.has(next)) break;
+        commands.push('L' + next.position);
+        previous = point;
+        point = next;
+      }
+    }
+    for (const point of points.values()) {
+      if (point.neighbors.length === 1) walk(point);
+    }
+    for (const point of points.values()) walk(point);
+    return commands.join('');
+  }
+
+  function rebuild() {
+    const grid = terrain($('seed').value.trim());
+    const count = Number($('density').value);
+    const low = Math.min(...grid);
+    const high = Math.max(...grid);
+    const groups = ['', ''];
+    for (let i = 1; i <= count; i++) {
+      groups[Number(i % 5 === 0)] += trace(grid, low + (high - low) * i / (count + 1));
+    }
+    paths = groups.map((data, index) => ({ data, shape: new Path2D(data), width: index ? 2.5 : 1.15 }));
+    $('densityValue').value = count;
+    paint();
+  }
+
+  function paint() {
+    const [paper, ink] = palettes[$('palette').value];
+    context.clearRect(0, 0, size, size);
+    if (!$('transparent').checked) {
+      context.fillStyle = paper;
+      context.fillRect(0, 0, size, size);
+    }
+    context.strokeStyle = ink;
+    context.lineJoin = 'round';
+    context.lineCap = 'round';
+    for (const { shape, width } of paths) {
+      context.lineWidth = width;
+      context.stroke(shape);
+    }
+  }
+
+  function scheduleRebuild() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(rebuild);
+  }
+  function flush() {
+    cancelAnimationFrame(frame);
+    rebuild();
+  }
+  $('seed').addEventListener('input', scheduleRebuild);
+  $('density').addEventListener('input', scheduleRebuild);
+  $('palette').addEventListener('change', paint);
+  $('transparent').addEventListener('change', paint);
+  $('random').addEventListener('click', () => {
+    $('seed').value = Math.floor(Math.random() * 36 ** 8).toString(36).padStart(8, '0');
+    flush();
+  });
+  $('png').addEventListener('click', () => {
+    flush();
+    Media.download(canvas, 'contour.png');
+  });
+  $('svg').addEventListener('click', () => {
+    flush();
+    const [paper, ink] = palettes[$('palette').value];
+    const background = $('transparent').checked ? '' : `<rect width="100%" height="100%" fill="${paper}"/>`;
+    const lines = paths.map(({ data, width }) => `<path d="${data}" stroke-width="${width}"/>`).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${background}<g fill="none" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round">${lines}</g></svg>`;
+    Media.saveBlob(new Blob([svg], { type: 'image/svg+xml' }), 'contour.svg');
+  });
+  rebuild();
+})();
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

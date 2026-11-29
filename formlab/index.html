@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>線形工作室 — 畫一條線，做一件立體作品</title>
+<meta name="description" content="自由畫出三維曲線，編輯節點、組合物件、選擇金屬、陶瓷與玻璃，輸出 PNG、GLB 與可再編輯的專案。">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M15 70C15 5 85 5 85 40S15 95 15 55S85 15 85 85' fill='none' stroke='%23ed5d35' stroke-width='12'/%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="回到所有工具"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29C8 2 32 2 32 17S8 41 8 24S32 5 32 35"/></svg><span>線形<span class="brand-sub">立體創作工作室</span></span></a>
+  <button id="library-toggle" aria-expanded="false">形狀</button><input id="project-name" aria-label="作品名稱" value="一個尚未命名的形狀" maxlength="60">
+  <div class="top-actions"><button id="undo" title="復原 Ctrl+Z" disabled>復原</button><button id="redo" title="重做 Ctrl+Shift+Z" disabled>重做</button><button id="open-project">開啟專案</button><input id="project-file" type="file" accept=".json,application/json" hidden><button id="export-toggle" class="primary" aria-expanded="false">匯出作品</button></div>
+</header>
+<main>
+  <aside class="library" aria-label="形狀與物件">
+    <div class="section-head"><h2>從一個形狀開始</h2><span>都可以繼續改</span></div>
+    <div class="presets">
+      <button data-preset="knot" class="preset"><svg viewBox="0 0 160 90"><path d="M45 66C-5 6 94-1 117 34S48 107 37 49S132-4 125 62S27 80 45 28"/></svg><span>金屬結</span><small>一筆連續曲線</small></button>
+      <button data-preset="ribbon" class="preset coral"><svg viewBox="0 0 160 90"><path d="M27 67C18-4 133-4 133 32S37 103 42 50S112 0 119 70"/></svg><span>扭帶</span><small>翻轉的平面</small></button>
+      <button data-preset="beads" class="preset blue"><svg viewBox="0 0 160 90"><ellipse cx="80" cy="45" rx="48" ry="27"/></svg><span>珠鏈</span><small>把線拆成節奏</small></button>
+      <button data-preset="loops" class="preset green"><svg viewBox="0 0 160 90"><ellipse cx="60" cy="45" rx="25" ry="32"/><ellipse cx="94" cy="45" rx="25" ry="32"/></svg><span>環的構成</span><small>組合與穿插</small></button>
+    </div>
+    <div class="library-note">選一個起點，或切到畫筆直接畫。替換範例後仍可復原。</div>
+    <div class="section-head objects-heading"><h2>作品裡的物件</h2><span id="count">0</span></div>
+    <div id="objects" class="objects"></div>
+    <button id="blank" class="text-button">清空，從頭創作</button>
+    <a class="back-link" href="../">回到怪怪網頁工具箱</a>
+  </aside>
+  <section class="viewport" id="viewport" aria-label="三維創作畫布">
+    <canvas id="canvas" aria-label="可繪製、旋轉與編輯的三維場景"></canvas>
+    <div class="modebar" role="toolbar" aria-label="創作工具">
+      <button data-mode="select" class="on" title="選取物件 V"><svg viewBox="0 0 24 24"><path d="m5 3 14 10-7 1-3 7Z"/></svg><span>選取</span><kbd>V</kbd></button>
+      <button data-mode="draw" title="自由畫 B"><svg viewBox="0 0 24 24"><path d="m5 17-1 4 4-1L21 7l-3-3Z M14 8l4 4"/></svg><span>畫筆</span><kbd>B</kbd></button>
+      <button data-mode="edit" title="拖動路徑節點 E"><svg viewBox="0 0 24 24"><path d="M5 17c0-13 14-13 14-3"/><rect x="3" y="15" width="4" height="4"/><rect x="17" y="12" width="4" height="4"/></svg><span>改路徑</span><kbd>E</kbd></button>
+    </div>
+    <div class="viewbar"><button data-view="perspective" class="on">立體</button><button data-view="front">正面</button><button data-view="top">俯視</button><button id="frame">置中作品</button></div>
+    <div class="transformbar" id="transformbar" role="toolbar" aria-label="物件變換"><button data-transform="translate" class="on">移動</button><button data-transform="rotate">旋轉</button><button data-transform="scale">縮放</button><span></span><button id="duplicate">複製</button><button id="delete">刪除</button></div>
+    <div class="canvas-note"><b id="mode-title">選取並組合作品</b><span id="mode-hint">點選物件可修改 · 拖曳空白處旋轉 · 滾輪縮放</span></div>
+    <div class="scene-tools"><button id="grid" aria-pressed="false">格線</button><button id="spin" aria-pressed="false">展示旋轉</button><button id="help-toggle" aria-expanded="false">操作提示</button></div>
+    <div id="help" class="help" hidden><strong>你的線，不必停在一個平面。</strong><p>畫一筆後轉動視角，再畫下一筆。切到「改路徑」，拖動白色節點，把線拉進立體空間。</p><p>選取物件後可用座標軸移動、旋轉與縮放。右鍵拖曳隨時能轉動視角。</p><p>快捷鍵：B 畫筆 · V 選取 · E 路徑 · Delete 刪除 · Ctrl+Z 復原</p></div>
+    <div class="loading" id="loading">正在打開工作室</div>
+  </section>
+  <aside class="inspector" aria-label="作品調整">
+    <div class="inspector-title"><span class="selection-dot" id="selection-dot"></span><h2 id="selection-title">選取物件</h2></div>
+    <p id="selection-note" class="muted">調整選取的物件，或設定下一筆。</p>
+    <section><h3>線的截面</h3><div class="segmented" id="kinds"><button data-kind="tube" class="on">圓管</button><button data-kind="ribbon">扁帶</button><button data-kind="beads">串珠</button></div>
+      <label class="range"><span>粗細<output id="radius-value">0.18</output></span><input id="radius" type="range" min=".04" max=".6" step=".01" value=".18" aria-label="線條粗細"></label>
+      <label class="range" id="twist-field"><span>扭轉<output id="twist-value">1.0 圈</output></span><input id="twist" type="range" min="-3" max="3" step=".1" value="1" aria-label="扁帶扭轉"></label>
+      <label class="check"><input id="closed" type="checkbox">首尾相接</label>
+    </section>
+    <section><h3>材質與顏色</h3><div class="materials" id="materials"><button data-material="chrome" class="on"><i class="chrome"></i><span>金屬</span></button><button data-material="ceramic"><i class="ceramic"></i><span>陶瓷</span></button><button data-material="glass"><i class="glass"></i><span>玻璃</span></button></div>
+      <div class="color-row"><label>起點<input type="color" id="color-a" value="#c9d2d1" aria-label="線條起點顏色"></label><label>終點<input type="color" id="color-b" value="#e4e8e5" aria-label="線條終點顏色"></label><button id="solid" title="讓終點與起點同色">同色</button></div>
+      <div class="swatches" id="swatches"><button data-colors="#c9d2d1,#f2f3ee" style="--a:#c9d2d1;--b:#f2f3ee" aria-label="銀色"></button><button data-colors="#f05b35,#f6ad69" style="--a:#f05b35;--b:#f6ad69" aria-label="橘紅"></button><button data-colors="#2759d5,#7088f0" style="--a:#2759d5;--b:#7088f0" aria-label="鈷藍"></button><button data-colors="#bfd4b9,#edf1be" style="--a:#bfd4b9;--b:#edf1be" aria-label="嫩綠"></button><button data-colors="#3c272b,#a46e71" style="--a:#3c272b;--b:#a46e71" aria-label="梅棕"></button><button data-colors="#f0b4ce,#fce6b0" style="--a:#f0b4ce;--b:#fce6b0" aria-label="粉黃"></button></div>
+    </section>
+    <section id="transform-fields"><h3>位置與比例</h3><div class="xyz"><label>X<input id="pos-x" type="number" step=".1" value="0" aria-label="X 位置"></label><label>Y<input id="pos-y" type="number" step=".1" value="0" aria-label="Y 位置"></label><label>Z<input id="pos-z" type="number" step=".1" value="0" aria-label="Z 位置"></label></div><button id="mirror" class="wide-button">左右翻轉</button></section>
+    <section><h3>攝影棚</h3><div class="color-row"><label>背景<input id="background" type="color" value="#d8dbd5" aria-label="攝影棚背景"></label><button id="light">換個打光方向</button></div><label class="check"><input id="floor" type="checkbox" checked>地面與陰影</label></section>
+    <p class="inspector-foot">作品在你的瀏覽器裡製作。儲存專案後，可以回來接著改。</p>
+  </aside>
+</main>
+<div class="export-panel" id="export-panel" hidden><h2>帶走你的作品</h2><label>圖片尺寸<select id="export-size"><option value="square">正方形 · 2048 × 2048</option><option value="poster">直式 · 1600 × 2000</option><option value="wide">橫式 · 2400 × 1600</option></select></label><label class="check"><input id="transparent" type="checkbox">透明背景</label><button class="primary" id="png">下載 PNG 圖片</button><button id="glb">下載 GLB 立體模型</button><button id="save-project">儲存可編輯專案</button><p>PNG 是渲染圖片；GLB 保留幾何與材質；專案檔保留路徑與調整設定。</p></div>
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+<script src="../shared/media.js"></script>
+<script type="module">import('./app.js').catch(error=>{console.error(error);const el=document.getElementById('loading');el.textContent='工作室無法載入。請確認網路與 WebGL 後重新整理。';el.classList.add('error');});</script>
+<script src="../shared/stats.js" defer></script>
+</body></html>

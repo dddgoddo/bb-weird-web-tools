@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>捲動劇場 — 把滾輪變成電影推桿</title>
+<meta name="description" content="三幕可逆的捲動敘事：穿過遠景、文字與你的圖片，調整景深、配色與標題。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<style>
+:root{--bg:#100e1c;--ink:#f7eee1;--accent:#ff7853;--panel:#191625}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Microsoft JhengHei",system-ui,sans-serif}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}a{color:inherit}.back{position:fixed;right:24px;top:20px;z-index:5;text-decoration:none;background:#15121de6;border:1px solid #ffffff30;border-radius:30px;padding:9px 16px;color:#f7eee1;font-size:14px}.app{display:grid;grid-template-columns:260px 1fr;align-items:start}aside{position:sticky;top:0;height:100svh;padding:32px 22px;background:var(--panel);border-right:1px solid #ffffff18;display:flex;flex-direction:column;gap:20px;overflow:auto}h1{font-size:24px;letter-spacing:-1px;margin:0}aside p{font-size:14px;color:#bdb6cc;margin:0}label{display:flex;flex-direction:column;gap:8px;font-size:14px}label span{display:flex;justify-content:space-between}input[type=text],select{width:100%;min-width:0;background:#ffffff0b;border:1px solid #ffffff35;border-radius:8px;padding:10px;color:var(--ink)}select option{color:#181322;background:#fff}input[type=range]{width:100%;accent-color:var(--accent)}input[type=file]{font-size:14px;width:100%}button{padding:10px 14px;border:1px solid #ffffff35;background:#ffffff0a;color:var(--ink);border-radius:9px;cursor:pointer}button.main{background:var(--accent);color:var(--bg);border:0;font-weight:800}.row{display:flex;gap:8px;flex-wrap:wrap}.hint{margin-top:auto;font-size:14px;color:#a49aaf}.story{height:400svh;min-width:0}.stage{height:100svh;position:sticky;top:0;overflow:hidden;isolation:isolate}canvas{position:absolute;width:100%;height:100%;display:block}.caption{position:absolute;left:7%;top:12%;max-width:80%;pointer-events:none}.eyebrow{font-size:14px;color:var(--accent);letter-spacing:.15em}.caption h2{font-size:clamp(48px,8vw,128px);letter-spacing:-.075em;line-height:1.03;margin:22px 0;white-space:pre-line;overflow-wrap:anywhere;max-width:10ch;text-shadow:0 3px 30px #0006}.caption p{font-size:16px;color:#dfd5e6;max-width:26ch}.foot{position:absolute;left:7%;right:7%;bottom:32px;display:flex;justify-content:space-between;font-size:14px;color:#dfd5e6}.track{height:2px;position:absolute;bottom:0;left:0;width:100%;background:#ffffff20}.track i{display:block;height:100%;background:var(--accent);width:0}.status{min-height:1.5em;font-size:14px;color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(max-width:760px){.app{display:block}aside{position:relative;height:auto;padding:24px 20px;gap:14px;border:0}aside h1{padding-right:120px}aside label{max-width:none}.row button{flex:1}.back{right:12px;top:14px;padding:8px 12px}.hint{margin:0}.story{height:360svh}.caption{top:12%;left:7%;max-width:86%}.caption h2{font-size:clamp(50px,15vw,92px)}.caption p{max-width:24ch}.foot{bottom:24px}}
+.settings summary{cursor:pointer;font-weight:700;font-size:14px}.controls{display:flex;flex-direction:column;gap:18px;padding-top:18px}
+</style>
+</head>
+<body>
+<a class="back" href="../">← 所有工具</a>
+<div class="app">
+<aside>
+  <h1>捲動劇場</h1><p>把滾輪變成電影推桿。<br>往下走，也能倒帶。</p>
+  <details class="settings" id="settings" open><summary>調整場景</summary><div class="controls">
+  <label>片名<input id="text" type="text" maxlength="24" value="走進另一種可能"></label>
+  <label><span>景深 <output id="depthV">70</output></span><input id="depth" type="range" min="0" max="100" value="70"></label>
+  <label>場景配色<select id="mode"><option value="dusk">紫暮與珊瑚</option><option value="ocean">深海與冰藍</option><option value="forest">墨綠與酸橙</option></select></label>
+  <label>換成你的作品<input id="file" type="file" accept="image/*"></label>
+  <div class="row"><button class="main" id="start">開始入場</button><button id="reset">重播</button></div>
+  <label><span>鏡頭進度 <output id="progressV">0%</output></span><input id="progress" type="range" min="0" max="100" value="0" aria-label="鏡頭進度"></label>
+  <div class="row"><button id="png">存畫面 PNG</button><button id="sample">恢復範例</button></div>
+  <p id="status" class="status" role="status"></p>
+  </div></details>
+  <p class="hint">用滾輪、觸控捲動，或拖動進度。<br>圖片只在你的瀏覽器裡。</p>
+</aside>
+<main class="story" id="story">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="三幕捲動風景"></canvas>
+    <div class="caption"><div class="eyebrow" id="act">序幕・遠方來信</div><h2 id="headline">走進另一種可能</h2><p id="line">有些風景，要靠近一點才看得見。</p></div>
+    <div class="foot"><span id="instruction">往下捲動，故事才會發生</span><span id="counter">01 / 03</span></div>
+    <div class="track"><i id="bar"></i></div>
+  </div>
+</main>
+</div>
+<script src="../shared/media.js"></script>
+<script>
+(() => {
+  const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const palettes={dusk:['#100e1c','#41305b','#ff7853','#f7eee1'],ocean:['#081a27','#16435b','#70e1ec','#e9f9ff'],forest:['#0b1c18','#24483d','#c9ee81','#f1f5dc']};
+  let source=Media.sample(800,1000,23),p=0,w=1,h=1,dirty=true;
+  const read=()=>{ $('depthV').value=$('depth').value; $('headline').textContent=$('text').value||'走進另一種可能'; const c=palettes[$('mode').value];document.documentElement.style.setProperty('--accent',c[2]);dirty=true; };
+  ['text','depth','mode'].forEach(id=>$(id).addEventListener('input',read));read();
+  // ===== 核心：捲動位置就是鏡頭時間，可自由往返 =====
+  function resize(){const r=$('stage').getBoundingClientRect();w=r.width;h=r.height;const d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*d);cv.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);dirty=true;}
+  new ResizeObserver(resize).observe($('stage'));
+  function sync(){const r=$('story').getBoundingClientRect();p=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-h)));$('progress').value=p*100;$('progressV').value=Math.round(p*100)+'%';$('bar').style.width=p*100+'%';const n=p<.33?0:p<.72?1:2;$('counter').textContent=(n+1)+' / 03';$('act').textContent=['序幕・遠方來信','中場・穿過日常','終幕・換個角度'][n];$('line').textContent=['有些風景，要靠近一點才看得見。','文字退後，讓你的作品站到前面。','原來，另一種可能一直都在這裡。'][n];$('instruction').textContent=p>.98?'往上捲動，就能倒帶':'往下捲動，故事才會發生';$('headline').style.opacity=String(p>.33&&p<.73?.16:1);dirty=true;}
+  addEventListener('scroll',sync,{passive:true});
+  function seek(value){const y=scrollY+$('story').getBoundingClientRect().top+value*($('story').offsetHeight-h);scrollTo({top:y,behavior:'instant'});sync();}
+  $('progress').oninput=e=>seek(+e.target.value/100);$('start').onclick=()=>seek(.04);$('reset').onclick=()=>seek(0);
+  function cover(src,x,y,ww,hh){const [sw,sh]=Media.size(src),s=Math.max(ww/sw,hh/sh);g.save();g.beginPath();g.roundRect(x,y,ww,hh,6);g.clip();g.drawImage(src,x+(ww-sw*s)/2,y+(hh-sh*s)/2,sw*s,sh*s);g.restore();}
+  function render(t){const [bg,middle,accent,ink]=palettes[$('mode').value],depth=+$('depth').value/100,travel=p*depth;
+    g.fillStyle=bg;g.fillRect(0,0,w,h);const glow=g.createRadialGradient(w*.7,h*.45,0,w*.7,h*.45,h*.8);glow.addColorStop(0,middle);glow.addColorStop(1,bg);g.fillStyle=glow;g.fillRect(0,0,w,h);
+    for(let i=0;i<90;i++){g.globalAlpha=.2+(i%7)*.09;g.fillStyle=ink;g.fillRect((i*137.7)%w,(i*97.3+travel*h*.25)%h,1.3,1.3);}g.globalAlpha=1;
+    const cx=w*(w<600?.55:.65),cy=h*.53;g.save();g.translate(cx,cy);g.rotate(-.13+travel*.25);g.strokeStyle=accent;
+    for(let i=0;i<9;i++){const s=(.17+i*.10+travel*.7)%1.1,ww=w*(.3+s*.9),hh=h*(.14+s*.78);g.globalAlpha=.1+s*.35;g.lineWidth=1.2;g.strokeRect(-ww/2,-hh/2,ww,hh);}g.restore();g.globalAlpha=1;
+    const emphasis=Math.sin(Math.min(1,p/.8)*Math.PI),iw=Math.min(w*.63,h*.55)*(1+emphasis*.35),ih=iw*1.18,x=cx-iw/2-Math.sin(p*Math.PI)*w*.12,y=cy-ih/2;
+    g.save();g.translate(x+iw/2,y+ih/2);g.rotate((.12-p*.18)*depth+(reduced?0:Math.sin(t*.4)*.006));g.shadowColor='#0008';g.shadowBlur=35;g.fillStyle=accent;g.fillRect(-iw/2-7,-ih/2-7,iw+14,ih+14);g.shadowBlur=0;cover(source,-iw/2,-ih/2,iw,ih);g.restore();
+    for(let i=0;i<3;i++){const x2=w*(.12+i*.37)-travel*w*(.2+i*.15),y2=h*(.65+i*.1);g.save();g.translate(x2,y2);g.rotate(.45+travel);g.fillStyle=i%2?middle:accent;g.globalAlpha=.9;g.fillRect(-w*.05,-h*.02,w*.1,h*.04);g.restore();}g.globalAlpha=1;
+  }
+  $('file').onchange=()=>{const file=$('file').files[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{source=img;URL.revokeObjectURL(url);$('status').textContent='你的作品已入鏡';dirty=true;};img.onerror=()=>{URL.revokeObjectURL(url);$('status').textContent='圖片無法讀取，請換一張圖片';};img.src=url;};
+  $('sample').onclick=()=>{source=Media.sample(800,1000,23);$('file').value='';$('status').textContent='已恢復範例';dirty=true;};
+  $('png').onclick=()=>{const out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const a=out.getContext('2d'),d=cv.width/w;a.drawImage(cv,0,0);a.scale(d,d);a.fillStyle=palettes[$('mode').value][3];a.font=`900 ${Math.min(w*.08,72)}px "Microsoft JhengHei",sans-serif`;a.fillText($('text').value||'走進另一種可能',w*.07,h*.22,w*.84);a.font='16px "Microsoft JhengHei",sans-serif';a.fillText($('act').textContent,w*.07,h*.11);Media.download(out,'捲動劇場.png');};
+  // ===== 核心結束 =====
+  if(innerWidth<760)$('settings').open=false;resize();sync();(function loop(now){if(!document.hidden&&(dirty||!reduced)){render(now/1000);dirty=false;}requestAnimationFrame(loop);})(0);
+})();
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

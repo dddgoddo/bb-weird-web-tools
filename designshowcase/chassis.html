@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>斷面車房｜概念跑車發表</title>
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body class="chassis">
+  <header class="nav wrap"><a href="index.html">← 動態網頁展演</a><a href="#details">車體細節</a></header>
+  <main>
+    <section class="chassis-hero">
+      <img class="chassis-photo" src="assets/chassis.webp" alt="銀色楔形概念跑車停在環形混凝土測試場">
+      <div class="wrap chassis-title"><p class="brand">斷面車房</p><h1>RIFT / 78</h1><p>一台以七〇年代楔形車為靈感的虛構概念跑車。</p><a class="primary" href="#details">探索設計</a></div>
+    </section>
+    <section id="details" class="wrap panel-section chassis-details">
+      <div class="section-intro"><h2>拆解輪廓</h2><p>從車頭、腰線到接地輪廓，逐段觀察車身比例。</p></div>
+      <div class="car-tabs" role="group" aria-label="觀看部位">
+        <button type="button" data-view="body" aria-pressed="true">全車</button>
+        <button type="button" data-view="nose" aria-pressed="false">車頭</button>
+        <button type="button" data-view="wheel" aria-pressed="false">車輪</button>
+      </div>
+      <figure class="car-detail" data-view="body">
+        <div class="detail-photo"><img src="assets/chassis.webp" alt=""></div>
+        <figcaption><h3 id="detail-title">短尾與楔形車身</h3><p id="detail-body">低車鼻、長側窗與短尾形成清楚的楔形，銀色鈑件讓腰線在明暗間延伸。</p></figcaption>
+      </figure>
+    </section>
+  </main>
+  <script src="chassis.js" defer></script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>
