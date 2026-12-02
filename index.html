@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5ef">
 <title>怪怪網頁工具箱｜瀏覽器創作實驗室</title>
-<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 51 個免費工具。">
+<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 52 個免費工具。">
 <meta property="og:title" content="怪怪網頁工具箱｜瀏覽器創作實驗室">
-<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 51 個免費工具和互動作品。">
+<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 52 個免費工具和互動作品。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232539d9'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='white'%3E✳%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="shared/home.css">
 <script src="shared/hero-art.js" defer></script>
@@ -27,7 +27,7 @@
     <div class="hero-copy">
       <p class="kicker">瀏覽器創作實驗室</p>
       <h1 id="home-title">怪怪網頁<span>工具箱</span></h1>
-      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。51 個免費工具和互動實驗，打開就能玩。</p>
+      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。52 個免費工具和互動實驗，打開就能玩。</p>
       <div class="hero-actions">
         <a class="button button--primary" href="#tools">探索全部工具</a>
         <a class="button button--outline" href="designshowcase/">看互動展演</a>
@@ -56,7 +56,7 @@
         <button type="button" data-f="toy" aria-pressed="false">互動玩具</button>
         <button type="button" data-f="gen" aria-pressed="false">趣味生成</button>
       </div>
-      <p class="count" id="result-count" role="status">51 個工具</p>
+      <p class="count" id="result-count" role="status">52 個工具</p>
     </div>
     <div class="grid">
       <a class="card" data-cat="toy game gen" href="bowlbloom/">
@@ -150,6 +150,10 @@
       <a class="card" data-cat="3d toy" href="ferrofluid/">
         <canvas data-demo="ferrofluid" aria-hidden="true"></canvas>
         <div class="txt"><div><span class="category">3D 互動</span><h3>磁流體實驗室</h3><p>用游標吸起金屬尖刺，也可以固定磁場，觀察形狀如何變化。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
+      <a class="card" data-cat="3d toy student" href="ferrofluid-rig/">
+        <canvas data-demo="ferrofluidrig" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">3D 機構</span><h3>磁流體機構原型</h3><p>互動磁流體淺盤與極座標三軸硬體結構，可透視馬達電路與爆炸圖拆解。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
       </a>
       <a class="card" data-cat="3d toy" href="pocketgalaxy/">
         <canvas data-demo="pocketgalaxy" aria-hidden="true"></canvas>
@@ -521,6 +525,21 @@
     ferrofluid(g, w, h, t) {
       g.fillStyle='#e9ece7';g.fillRect(0,0,w,h);g.fillStyle='#a5afa0';g.beginPath();g.ellipse(w*.53,h*.7,w*.34,h*.2,0,0,Math.PI*2);g.fill();
       for(let row=0;row<6;row++)for(let col=0;col<13;col++){const x=w*(.24+col*.046)+row%2*w*.023,y=h*(.52+row*.043),d=Math.hypot(col-6-Math.sin(t)*2,row-2),height=h*(.035+Math.exp(-d*d/12)*.28);g.fillStyle='#222d29';g.beginPath();g.moveTo(x-w*.022,y);g.quadraticCurveTo(x,y-height,x+w*.022,y);g.fill();}
+    },
+    ferrofluidrig(g, w, h, t) {
+      g.fillStyle='#f3f0e8';g.fillRect(0,0,w,h);
+      const lift=(Math.sin(t*1.2)*.5+.5)*h*.11;
+      g.fillStyle='#d8c3a2';g.beginPath();g.ellipse(w*.5,h*.81,w*.26,h*.08,0,0,Math.PI*2);g.fill();
+      g.fillStyle='#0b7a82';g.fillRect(w*.36,h*.73,w*.12,h*.06);
+      g.fillStyle='#2b3236';g.fillRect(w*.53,h*.71,w*.1,h*.08);
+      g.strokeStyle='#658e7b';g.lineWidth=1.4;g.setLineDash([3,3]);
+      g.beginPath();g.moveTo(w*.5,h*.78);g.lineTo(w*.5,h*.36-lift);g.stroke();g.setLineDash([]);
+      const mx=w*(.5+Math.sin(t*1.6)*.11);
+      g.fillStyle='#cfd5da';g.fillRect(w*.31,h*.59-lift*.4,w*.38,h*.035);
+      g.fillStyle='#9aa4ad';g.beginPath();g.ellipse(mx,h*.55-lift*.65,w*.045,h*.028,0,0,Math.PI*2);g.fill();
+      const dy=h*.42-lift;
+      g.fillStyle='#293c38';g.beginPath();g.ellipse(w*.5,dy,w*.28,h*.095,0,0,Math.PI*2);g.fill();
+      for(let i=-4;i<=4;i++){const sx=w*.5+i*w*.048,d=Math.abs(sx-mx)/(w*.12),sh=h*(.02+Math.exp(-d*d)*.16);g.fillStyle='#0e1214';g.beginPath();g.moveTo(sx-w*.02,dy);g.quadraticCurveTo(sx,dy-sh,sx+w*.02,dy);g.fill();}
     },
     pocketgalaxy(g,w,h,t){
       g.fillStyle='#080914';g.fillRect(0,0,w,h);for(let i=0;i<750;i++){const r=((i*131)%751)/751,a=i*2.4+r*5+t*.12,x=w*.5+Math.cos(a)*r*w*.43,y=h*.53+Math.sin(a)*r*h*.32;g.fillStyle=i%3?'#b98c99':'#ffe9b6';g.globalAlpha=1-r*.65;g.fillRect(x,y,i%13?1.5:3,i%13?1.5:3);}g.globalAlpha=1;

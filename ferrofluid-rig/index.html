@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferrofluid. — 磁流體實體機構互動原型 № 01</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --ink: #293c38;
+      --ink-strong: #1e2e2a;
+      --cta: #354f45;
+      --cta-hover: #456454;
+      --cta-text: #fcfcf6;
+      --sage: #658e7b;
+      --sage-dot: #6e9a72;
+      --sage-slider: #5c8170;
+      --muted: #7c8b7f;
+      --muted-light: #96a095;
+      --rule: #dbe0d3;
+      --glass: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(252, 252, 246, 0.64));
+      --shadow: 0 16px 52px rgba(41, 60, 56, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 42% 48%, #f8f6ef 0%, var(--bg) 62%, #e9e5da 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #scene.over-dish {
+      cursor: crosshair;
+    }
+
+    #scene.dragging-orbit {
+      cursor: grabbing;
+    }
+
+    /* Editorial Top-Left Header */
+    header.editorial {
+      position: fixed;
+      top: 34px;
+      left: 40px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: 360px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .back-home {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .back-home:hover {
+      color: var(--ink);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage-dot);
+      box-shadow: 0 0 0 3px rgba(110, 154, 114, 0.18);
+    }
+
+    header.editorial h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(40px, 4.6vw, 64px);
+      line-height: 0.96;
+      letter-spacing: -2.5px;
+      color: var(--ink);
+    }
+
+    header.editorial h1 span.period {
+      color: var(--sage);
+    }
+
+    header.editorial p {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* Top-Right Telemetry Pill */
+    .live-pill {
+      position: fixed;
+      top: 34px;
+      right: 40px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+    }
+
+    .live-pill .pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4e9a67;
+      box-shadow: 0 0 8px rgba(78, 154, 103, 0.8);
+    }
+
+    /* Right Floating Inspector Card */
+    aside.inspector {
+      position: fixed;
+      top: 50%;
+      right: 40px;
+      transform: translateY(-50%);
+      width: 288px;
+      max-height: calc(100vh - 130px);
+      overflow-y: auto;
+      z-index: 20;
+      padding: 22px 22px 18px;
+      border-radius: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: var(--shadow);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(101, 142, 123, 0.35) transparent;
+    }
+
+    .band {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .band:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-kicker {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .status-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .status-meta {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 12px;
+      color: var(--sage);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(124, 139, 127, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 45%;
+      background: var(--sage);
+      border-radius: 999px;
+      transition: width 0.12s ease-out;
+    }
+
+    /* Primary Toggle & Buttons */
+    .btn-primary {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--cta);
+      color: var(--cta-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--cta-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary[aria-pressed="true"] {
+      background: #23493c;
+      box-shadow: 0 0 0 3px rgba(101, 142, 123, 0.28);
+    }
+
+    .switch-pill {
+      display: inline-flex;
+      align-items: center;
+      width: 34px;
+      height: 19px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: background 0.2s ease;
+    }
+
+    .switch-knob {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fcfcf6;
+      transform: translateX(0);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-primary[aria-pressed="true"] .switch-pill {
+      background: #87c5a6;
+    }
+
+    .btn-primary[aria-pressed="true"] .switch-knob {
+      transform: translateX(15px);
+    }
+
+    .btn-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--sage);
+    }
+
+    .btn-secondary[aria-pressed="true"] {
+      background: rgba(101, 142, 123, 0.16);
+      border-color: var(--sage);
+      color: var(--ink-strong);
+    }
+
+    /* 3-Column Serif Telemetry */
+    .tally-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .tally-item .val {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .tally-item .lbl {
+      margin-top: 3px;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .slider-row output {
+      font-family: Georgia, serif;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      accent-color: var(--sage-slider);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Material CMF Swatches */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid #f7f5ee;
+      outline: 1px solid transparent;
+      cursor: pointer;
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.7), 0 2px 6px rgba(41, 60, 56, 0.16);
+      transition: transform 0.15s ease, outline-color 0.15s ease;
+    }
+
+    .swatch:hover { transform: scale(1.08); }
+    .swatch[aria-pressed="true"] {
+      outline: 2px solid var(--sage);
+      transform: scale(1.06);
+    }
+
+    .swatch-name {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Utility Footer Row */
+    .util-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .util-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .util-btn:hover {
+      color: var(--ink);
+      background: rgba(101, 142, 123, 0.1);
+    }
+
+    /* Footer */
+    footer.hud-footer {
+      position: fixed;
+      left: 40px;
+      right: 40px;
+      bottom: 26px;
+      z-index: 10;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .how-to {
+      max-width: 340px;
+    }
+
+    .how-to .kicker {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .how-to .tagline {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 14.5px;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .how-to .micro {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .reset-pill {
+      pointer-events: auto;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .reset-pill:hover {
+      background: rgba(255, 255, 255, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .colophon {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      color: var(--muted-light);
+      text-transform: uppercase;
+    }
+
+    /* 3D Projected Callout Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+
+    .callout {
+      position: absolute;
+      transform: translate(12px, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(252, 252, 246, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(41, 60, 56, 0.14);
+      box-shadow: 0 4px 16px rgba(41, 60, 56, 0.08);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .callout.visible {
+      opacity: 1;
+    }
+
+    .callout .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .callout .sub {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 9.5px;
+    }
+
+    @media (max-width: 820px) {
+      header.editorial { top: 18px; left: 20px; }
+      header.editorial h1 { font-size: 36px; }
+      .live-pill { top: 18px; right: 20px; }
+      aside.inspector {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        transform: none;
+        border-radius: 20px 20px 0 0;
+        max-height: 44vh;
+        padding: 16px 18px;
+      }
+      footer.hud-footer { display: none; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="labels-layer" aria-hidden="true"></div>
+
+  <header class="editorial">
+    <a class="back-home" href="../">← 所有工具</a>
+    <div class="eyebrow"><span class="dot"></span>INTERACTIVE HARDWARE · № 01</div>
+    <h1>Ferrofluid<span class="period">.</span></h1>
+    <p>Ø160mm 磁流體淺盤 × 極座標三軸機構原型（12V 動力 / 5V 控制），支援即時透視內部與爆炸圖拆解。</p>
+  </header>
+
+  <div class="live-pill">
+    <span class="pulse"></span>
+    <span>12V / 5V · Three.js Live</span>
+  </div>
+
+  <aside class="inspector" aria-label="機構與模擬控制器">
+    <div class="band">
+      <div class="section-kicker">
+        <span>POLAR MECHANISM</span>
+        <span>✳</span>
+      </div>
+      <div class="status-row">
+        <span class="status-title" id="mode-label">游標模擬上方手部</span>
+        <span class="status-meta" id="field-label">磁場 55%</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="field-meter"></div>
+      </div>
+    </div>
+
+    <div class="band">
+      <button id="btn-xray" class="btn-primary" type="button" aria-pressed="false">
+        <span>透視內部機構（含電路／馬達）</span>
+        <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
+      </button>
+      <div class="btn-pair">
+        <button id="btn-grid" class="btn-secondary" type="button" aria-pressed="true">⬡ 導磁網格</button>
+        <button id="btn-auto" class="btn-secondary" type="button" aria-pressed="true">✦ 自動演示</button>
+      </div>
+      <div class="btn-pair" style="margin-top: 8px;">
+        <button id="btn-labels" class="btn-secondary" type="button" aria-pressed="true">◎ 零件標註</button>
+        <button id="btn-pause" class="btn-secondary" type="button">Ⅱ 暫停</button>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="tally-grid">
+        <div class="tally-item">
+          <div class="val" id="val-theta">90°</div>
+          <div class="lbl">θ 旋轉角</div>
+        </div>
+        <div class="tally-item">
+          <div class="val" id="val-radius">0</div>
+          <div class="lbl">r 滑塊 mm</div>
+        </div>
+        <div class="tally-item">
+          <div class="val" id="val-z">8.5</div>
+          <div class="lbl">Z 磁距 mm</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="slider-group">
+        <div class="slider-row">
+          <label for="slider-explode">
+            <span>爆炸圖拆解（Exploded View）</span>
+            <output id="out-explode" for="slider-explode">0%</output>
+          </label>
+          <input id="slider-explode" type="range" min="0" max="100" value="0" step="1" />
+        </div>
+
+        <div class="slider-row">
+          <label for="slider-field">
+            <span>模擬手部靠近 / 尖刺高度</span>
+            <output id="out-field" for="slider-field">65%</output>
+          </label>
+          <input id="slider-field" type="range" min="0" max="100" value="65" step="1" />
+        </div>
+
+        <div class="slider-row">
+          <label for="slider-pitch">
+            <span>導磁點陣間距（Pin Pitch）</span>
+            <output id="out-pitch" for="slider-pitch">11mm · 139顆</output>
+          </label>
+          <input id="slider-pitch" type="range" min="8" max="18" value="11" step="1" />
+        </div>
+
+        <div class="slider-row">
+          <label for="slider-led">
+            <span>12V COB 盤緣補光</span>
+            <output id="out-led" for="slider-led">75%</output>
+          </label>
+          <input id="slider-led" type="range" min="0" max="100" value="75" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="section-kicker">
+        <span>外殼材質預覽 CMF</span>
+        <span>LASER CUT</span>
+      </div>
+      <div class="swatch-row">
+        <button class="swatch" type="button" data-cmf="plaster" aria-pressed="true" title="溫潤霧白" style="background: linear-gradient(145deg, #f3f0e7, #d7d1c3);"></button>
+        <button class="swatch" type="button" data-cmf="charcoal" aria-pressed="false" title="消光深炭" style="background: linear-gradient(145deg, #4b5054, #222628);"></button>
+        <button class="swatch" type="button" data-cmf="aluminum" aria-pressed="false" title="陽極銀鋁" style="background: linear-gradient(145deg, #e5e8eb, #adb4ba);"></button>
+        <span class="swatch-name" id="cmf-name">溫潤霧白</span>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="util-row">
+        <button class="util-btn" id="btn-topview" type="button">◎ 俯視</button>
+        <button class="util-btn" id="btn-sideview" type="button">◧ 剖側視</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="hud-footer">
+    <div class="how-to">
+      <div class="kicker">HOW TO INTERACT</div>
+      <div class="tagline">滑鼠移到黑盤上模擬手部位置，按住左鍵壓近磁鐵</div>
+      <div class="micro">右鍵（或盤外左鍵）拖曳旋轉視角 · 滾輪縮放 · 開啟透視或拉動爆炸圖檢視內部機構</div>
+    </div>
+    <button class="reset-pill" id="btn-reset" type="button">↙ 重設視角</button>
+    <div class="colophon">Ø160MM DISH · POLAR 3-AXIS · 12V / 5V</div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. Scene, Camera, Renderer, Studio Lighting (Harbor Jelly Aesthetic)
+    // =========================================================================
+    const canvas = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 220);
+    const DEFAULT_CAM_POS = new THREE.Vector3(28, 25, 33);
+    const DEFAULT_TARGET = new THREE.Vector3(3.6, 4.4, 0); // offset left so right card never overlaps hero
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 14;
+    controls.maxDistance = 75;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Procedural Studio Softbox Environment Map for crisp liquid-metal specular reflections
+    function createStudioEnvMap() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xdedbd2);
+
+      const stripMat1 = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const strip1 = new THREE.Mesh(new THREE.PlaneGeometry(36, 12), stripMat1);
+      strip1.position.set(16, 22, 16);
+      strip1.lookAt(0, 0, 0);
+      envScene.add(strip1);
+
+      const stripMat2 = new THREE.MeshBasicMaterial({ color: 0xfff5e4 });
+      const strip2 = new THREE.Mesh(new THREE.PlaneGeometry(28, 10), stripMat2);
+      strip2.position.set(-20, 18, -12);
+      strip2.lookAt(0, 0, 0);
+      envScene.add(strip2);
+
+      const ringStrip = new THREE.Mesh(
+        new THREE.TorusGeometry(18, 1.2, 8, 48),
+        new THREE.MeshBasicMaterial({ color: 0xf4f7fa })
+      );
+      ringStrip.rotation.x = Math.PI / 2;
+      ringStrip.position.y = 14;
+      envScene.add(ringStrip);
+
+      const darkFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 80),
+        new THREE.MeshBasicMaterial({ color: 0x2a2f2e })
+      );
+      darkFloor.rotation.x = -Math.PI / 2;
+      darkFloor.position.y = -14;
+      envScene.add(darkFloor);
+
+      const rt = pmrem.fromScene(envScene, 0.035);
+      pmrem.dispose();
+      return rt.texture;
+    }
+    scene.environment = createStudioEnvMap();
+
+    // Studio lights
+    const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xb8b5aa, 0.85);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.8);
+    keyLight.position.set(18, 32, 20);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 6;
+    keyLight.shadow.camera.far = 80;
+    const sc = 22;
+    keyLight.shadow.camera.left = -sc;
+    keyLight.shadow.camera.right = sc;
+    keyLight.shadow.camera.top = sc;
+    keyLight.shadow.camera.bottom = -sc;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.radius = 3.5;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xdbe8f5, 0.9);
+    rimLight.position.set(-22, 16, -18);
+    scene.add(rimLight);
+
+    // Ground shadow catcher
+    const shadowFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 120),
+      new THREE.ShadowMaterial({ opacity: 0.16, color: 0x263532 })
+    );
+    shadowFloor.rotation.x = -Math.PI / 2;
+    shadowFloor.position.y = 0;
+    shadowFloor.receiveShadow = true;
+    scene.add(shadowFloor);
+
+    // =========================================================================
+    // 2. Materials Library (1 unit = 10 mm)
+    // =========================================================================
+    const CMF_PRESETS = {
+      plaster: { name: '溫潤霧白', color: 0xe7e3d8, roughness: 0.62, metalness: 0.05 },
+      charcoal: { name: '消光深炭', color: 0x2d3235, roughness: 0.55, metalness: 0.18 },
+      aluminum: { name: '陽極銀鋁', color: 0xcbd0d4, roughness: 0.32, metalness: 0.72 }
+    };
+
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: CMF_PRESETS.plaster.color,
+      roughness: CMF_PRESETS.plaster.roughness,
+      metalness: CMF_PRESETS.plaster.metalness,
+      transparent: true,
+      opacity: 1.0,
+      side: THREE.DoubleSide
+    });
+
+    const dishRimMat = new THREE.MeshStandardMaterial({
+      color: 0x272b2d,
+      roughness: 0.42,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 1.0
+    });
+
+    const acrylicClearMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe6f0ef,
+      roughness: 0.12,
+      metalness: 0.0,
+      transmission: 0.45,
+      transparent: true,
+      opacity: 0.78
+    });
+
+    const acrylicBlackMat = new THREE.MeshStandardMaterial({
+      color: 0x16181a,
+      roughness: 0.35,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.96
+    });
+
+    const plywoodMat = new THREE.MeshStandardMaterial({
+      color: 0xd8c3a2,
+      roughness: 0.75,
+      metalness: 0.02
+    });
+
+    const metalSilverMat = new THREE.MeshStandardMaterial({
+      color: 0xd2d7dc,
+      roughness: 0.25,
+      metalness: 0.88
+    });
+
+    const magnetMat = new THREE.MeshStandardMaterial({
+      color: 0xe4e8ec,
+      roughness: 0.14,
+      metalness: 0.96
+    });
+
+    const motorBlackMat = new THREE.MeshStandardMaterial({
+      color: 0x222528,
+      roughness: 0.45,
+      metalness: 0.4
+    });
+
+    const servoBlueMat = new THREE.MeshStandardMaterial({
+      color: 0x1f6fa8,
+      roughness: 0.35,
+      metalness: 0.15
+    });
+
+    const pcbTealMat = new THREE.MeshStandardMaterial({
+      color: 0x0b7a82,
+      roughness: 0.4,
+      metalness: 0.15
+    });
+
+    const pcbDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x1c2b36,
+      roughness: 0.42,
+      metalness: 0.18
+    });
+
+    const cobLedMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3d6,
+      emissive: 0xffe4b3,
+      emissiveIntensity: 1.6,
+      roughness: 0.2
+    });
+
+    // =========================================================================
+    // 3. Hardware Layers (All Vertically Explodable!)
+    // =========================================================================
+    const root = new THREE.Group();
+    scene.add(root);
+
+    // Exploded view layer registry: { group, baseY, explodeOffset }
+    const layers = {};
+    function makeLayer(key, baseY, explodeOffset) {
+      const g = new THREE.Group();
+      g.position.y = baseY;
+      root.add(g);
+      layers[key] = { group: g, baseY, explodeOffset };
+      return g;
+    }
+
+    // Center axis alignment guide lines (visible during explode)
+    const guideGroup = new THREE.Group();
+    root.add(guideGroup);
+    const guideMat = new THREE.LineDashedMaterial({
+      color: 0x658e7b,
+      dashSize: 0.4,
+      gapSize: 0.3,
+      transparent: true,
+      opacity: 0
+    });
+    const guideOffsets = [
+      [0, 0],
+      [9.2, 0],
+      [-9.2, 0],
+      [0, 9.2],
+      [0, -9.2]
+    ];
+    const guideLines = guideOffsets.map(([gx, gz]) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(gx, 0.2, gz),
+        new THREE.Vector3(gx, 28, gz)
+      ]);
+      const line = new THREE.Line(geo, guideMat);
+      line.computeLineDistances();
+      guideGroup.add(line);
+      return line;
+    });
+
+    // --- LAYER 0: Base Plate & Rubber Feet (y = 0.2) ---
+    const layerBase = makeLayer('base', 0.2, 0.0);
+    const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(10.6, 10.6, 0.4, 64), plywoodMat);
+    basePlate.castShadow = true;
+    basePlate.receiveShadow = true;
+    layerBase.add(basePlate);
+
+    // 4 rubber feet
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2 + Math.PI / 4;
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 0.25, 20), motorBlackMat);
+      foot.position.set(Math.cos(ang) * 8.6, -0.25, Math.sin(ang) * 8.6);
+      foot.castShadow = true;
+      layerBase.add(foot);
+    }
+
+    // --- LAYER 1: Electronics Tray (Arduino Uno, TMC2209/CNC Shield, 12V->5V Buck, Wiring) ---
+    const layerElec = makeLayer('electronics', 0.55, 2.8);
+
+    // Arduino Uno PCB
+    const arduinoGroup = new THREE.Group();
+    arduinoGroup.position.set(-4.2, 0.2, 2.8);
+    arduinoGroup.rotation.y = 0.25;
+    layerElec.add(arduinoGroup);
+
+    const unoPcb = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.16, 5.3), pcbTealMat);
+    unoPcb.castShadow = true;
+    arduinoGroup.add(unoPcb);
+
+    const usbPort = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.05, 1.2), metalSilverMat);
+    usbPort.position.set(-2.9, 0.58, -1.1);
+    arduinoGroup.add(usbPort);
+
+    const dcJackUno = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.95, 0.95), motorBlackMat);
+    dcJackUno.position.set(-2.9, 0.52, 1.5);
+    arduinoGroup.add(dcJackUno);
+
+    const mcuChip = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.25, 0.75), motorBlackMat);
+    mcuChip.position.set(0.8, 0.2, 0.7);
+    arduinoGroup.add(mcuChip);
+
+    // Pin headers on Arduino
+    const header1 = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.45, 0.35), motorBlackMat);
+    header1.position.set(0.5, 0.3, -2.25);
+    arduinoGroup.add(header1);
+    const header2 = header1.clone();
+    header2.position.z = 2.25;
+    arduinoGroup.add(header2);
+
+    // Dual TMC2209 Silent Stepper Driver Carrier Board
+    const driverGroup = new THREE.Group();
+    driverGroup.position.set(4.4, 0.2, 2.6);
+    driverGroup.rotation.y = -0.2;
+    layerElec.add(driverGroup);
+
+    const drvBoard = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.16, 4.2), pcbDarkMat);
+    drvBoard.castShadow = true;
+    driverGroup.add(drvBoard);
+
+    for (let i = 0; i < 2; i++) {
+      const tmc = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 2.0), new THREE.MeshStandardMaterial({ color: 0x3f2d68, roughness: 0.4 }));
+      tmc.position.set(-1.1 + i * 2.2, 0.25, 0);
+      driverGroup.add(tmc);
+      const heatsink = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.95), metalSilverMat);
+      heatsink.position.set(-1.1 + i * 2.2, 0.62, 0);
+      driverGroup.add(heatsink);
+    }
+
+    // 12V -> 5V 3A Buck Converter + 1000uF Electrolytic Capacitor
+    const buckGroup = new THREE.Group();
+    buckGroup.position.set(4.2, 0.2, -3.5);
+    layerElec.add(buckGroup);
+
+    const buckPcb = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 2.2), new THREE.MeshStandardMaterial({ color: 0x1d4b8c, roughness: 0.4 }));
+    buckGroup.add(buckPcb);
+    const inductor = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.6, 1.0), motorBlackMat);
+    inductor.position.set(-0.3, 0.38, 0);
+    buckGroup.add(inductor);
+
+    // 1000uF Capacitor
+    const capBody = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.25, 20), new THREE.MeshStandardMaterial({ color: 0x1f2e42, roughness: 0.3, metalness: 0.2 }));
+    capBody.position.set(1.2, 0.7, 0.1);
+    buckGroup.add(capBody);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.06, 20), metalSilverMat);
+    capTop.position.set(1.2, 1.34, 0.1);
+    buckGroup.add(capTop);
+
+    // Rear 12V DC Power Inlet
+    const dcInlet = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.3, 20), motorBlackMat);
+    dcInlet.rotation.x = Math.PI / 2;
+    dcInlet.position.set(0, 0.65, -9.6);
+    layerElec.add(dcInlet);
+
+    // Color-coded 3D Wiring (Red = 12V, Orange = 5V, Cyan = Signal, Dark = GND)
+    function addWire(points, color, radius = 0.085) {
+      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 24, radius, 8, false),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.55 })
+      );
+      layerElec.add(tube);
+    }
+    // 12V Power Bus (Red)
+    addWire([[0, 0.6, -9.0], [1.4, 0.5, -6.5], [3.6, 0.45, -3.5]], 0xd14338, 0.1);
+    addWire([[3.6, 0.45, -3.5], [4.6, 0.45, -0.5], [4.8, 0.45, 1.8]], 0xd14338, 0.1);
+    // GND Bus (Charcoal)
+    addWire([[-0.3, 0.55, -9.0], [1.0, 0.4, -6.4], [3.2, 0.4, -3.7]], 0x2a2d30, 0.09);
+    addWire([[3.2, 0.4, -3.7], [0.2, 0.35, -1.0], [-2.2, 0.4, 2.6]], 0x2a2d30, 0.09);
+    // 5V Regulated Line (Orange)
+    addWire([[4.8, 0.45, -3.3], [2.4, 0.45, -1.8], [-1.4, 0.45, 1.8]], 0xe58c2e, 0.085);
+    // Step/Dir/Servo Signal Lines (Cyan & Sage)
+    addWire([[-1.5, 0.45, 3.4], [0.8, 0.55, 3.8], [2.6, 0.45, 3.1]], 0x3b9aa8, 0.065);
+    addWire([[-1.5, 0.45, 3.0], [0.8, 0.55, 3.3], [2.6, 0.45, 2.6]], 0x5ca377, 0.065);
+
+    // --- LAYER 2: 12V NEMA 17 Theta Stepper + Rotating Polar Turntable ---
+    const layerTheta = makeLayer('theta', 2.4, 6.2);
+
+    // Fixed NEMA 17 Stepper Motor (12V) centered under turntable
+    const nema17 = new THREE.Group();
+    nema17.position.set(0, -0.2, 0);
+    layerTheta.add(nema17);
+
+    const nemaBody = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.4, 4.2), motorBlackMat);
+    nemaBody.castShadow = true;
+    nema17.add(nemaBody);
+    const nemaCapTop = new THREE.Mesh(new THREE.BoxGeometry(4.22, 0.55, 4.22), metalSilverMat);
+    nemaCapTop.position.y = 1.5;
+    nema17.add(nemaCapTop);
+    const nemaCapBot = nemaCapTop.clone();
+    nemaCapBot.position.y = -1.5;
+    nema17.add(nemaCapBot);
+    const nemaShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.5, 16), metalSilverMat);
+    nemaShaft.position.y = 2.3;
+    nema17.add(nemaShaft);
+
+    // Support ring with 4 bearing balls
+    const supportRing = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.22, 12, 48), acrylicClearMat);
+    supportRing.rotation.x = Math.PI / 2;
+    supportRing.position.y = 2.15;
+    layerTheta.add(supportRing);
+
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2;
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), metalSilverMat);
+      ball.position.set(Math.cos(ang) * 8.2, 2.35, Math.sin(ang) * 8.2);
+      layerTheta.add(ball);
+    }
+
+    // --- LAYER 3: Rotating Polar Carriage (Turntable + Diametral Rack & Pinion + r-Axis Motor) ---
+    const layerPolar = makeLayer('polar', 4.95, 10.0);
+    const rotatingTurntable = new THREE.Group();
+    layerPolar.add(rotatingTurntable);
+
+    // Laser-cut turntable disc with weight-relief cutouts feel
+    const turntableDisc = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 8.8, 0.3, 48), acrylicClearMat);
+    turntableDisc.castShadow = true;
+    rotatingTurntable.add(turntableDisc);
+
+    // Dual stainless steel guide rods spanning full diameter (-6.8 to +6.8)
+    for (const zOff of [-1.45, 1.45]) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 15.2, 16), metalSilverMat);
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(0, 0.72, zOff);
+      rotatingTurntable.add(rod);
+    }
+
+    // End brackets holding the dual rods
+    for (const xOff of [-7.5, 7.5]) {
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.25, 3.8), plywoodMat);
+      bracket.position.set(xOff, 0.75, 0);
+      rotatingTurntable.add(bracket);
+    }
+
+    // Laser-cut Gear Rack along the diameter
+    const rackBar = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.28, 0.65), plywoodMat);
+    rackBar.position.set(0, 0.35, 0);
+    rotatingTurntable.add(rackBar);
+
+    // Rack teeth visual detail
+    const toothGeo = new THREE.BoxGeometry(0.16, 0.28, 0.25);
+    for (let tx = -6.8; tx <= 6.8; tx += 0.42) {
+      const tooth = new THREE.Mesh(toothGeo, plywoodMat);
+      tooth.position.set(tx, 0.56, 0);
+      rotatingTurntable.add(tooth);
+    }
+
+    // r-Axis Drive Motor (compact 12V geared motor / pancake stepper) on turntable side
+    const rMotor = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 1.2, 24), motorBlackMat);
+    rMotor.position.set(0, -0.45, -2.9);
+    rotatingTurntable.add(rMotor);
+    const rPinion = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.35, 14), metalSilverMat);
+    rPinion.position.set(0, 0.45, -0.55);
+    rotatingTurntable.add(rPinion);
+
+    // --- LAYER 4: Sliding Carriage + Z-Axis Lever Lift (MG90S) + N52 Magnet Array ---
+    // Note: Keep synced horizontally with rotatingTurntable, but allow vertical explode separation!
+    const layerMagnet = makeLayer('magnet', 5.7, 14.2);
+    const magnetThetaCarrier = new THREE.Group();
+    layerMagnet.add(magnetThetaCarrier);
+
+    const rSled = new THREE.Group();
+    magnetThetaCarrier.add(rSled);
+
+    // Laser-cut acrylic sled block
+    const sledBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.36, 3.5), acrylicClearMat);
+    sledBase.castShadow = true;
+    rSled.add(sledBase);
+
+    // Linear bushings riding on the guide rods
+    for (const zOff of [-1.45, 1.45]) {
+      const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.8, 16), metalSilverMat);
+      bush.rotation.z = Math.PI / 2;
+      bush.position.set(0, 0, zOff);
+      rSled.add(bush);
+    }
+
+    // MG90S 5V Micro Metal-Gear Servo mounted on sled (25mm away from magnet!)
+    const zServo = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 2.1), servoBlueMat);
+    zServo.position.set(-1.35, 0.65, 0);
+    rSled.add(zServo);
+
+    // Z-Axis Parallel Lever Arm (pivots up & down — NO complex vertical linear rail needed!)
+    const zLeverPivot = new THREE.Group();
+    zLeverPivot.position.set(-0.9, 0.95, 0);
+    rSled.add(zLeverPivot);
+
+    const leverArm1 = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.16, 0.45), plywoodMat);
+    leverArm1.position.set(1.05, 0, 0.45);
+    zLeverPivot.add(leverArm1);
+    const leverArm2 = leverArm1.clone();
+    leverArm2.position.z = -0.45;
+    zLeverPivot.add(leverArm2);
+
+    // N52 Magnet Cluster Holder at end of lever (keeps level while lifting!)
+    const magnetHead = new THREE.Group();
+    magnetHead.position.set(2.1, 0, 0);
+    zLeverPivot.add(magnetHead);
+
+    const magnetCup = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.32, 28), acrylicClearMat);
+    magnetHead.add(magnetCup);
+
+    // Center N52 Main Magnet (Ø20x10mm -> r=1.0, h=1.0)
+    const mainMagnet = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.95, 32), magnetMat);
+    mainMagnet.position.y = 0.55;
+    mainMagnet.castShadow = true;
+    magnetHead.add(mainMagnet);
+
+    // 3 smaller shaping magnets around it for richer spike gradient (prevents "single ball" clumping)
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3;
+      const subMag = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.55, 20), magnetMat);
+      subMag.position.set(Math.cos(a) * 1.25, 0.35, Math.sin(a) * 1.25);
+      magnetHead.add(subMag);
+    }
+
+    // --- LAYER 5: Outer Cylindrical Enclosure Shell (X-Ray target) ---
+    const layerShell = makeLayer('shell', 4.6, 8.0);
+
+    // Outer wall (hollow cylinder via LatheGeometry for clean chamfered ID aesthetic)
+    const shellProfile = [
+      new THREE.Vector2(10.35, -4.2),
+      new THREE.Vector2(10.8, -4.2),
+      new THREE.Vector2(10.8, 3.85),
+      new THREE.Vector2(10.45, 4.25),
+      new THREE.Vector2(9.1, 4.25),
+      new THREE.Vector2(9.1, 3.65),
+      new THREE.Vector2(10.35, 3.65),
+      new THREE.Vector2(10.35, -4.2)
+    ];
+    const shellMesh = new THREE.Mesh(new THREE.LatheGeometry(shellProfile, 72), shellMat);
+    shellMesh.castShadow = true;
+    shellMesh.receiveShadow = true;
+    layerShell.add(shellMesh);
+
+    // Subtle wireframe outline on shell when X-ray is enabled
+    const shellEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.CylinderGeometry(10.8, 10.8, 8.2, 48, 1, true), 28),
+      new THREE.LineBasicMaterial({ color: 0x354f45, transparent: true, opacity: 0 })
+    );
+    shellEdges.position.y = -0.1;
+    layerShell.add(shellEdges);
+
+    // --- LAYER 6: Shallow Circular Dish + 2mm Black Acrylic Bottom + 12V COB LED Ring ---
+    const layerDish = makeLayer('dish', 8.55, 18.8);
+
+    // 2mm Non-Magnetic Matte Black Acrylic Bottom (radius 8.2 = Ø164mm)
+    const dishBottom = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 0.22, 64), acrylicBlackMat);
+    dishBottom.receiveShadow = true;
+    layerDish.add(dishBottom);
+
+    // Hexagonal Ferromagnetic Soft-Iron Dot Matrix embedded in 2mm acrylic bottom
+    // Dynamically rebuildable via Pin Pitch slider (8mm - 18mm, default 11mm)
+    const hexGridGroup = new THREE.Group();
+    layerDish.add(hexGridGroup);
+    const ironPinGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.28, 12);
+    const ironPinMat = new THREE.MeshStandardMaterial({
+      color: 0x9aa3ab,
+      roughness: 0.28,
+      metalness: 0.88
+    });
+
+    let currentHexSpacing = 1.1; // 11mm default (natural Rosensweig ~9.3mm)
+    function rebuildHexPinGrid(pitchMm) {
+      currentHexSpacing = pitchMm / 10; // 1 unit = 10mm
+      while (hexGridGroup.children.length > 0) {
+        hexGridGroup.remove(hexGridGroup.children[0]);
+      }
+      let count = 0;
+      const maxSteps = Math.ceil(8.0 / currentHexSpacing) + 1;
+      for (let row = -maxSteps; row <= maxSteps; row++) {
+        for (let col = -maxSteps; col <= maxSteps; col++) {
+          const px = (col + (row % 2 !== 0 ? 0.5 : 0)) * currentHexSpacing;
+          const pz = row * currentHexSpacing * 0.8660254;
+          if (Math.hypot(px, pz) <= 7.25) {
+            const pin = new THREE.Mesh(ironPinGeo, ironPinMat);
+            pin.position.set(px, 0.01, pz);
+            hexGridGroup.add(pin);
+            count++;
+          }
+        }
+      }
+      return count;
+    }
+    const initialPinCount = rebuildHexPinGrid(11);
+
+    // Thin circular rim around the dish (height 1.8 = 18mm anti-splash lip)
+    const rimProfile = [
+      new THREE.Vector2(8.0, 0.0),
+      new THREE.Vector2(8.65, 0.0),
+      new THREE.Vector2(8.65, 1.35),
+      new THREE.Vector2(8.3, 1.55),
+      new THREE.Vector2(8.0, 1.45),
+      new THREE.Vector2(8.0, 0.0)
+    ];
+    const dishRim = new THREE.Mesh(new THREE.LatheGeometry(rimProfile, 72), dishRimMat);
+    dishRim.castShadow = true;
+    dishRim.receiveShadow = true;
+    layerDish.add(dishRim);
+
+    // 12V Warm-White COB LED Ring tucked inside upper bevel
+    const cobRing = new THREE.Mesh(new THREE.TorusGeometry(8.02, 0.14, 12, 72), cobLedMat);
+    cobRing.rotation.x = Math.PI / 2;
+    cobRing.position.y = 1.05;
+    layerDish.add(cobRing);
+
+    const cobPointLight = new THREE.PointLight(0xffe7c2, 1.8, 22, 1.4);
+    cobPointLight.position.set(0, 2.2, 0);
+    layerDish.add(cobPointLight);
+
+    // --- LAYER 7: Real-Time Deformable Ferrofluid Pool (Ø160mm, 50-80ml) ---
+    const layerFluid = makeLayer('fluid', 8.82, 22.8);
+
+    const FLUID_RADIUS = 7.95; // ~159mm diameter
+    const RADIAL_SEGS = 52;
+    const ANGULAR_SEGS = 96;
+
+    function buildPolarDiscGeometry(radius, radialSegs, angularSegs) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      // Center vertex
+      positions.push(0, 0, 0);
+      uvs.push(0.5, 0.5);
+
+      for (let r = 1; r <= radialSegs; r++) {
+        // Non-linear radial distribution for slightly denser resolution everywhere
+        const frac = r / radialSegs;
+        const rad = radius * frac;
+        for (let a = 0; a < angularSegs; a++) {
+          const theta = (a / angularSegs) * Math.PI * 2;
+          const x = Math.cos(theta) * rad;
+          const z = Math.sin(theta) * rad;
+          positions.push(x, 0, z);
+          uvs.push(0.5 + (x / (radius * 2)), 0.5 + (z / (radius * 2)));
+        }
+      }
+
+      // Center fan
+      for (let a = 0; a < angularSegs; a++) {
+        const next = (a + 1) % angularSegs;
+        indices.push(0, 1 + next, 1 + a);
+      }
+
+      // Concentric rings
+      for (let r = 1; r < radialSegs; r++) {
+        const ringStart = 1 + (r - 1) * angularSegs;
+        const nextRingStart = 1 + r * angularSegs;
+        for (let a = 0; a < angularSegs; a++) {
+          const next = (a + 1) % angularSegs;
+          const a0 = ringStart + a;
+          const a1 = ringStart + next;
+          const b0 = nextRingStart + a;
+          const b1 = nextRingStart + next;
+          indices.push(a0, a1, b1);
+          indices.push(a0, b1, b0);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const fluidGeo = buildPolarDiscGeometry(FLUID_RADIUS, RADIAL_SEGS, ANGULAR_SEGS);
+    const baseFluidPos = new Float32Array(fluidGeo.attributes.position.array);
+
+    const fluidMat = new THREE.MeshPhysicalMaterial({
+      color: 0x060709,
+      metalness: 0.9,
+      roughness: 0.08,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+      reflectivity: 1.0,
+      envMapIntensity: 1.65
+    });
+
+    const fluidMesh = new THREE.Mesh(fluidGeo, fluidMat);
+    fluidMesh.castShadow = true;
+    fluidMesh.receiveShadow = true;
+    layerFluid.add(fluidMesh);
+
+    // Floating Hand-Height Sensor Probe above dish (moves UP & DOWN with Z / Field slider!)
+    const handProbeGroup = new THREE.Group();
+    layerFluid.add(handProbeGroup);
+
+    const handReticle = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.02, 36),
+      new THREE.MeshBasicMaterial({ color: 0x5c8170, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+    );
+    handReticle.rotation.x = -Math.PI / 2;
+    handProbeGroup.add(handReticle);
+
+    const handInnerDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.82, 32),
+      new THREE.MeshBasicMaterial({ color: 0x658e7b, side: THREE.DoubleSide, transparent: true, opacity: 0.12 })
+    );
+    handInnerDisc.rotation.x = -Math.PI / 2;
+    handProbeGroup.add(handInnerDisc);
+
+    // Vertical drop-line connecting floating hand height down to the ferrofluid peak
+    const probeLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, -1, 0)
+    ]);
+    const probeLineMat = new THREE.LineDashedMaterial({
+      color: 0x5c8170,
+      dashSize: 0.25,
+      gapSize: 0.18,
+      transparent: true,
+      opacity: 0.55
+    });
+    const probeDropLine = new THREE.Line(probeLineGeo, probeLineMat);
+    probeDropLine.computeLineDistances();
+    handProbeGroup.add(probeDropLine);
+
+    // Magnetic flux halo above N52 magnet head (visible in X-Ray / Exploded view)
+    const fluxHalo = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.4, 1.0, 1.2, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x4ea1d3, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })
+    );
+    fluxHalo.position.y = 1.5;
+    magnetHead.add(fluxHalo);
+
+    // =========================================================================
+    // 4. 3D Callout Annotations
+    // =========================================================================
+    const labelsLayer = document.getElementById('labels-layer');
+    const CALLOUT_DEFS = [
+      { id: 'c-fluid', text: '油基磁流體液面', sub: 'Ø160mm · 50~80ml', color: '#1b2022', anchor: layerFluid, local: new THREE.Vector3(-7.6, 0.6, 0), align: 'left' },
+      { id: 'c-dish', text: '2mm 黑盤 + 六角軟鐵導磁點陣 + 12V COB', sub: '間距 14mm 原地鎖定尖刺', color: '#e8b35a', anchor: layerDish, local: new THREE.Vector3(7.4, 0.9, -2.5), align: 'right' },
+      { id: 'c-magnet', text: 'Z 軸槓桿 + N52 釹磁鐵組', sub: 'MG90S (5V) 行程 20mm', color: '#2b7bb9', anchor: magnetHead, local: new THREE.Vector3(0, 1.0, 0), align: 'right' },
+      { id: 'c-polar', text: 'r 軸貫穿直徑齒條滑軌', sub: '-65 ~ +65mm', color: '#658e7b', anchor: layerPolar, local: new THREE.Vector3(-8.2, 0.6, 0), align: 'left' },
+      { id: 'c-theta', text: 'θ 軸旋轉底盤 + 12V NEMA 17', sub: '0° ~ 180° 靜音步進', color: '#3b4248', anchor: layerTheta, local: new THREE.Vector3(5.2, 0.5, 2.5), align: 'right' },
+      { id: 'c-elec', text: 'Arduino Uno + TMC2209 + 12V→5V', sub: '雙軌供電 + 1000µF 電容', color: '#0b7a82', anchor: layerElec, local: new THREE.Vector3(-6.2, 0.6, 4.2), align: 'left' }
+    ];
+
+    const calloutEls = CALLOUT_DEFS.map(def => {
+      const el = document.createElement('div');
+      el.className = 'callout';
+      el.innerHTML = `<span class="tag-dot" style="background:${def.color}"></span><span>${def.text}</span><span class="sub">${def.sub}</span>`;
+      labelsLayer.appendChild(el);
+      return { def, el, worldPos: new THREE.Vector3() };
+    });
+
+    // =========================================================================
+    // 5. Interaction State & Polar Kinematics
+    // =========================================================================
+    const state = {
+      xray: false,
+      xrayCurrent: 0,
+      explodeTarget: 0,
+      explodeCurrent: 0,
+      hexGridMode: true,
+      autoDemo: true,
+      showLabels: true,
+      paused: false,
+      fieldStrength: 0.62,
+      ledIntensity: 0.75,
+      pointerPressed: false,
+      pointerOverDish: false,
+      targetX: 0,
+      targetZ: 0,
+      currentX: 0,
+      currentZ: 0,
+      // Smooth polar mechanism state
+      theta: 0,      // radians [0, PI]
+      radius: 0,     // units [-6.3, +6.3]
+      zLift: 0.62,   // 0 (lowest / 22mm gap) -> 1 (highest / 2mm gap)
+      time: 0
+    };
+
+    const MAX_R = 6.1; // 61mm max center travel inside 80mm radius dish
+
+    // Raycasting onto invisible horizontal plane at dish surface
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dishHitPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -8.82);
+    const hitPoint = new THREE.Vector3();
+
+    function updatePointerOnDish(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      dishHitPlane.constant = -(layers.fluid.group.position.y);
+      raycaster.setFromCamera(pointerNDC, camera);
+      if (raycaster.ray.intersectPlane(dishHitPlane, hitPoint)) {
+        const dist = Math.hypot(hitPoint.x, hitPoint.z);
+        if (dist <= FLUID_RADIUS + 0.4) {
+          state.pointerOverDish = true;
+          const clampedDist = Math.min(dist, MAX_R);
+          const scale = dist > 0.0001 ? clampedDist / dist : 0;
+          state.targetX = hitPoint.x * scale;
+          state.targetZ = hitPoint.z * scale;
+          canvas.classList.add('over-dish');
+          return true;
+        }
+      }
+      state.pointerOverDish = false;
+      canvas.classList.remove('over-dish');
+      return false;
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      const over = updatePointerOnDish(e.clientX, e.clientY);
+      if (over && state.autoDemo) {
+        // Hovering over dish smoothly hands control to user
+        setAutoDemo(false);
+      }
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && updatePointerOnDish(e.clientX, e.clientY)) {
+        state.pointerPressed = true;
+        controls.enabled = false; // prevent orbit while pressing dish to boost magnet
+        setAutoDemo(false);
+      } else {
+        canvas.classList.add('dragging-orbit');
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.pointerPressed = false;
+      controls.enabled = true;
+      canvas.classList.remove('dragging-orbit');
+    });
+
+    // =========================================================================
+    // 6. UI Bindings
+    // =========================================================================
+    const btnXray = document.getElementById('btn-xray');
+    const btnGrid = document.getElementById('btn-grid');
+    const btnAuto = document.getElementById('btn-auto');
+    const btnLabels = document.getElementById('btn-labels');
+    const btnPause = document.getElementById('btn-pause');
+    const btnReset = document.getElementById('btn-reset');
+    const btnTopView = document.getElementById('btn-topview');
+    const btnSideView = document.getElementById('btn-sideview');
+    const sliderExplode = document.getElementById('slider-explode');
+    const outExplode = document.getElementById('out-explode');
+    const sliderField = document.getElementById('slider-field');
+    const outField = document.getElementById('out-field');
+    const sliderPitch = document.getElementById('slider-pitch');
+    const outPitch = document.getElementById('out-pitch');
+    const sliderLed = document.getElementById('slider-led');
+    const outLed = document.getElementById('out-led');
+    outPitch.textContent = `11mm · ${initialPinCount}顆`;
+    const modeLabel = document.getElementById('mode-label');
+    const fieldLabel = document.getElementById('field-label');
+    const fieldMeter = document.getElementById('field-meter');
+    const valTheta = document.getElementById('val-theta');
+    const valRadius = document.getElementById('val-radius');
+    const valZ = document.getElementById('val-z');
+    const cmfName = document.getElementById('cmf-name');
+
+    function setAutoDemo(active) {
+      state.autoDemo = active;
+      btnAuto.setAttribute('aria-pressed', String(active));
+      modeLabel.textContent = active ? '自動展示路徑（8字巡航）' : (state.pointerPressed ? '按住增強磁場（貼近盤底）' : '游標模擬上方手部');
+    }
+
+    btnXray.addEventListener('click', () => {
+      state.xray = !state.xray;
+      btnXray.setAttribute('aria-pressed', String(state.xray));
+    });
+
+    btnGrid.addEventListener('click', () => {
+      state.hexGridMode = !state.hexGridMode;
+      btnGrid.setAttribute('aria-pressed', String(state.hexGridMode));
+      btnGrid.textContent = state.hexGridMode ? '⬡ 導磁網格' : '○ 光滑盤底';
+      hexGridGroup.visible = state.hexGridMode;
+    });
+
+    btnAuto.addEventListener('click', () => {
+      setAutoDemo(!state.autoDemo);
+    });
+
+    btnLabels.addEventListener('click', () => {
+      state.showLabels = !state.showLabels;
+      btnLabels.setAttribute('aria-pressed', String(state.showLabels));
+    });
+
+    btnPause.addEventListener('click', () => {
+      state.paused = !state.paused;
+      btnPause.textContent = state.paused ? '▶ 繼續' : 'Ⅱ 暫停';
+    });
+
+    sliderExplode.addEventListener('input', () => {
+      const v = Number(sliderExplode.value);
+      const frac = v / 100;
+      state.explodeTarget = frac;
+      outExplode.textContent = `${v}%`;
+      // Auto-frame camera vertically & zoom out gently so all exploded layers stay visible
+      const targetY = 4.4 + frac * 11.2;
+      const zoomScale = 1 + frac * 0.52;
+      const newPos = new THREE.Vector3(
+        DEFAULT_CAM_POS.x * zoomScale,
+        DEFAULT_CAM_POS.y * (1 + frac * 0.42) + frac * 5.5,
+        DEFAULT_CAM_POS.z * zoomScale
+      );
+      flyCamera(newPos, new THREE.Vector3(DEFAULT_TARGET.x, targetY, 0));
+    });
+
+    sliderField.addEventListener('input', () => {
+      const v = Number(sliderField.value);
+      state.fieldStrength = v / 100;
+      outField.textContent = `${v}%`;
+    });
+
+    sliderPitch.addEventListener('input', () => {
+      const mm = Number(sliderPitch.value);
+      const cnt = rebuildHexPinGrid(mm);
+      outPitch.textContent = `${mm}mm · ${cnt}顆`;
+    });
+
+    sliderLed.addEventListener('input', () => {
+      const v = Number(sliderLed.value);
+      state.ledIntensity = v / 100;
+      outLed.textContent = `${v}%`;
+      cobLedMat.emissiveIntensity = state.ledIntensity * 2.2;
+      cobPointLight.intensity = state.ledIntensity * 2.4;
+    });
+
+    // Camera animation helper
+    let camAnim = null;
+    function flyCamera(pos, target) {
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: pos.clone(),
+        startTgt: controls.target.clone(),
+        endTgt: target.clone(),
+        t: 0
+      };
+    }
+
+    btnReset.addEventListener('click', () => {
+      flyCamera(DEFAULT_CAM_POS, DEFAULT_TARGET);
+    });
+
+    btnTopView.addEventListener('click', () => {
+      const yMid = 8.8 + state.explodeCurrent * 10;
+      flyCamera(new THREE.Vector3(2.2, yMid + 26, 4.5), new THREE.Vector3(2.2, yMid, 0));
+    });
+
+    btnSideView.addEventListener('click', () => {
+      const yMid = 4.6 + state.explodeCurrent * 9.5;
+      flyCamera(new THREE.Vector3(2.2, yMid + 2.5, 34), new THREE.Vector3(2.2, yMid, 0));
+      if (!state.xray && state.explodeTarget < 0.2) {
+        state.xray = true;
+        btnXray.setAttribute('aria-pressed', 'true');
+      }
+    });
+
+    // CMF Swatches
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cmf;
+        const preset = CMF_PRESETS[key];
+        if (!preset) return;
+        document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        shellMat.color.setHex(preset.color);
+        shellMat.roughness = preset.roughness;
+        shellMat.metalness = preset.metalness;
+        cmfName.textContent = preset.name;
+      });
+    });
+
+    // =========================================================================
+    // 7. Ferrofluid Rosensweig Surface Physics
+    //    - hexGridMode ON:  Spikes lock to world-space hexagonal iron pins (rise/fall IN PLACE!)
+    //    - hexGridMode OFF: Spikes glide freely with magnet on smooth dish
+    // =========================================================================
+    function updateFerrofluidSurface(mx, mz, strength, time) {
+      const posAttr = fluidGeo.attributes.position;
+      const arr = posAttr.array;
+
+      // True 0 -> 1 height response: 0% is completely flat mirror, 100% is dramatic 30mm tall sharp spikes!
+      const field = Math.max(0, strength);
+      const peakHeight = Math.pow(field, 1.15) * 3.1;
+      const clusterRadius = 1.8 + field * 2.4;
+
+      // World-space hex frequency synced 1:1 with the physical pin pitch slider!
+      const worldFreq = (Math.PI * 2) / (currentHexSpacing * 0.8660254);
+
+      for (let i = 0; i < arr.length; i += 3) {
+        const x = baseFluidPos[i];
+        const z = baseFluidPos[i + 2];
+
+        const dx = x - mx;
+        const dz = z - mz;
+        const d2 = dx * dx + dz * dz;
+        const d = Math.sqrt(d2);
+
+        // Edge taper so outer meniscus stays cleanly attached to dish rim
+        const edgeDist = Math.hypot(x, z);
+        const edgeFade = Math.max(0, Math.min(1, (FLUID_RADIUS - edgeDist) / 0.85));
+
+        if (field < 0.015) {
+          arr[i + 1] = 0;
+          continue;
+        }
+
+        // 1) Localized mound + surrounding liquid drawdown trough
+        const envelope = Math.exp(-d2 / (2 * clusterRadius * clusterRadius * 0.36));
+        const trough = -0.22 * field * Math.exp(-Math.pow(d - clusterRadius * 0.88, 2) / 1.45);
+
+        // 2) Hexagonal Rosensweig spikes
+        const sx = state.hexGridMode ? x : dx;
+        const sz = state.hexGridMode ? z : dz;
+        const freq = state.hexGridMode ? worldFreq : 3.15;
+
+        const h1 = Math.cos(sz * freq);
+        const h2 = Math.cos((sx * 0.8660254 + sz * 0.5) * freq);
+        const h3 = Math.cos((-sx * 0.8660254 + sz * 0.5) * freq);
+        const hexRaw = Math.max(0, (h1 + h2 + h3 + 1.5) / 4.5);
+
+        // Sharper conical spikes near magnet center, softer rounded domes toward outer edge
+        const localSharpness = 1.45 + envelope * (1.7 + field * 1.4);
+        const spike = Math.pow(hexRaw, localSharpness);
+
+        // 3) Subtle organic liquid micro-ripple
+        const ripple = Math.sin(d * 2.6 - time * 3.2) * 0.035 * field * Math.exp(-d * 0.28);
+
+        const y = (envelope * (0.24 * peakHeight + spike * peakHeight * 1.12) + trough + ripple) * edgeFade;
+        arr[i + 1] = Math.max(-0.18, y);
+      }
+
+      posAttr.needsUpdate = true;
+      fluidGeo.computeVertexNormals();
+    }
+
+    // =========================================================================
+    // 8. Main Animation Loop
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (!state.paused) {
+        state.time += dt;
+      }
+
+      // Camera fly transition
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + dt * 2.4);
+        const ease = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTgt, camAnim.endTgt, ease);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+
+      // Auto figure-8 / spiral demo path
+      if (state.autoDemo && !state.paused) {
+        const t = state.time * 0.72;
+        state.targetX = Math.sin(t) * 4.5;
+        state.targetZ = Math.sin(t * 2.0) * 3.2;
+      }
+
+      // Smooth viscous liquid-like easing for magnet XY
+      const lerpAmt = 1 - Math.exp(-dt * 8.0);
+      state.currentX += (state.targetX - state.currentX) * lerpAmt;
+      state.currentZ += (state.targetZ - state.currentZ) * lerpAmt;
+
+      // Smooth Z-axis boost when holding mouse button on dish
+      const targetZNorm = Math.min(1, state.fieldStrength + (state.pointerPressed ? 0.38 : 0));
+      state.zLift += (targetZNorm - state.zLift) * (1 - Math.exp(-dt * 10));
+
+      // Convert (currentX, currentZ) -> Diametral Polar (theta in [0, PI], radius in [-MAX_R, +MAX_R])
+      let rawTheta = Math.atan2(state.currentZ, state.currentX); // -PI..PI
+      let rSigned = Math.hypot(state.currentX, state.currentZ);
+      if (rawTheta < 0) {
+        rawTheta += Math.PI;
+        rSigned = -rSigned;
+      }
+      // Shortest angular path within [0, PI]
+      state.theta = rawTheta;
+      state.radius = rSigned;
+
+      // Apply kinematics to 3D polar mechanism
+      rotatingTurntable.rotation.y = -state.theta;
+      magnetThetaCarrier.rotation.y = -state.theta;
+      rSled.position.x = state.radius;
+      rPinion.rotation.y = -state.radius * 1.4;
+
+      // Z-Axis parallel lever lift (dramatic 20mm stroke: drops down when far, lifts right under dish when close!)
+      const leverAngle = (state.zLift - 0.52) * 1.15;
+      zLeverPivot.rotation.z = leverAngle;
+      magnetHead.rotation.z = -leverAngle;
+      fluxHalo.visible = (state.xrayCurrent > 0.1 || state.explodeCurrent > 0.1) && state.zLift > 0.05;
+      fluxHalo.scale.set(0.8 + state.zLift * 0.45, 0.4 + state.zLift * 1.1, 0.8 + state.zLift * 0.45);
+      fluxHalo.material.opacity = 0.08 + state.zLift * 0.26;
+
+      // Smooth X-Ray transparency
+      const xrayTarget = state.xray ? 1 : 0;
+      state.xrayCurrent += (xrayTarget - state.xrayCurrent) * (1 - Math.exp(-dt * 8));
+      shellMat.opacity = 1 - state.xrayCurrent * 0.86;
+      shellMat.depthWrite = state.xrayCurrent < 0.25;
+      dishRimMat.opacity = 1 - state.xrayCurrent * 0.72;
+      dishRimMat.depthWrite = state.xrayCurrent < 0.25;
+      acrylicBlackMat.opacity = 0.96 - state.xrayCurrent * 0.58;
+      shellEdges.visible = state.xrayCurrent > 0.04;
+      shellEdges.material.opacity = state.xrayCurrent * 0.35;
+
+      // Smooth Exploded View separation
+      state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * (1 - Math.exp(-dt * 7));
+      for (const key in layers) {
+        const l = layers[key];
+        l.group.position.y = l.baseY + l.explodeOffset * state.explodeCurrent;
+      }
+      guideMat.opacity = Math.min(0.45, state.explodeCurrent * 0.75);
+
+      // Update Ferrofluid surface spikes synced to exact magnet XY + Z
+      updateFerrofluidSurface(state.currentX, state.currentZ, state.zLift, state.time);
+
+      // Floating Hand-Height Sensor Probe above dish (high when field=0%, drops low close to spikes when field=100%!)
+      const probeY = 5.6 - state.zLift * 3.1; // 5.6 (far/high) -> 2.5 (close/low)
+      handProbeGroup.position.set(state.currentX, probeY, state.currentZ);
+      const dropArr = probeDropLine.geometry.attributes.position.array;
+      dropArr[4] = -probeY + Math.pow(state.zLift, 1.15) * 2.2;
+      probeDropLine.geometry.attributes.position.needsUpdate = true;
+      probeDropLine.computeLineDistances();
+      const probeAlpha = state.pointerOverDish || state.autoDemo ? 0.65 : 0.35;
+      handReticle.material.opacity = probeAlpha;
+      probeLineMat.opacity = probeAlpha * 0.75;
+
+      // Update live telemetry HUD
+      const deg = Math.round((state.theta * 180) / Math.PI);
+      const rMm = Math.round(state.radius * 10);
+      const gapMm = (22 - state.zLift * 20).toFixed(1);
+      valTheta.textContent = `${deg}°`;
+      valRadius.textContent = `${rMm >= 0 ? '+' : ''}${rMm}`;
+      valZ.textContent = gapMm;
+
+      const pct = Math.round(state.zLift * 100);
+      fieldLabel.textContent = `磁場 ${pct}%`;
+      fieldMeter.style.width = `${pct}%`;
+
+      if (!state.autoDemo) {
+        modeLabel.textContent = state.pointerPressed ? '按住增強磁場（貼近盤底）' : '游標模擬上方手部';
+      }
+
+      // Project 3D callout labels to 2D (clamped safely away from right inspector)
+      const showNow = state.showLabels && (state.xrayCurrent > 0.2 || state.explodeCurrent > 0.12);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const maxSafeX = w > 820 ? w - 348 : w - 16;
+      for (const item of calloutEls) {
+        if (!showNow) {
+          item.el.classList.remove('visible');
+          continue;
+        }
+        item.worldPos.copy(item.def.local);
+        item.def.anchor.localToWorld(item.worldPos);
+        item.worldPos.project(camera);
+        if (item.worldPos.z < 1) {
+          let sx = (item.worldPos.x * 0.5 + 0.5) * w;
+          let sy = (-item.worldPos.y * 0.5 + 0.5) * h;
+          const elW = item.el.offsetWidth || 180;
+          if (item.def.align === 'left') {
+            sx = Math.max(16, Math.min(sx - elW - 12, maxSafeX - elW));
+          } else {
+            sx = Math.max(16, Math.min(sx + 10, maxSafeX - elW));
+          }
+          sy = Math.max(24, Math.min(sy, h - 36));
+          item.el.style.transform = 'translate(0, -50%)';
+          item.el.style.left = `${sx}px`;
+          item.el.style.top = `${sy}px`;
+          item.el.classList.add('visible');
+        } else {
+          item.el.classList.remove('visible');
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+  <script src="../shared/stats.js" defer></script>
+</body>
+</html>
