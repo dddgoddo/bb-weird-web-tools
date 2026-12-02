@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5ef">
 <title>怪怪網頁工具箱｜瀏覽器創作實驗室</title>
-<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 50 個免費工具。">
+<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 51 個免費工具。">
 <meta property="og:title" content="怪怪網頁工具箱｜瀏覽器創作實驗室">
-<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 50 個免費工具和互動作品。">
+<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 51 個免費工具和互動作品。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232539d9'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='white'%3E✳%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="shared/home.css">
 <script src="shared/hero-art.js" defer></script>
@@ -27,7 +27,7 @@
     <div class="hero-copy">
       <p class="kicker">瀏覽器創作實驗室</p>
       <h1 id="home-title">怪怪網頁<span>工具箱</span></h1>
-      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。50 個免費工具和互動實驗，打開就能玩。</p>
+      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。51 個免費工具和互動實驗，打開就能玩。</p>
       <div class="hero-actions">
         <a class="button button--primary" href="#tools">探索全部工具</a>
         <a class="button button--outline" href="designshowcase/">看互動展演</a>
@@ -56,9 +56,13 @@
         <button type="button" data-f="toy" aria-pressed="false">互動玩具</button>
         <button type="button" data-f="gen" aria-pressed="false">趣味生成</button>
       </div>
-      <p class="count" id="result-count" role="status">50 個工具</p>
+      <p class="count" id="result-count" role="status">51 個工具</p>
     </div>
     <div class="grid">
+      <a class="card" data-cat="toy game gen" href="bowlbloom/">
+        <canvas data-demo="bowlbloom" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動玩具</span><h3>碗裡開花</h3><p>用手勢或滑鼠抓食材丟進碗裡攪拌，種出一朵只屬於你的花。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
       <a class="card" data-cat="3d draw student design" href="formlab/">
         <canvas data-demo="formlab" aria-hidden="true"></canvas>
         <div class="txt"><div><span class="category">3D 創作</span><h3>線形工作室</h3><p>畫出立體曲線，拖動節點捏出形狀，再匯出 PNG、GLB 或專案。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
@@ -341,6 +345,45 @@
     g.fill();
   }
   const draw = {
+    bowlbloom(g,w,h,t) {
+      const bg=g.createRadialGradient(w*.5,h*.55,h*.08,w*.5,h*.5,w*.75);
+      bg.addColorStop(0,'#3b2150'); bg.addColorStop(.6,'#21122f'); bg.addColorStop(1,'#120a1b');
+      previewFill(g,w,h,bg);
+      const bx=w*.5, rimY=h*.63, br=h*.3, bd=h*.21;
+      for(let i=0;i<14;i++){
+        const mx=w*((i*37%100)/100), my=h*((1-(t*.06+i*.17)%1));
+        previewDisc(g,mx,my,h*.012,'rgba(255,214,170,.28)');
+      }
+      g.fillStyle='#a9987d';
+      g.beginPath(); g.ellipse(bx,rimY,br,bd,0,0,Math.PI); g.closePath(); g.fill();
+      const sway=Math.sin(t*1.6)*.08, fy=rimY-h*.22;
+      g.save(); g.translate(bx,fy); g.rotate(sway);
+      const cols=['#ff4f7b','#ffb347'];
+      for(let L=0;L<2;L++){
+        const n=7, len=h*(L?.13:.21), pw=len*.48;
+        g.fillStyle=cols[L];
+        for(let i=0;i<n;i++){
+          g.save(); g.rotate(i/n*Math.PI*2+L*Math.PI/n+t*.25);
+          g.beginPath(); g.ellipse(0,-len*.62,pw*.55,len*.52,0,0,Math.PI*2); g.fill();
+          g.restore();
+        }
+      }
+      previewDisc(g,0,0,h*.065,'#ffd166');
+      g.restore();
+      const fruits=['#e5383b','#f5cf3f','#5a5fd0','#57cf9a','#ff8a3d'];
+      for(let i=0;i<5;i++){
+        const p=(t*.45+i*.2)%1, fx=bx+(i-2)*br*.36, fy2=h*(.12+p*.52);
+        if(p<.85) previewDisc(g,fx,fy2,h*.034,fruits[i]);
+      }
+      const bg2=g.createLinearGradient(bx-br,0,bx+br,0);
+      bg2.addColorStop(0,'#c4b59c'); bg2.addColorStop(.38,'#fbf4e8'); bg2.addColorStop(1,'#a3937b');
+      g.fillStyle=bg2;
+      g.beginPath(); g.ellipse(bx,rimY,br*1.12,bd*1.16,0,0,Math.PI); g.ellipse(bx,rimY,br*.96,bd*.96,0,Math.PI,0,true); g.closePath(); g.fill();
+      g.strokeStyle='#3e6db5'; g.lineWidth=Math.max(2,h*.026);
+      g.beginPath(); g.ellipse(bx,rimY,br*1.04,bd*1.06,0,Math.PI*.18,Math.PI*.82); g.stroke();
+      g.strokeStyle='rgba(255,250,240,.85)'; g.lineWidth=Math.max(2,h*.022);
+      g.beginPath(); g.ellipse(bx,rimY,br*1.04,bd*.16,0,0,Math.PI); g.stroke();
+    },
     canyonfly(g,w,h,t) {
       const x=w*(.5+.19*Math.sin(t));
       previewFill(g,w,h,'#b96b63');
