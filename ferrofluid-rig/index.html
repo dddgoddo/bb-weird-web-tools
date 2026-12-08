@@ -77,23 +77,6 @@
       margin-bottom: 8px;
     }
 
-    .back-home {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-
-    .back-home:hover {
-      color: var(--ink);
-    }
-
     .dot {
       width: 7px;
       height: 7px;
@@ -585,15 +568,14 @@
   <div id="labels-layer" aria-hidden="true"></div>
 
   <header class="editorial">
-    <a class="back-home" href="../">← 所有工具</a>
-    <div class="eyebrow"><span class="dot"></span>INTERACTIVE HARDWARE · № 01</div>
+    <div class="eyebrow"><span class="dot"></span>INTERACTIVE HARDWARE · № 02 FINAL SPEC</div>
     <h1>Ferrofluid<span class="period">.</span></h1>
-    <p>Ø160mm 磁流體淺盤 × 極座標三軸機構原型（12V 動力 / 5V 控制），支援即時透視內部與爆炸圖拆解。</p>
+    <p>Ø160mm 油基磁流體玻璃盤 × Ø216mm 一體列印外殼 × 架高 28mm 透明上蓋，由 12 點鐘方向鏡頭接筆電追蹤手心。</p>
   </header>
 
   <div class="live-pill">
     <span class="pulse"></span>
-    <span>12V / 5V · Three.js Live</span>
+    <span>Webcam + Arduino · Live</span>
   </div>
 
   <aside class="inspector" aria-label="機構與模擬控制器">
@@ -603,8 +585,8 @@
         <span>✳</span>
       </div>
       <div class="status-row">
-        <span class="status-title" id="mode-label">游標模擬上方手部</span>
-        <span class="status-meta" id="field-label">磁場 55%</span>
+        <span class="status-title" id="mode-label">自動展示路徑（8字巡航）</span>
+        <span class="status-meta" id="field-label">磁場 62%</span>
       </div>
       <div class="meter-track">
         <div class="meter-fill" id="field-meter"></div>
@@ -617,12 +599,15 @@
         <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
       </button>
       <div class="btn-pair">
-        <button id="btn-grid" class="btn-secondary" type="button" aria-pressed="true">⬡ 導磁網格</button>
+        <button id="btn-lid" class="btn-secondary" type="button" aria-pressed="true">◌ 透明上蓋</button>
         <button id="btn-auto" class="btn-secondary" type="button" aria-pressed="true">✦ 自動演示</button>
       </div>
       <div class="btn-pair" style="margin-top: 8px;">
         <button id="btn-labels" class="btn-secondary" type="button" aria-pressed="true">◎ 零件標註</button>
         <button id="btn-pause" class="btn-secondary" type="button">Ⅱ 暫停</button>
+      </div>
+      <div class="btn-pair" style="margin-top: 8px;">
+        <button id="btn-grid" class="btn-secondary" type="button" aria-pressed="true" style="grid-column: span 2;">⬡ 六角導磁鐵點網格</button>
       </div>
     </div>
 
@@ -702,12 +687,12 @@
 
   <footer class="hud-footer">
     <div class="how-to">
-      <div class="kicker">HOW TO INTERACT</div>
-      <div class="tagline">滑鼠移到黑盤上模擬手部位置，按住左鍵壓近磁鐵</div>
-      <div class="micro">右鍵（或盤外左鍵）拖曳旋轉視角 · 滾輪縮放 · 開啟透視或拉動爆炸圖檢視內部機構</div>
+      <div class="kicker">HOW TO INTERACT · WEBCAM + HAND CENTER</div>
+      <div class="tagline">滑鼠移到黑盤上模擬「鏡頭抓到的手心位置」，按住左鍵模擬手掌靠近</div>
+      <div class="micro">右鍵（或盤外左鍵）拖曳旋轉視角 · 滾輪縮放 · 可開關透明上蓋、透視內部或拉動爆炸圖</div>
     </div>
     <button class="reset-pill" id="btn-reset" type="button">↙ 重設視角</button>
-    <div class="colophon">Ø160MM DISH · POLAR 3-AXIS · 12V / 5V</div>
+    <div class="colophon">Ø160MM GLASS DISH · +28MM LID · 12 O'CLOCK WEBCAM</div>
   </footer>
 
   <script type="module">
@@ -1108,9 +1093,14 @@
     turntableDisc.castShadow = true;
     rotatingTurntable.add(turntableDisc);
 
-    // Dual stainless steel guide rods spanning full diameter (-6.8 to +6.8)
+    // Dual carbon-fiber guide rods spanning full diameter (non-magnetic!)
+    const carbonRodMat = new THREE.MeshStandardMaterial({
+      color: 0x222629,
+      roughness: 0.42,
+      metalness: 0.15
+    });
     for (const zOff of [-1.45, 1.45]) {
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 15.2, 16), metalSilverMat);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 15.2, 16), carbonRodMat);
       rod.rotation.z = Math.PI / 2;
       rod.position.set(0, 0.72, zOff);
       rotatingTurntable.add(rod);
@@ -1235,10 +1225,24 @@
     // --- LAYER 6: Shallow Circular Dish + 2mm Black Acrylic Bottom + 12V COB LED Ring ---
     const layerDish = makeLayer('dish', 8.55, 18.8);
 
-    // 2mm Non-Magnetic Matte Black Acrylic Bottom (radius 8.2 = Ø164mm)
+    // 2mm Non-Magnetic Matte Black Acrylic Bottom + 2mm Clear Glass Insert (radius 8.2 = Ø164mm)
     const dishBottom = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 0.22, 64), acrylicBlackMat);
     dishBottom.receiveShadow = true;
     layerDish.add(dishBottom);
+
+    const glassBottom = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.02, 8.02, 0.14, 64),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xdff2ef,
+        roughness: 0.08,
+        metalness: 0.0,
+        transmission: 0.5,
+        transparent: true,
+        opacity: 0.42
+      })
+    );
+    glassBottom.position.y = 0.16;
+    layerDish.add(glassBottom);
 
     // Hexagonal Ferromagnetic Soft-Iron Dot Matrix embedded in 2mm acrylic bottom
     // Dynamically rebuildable via Pin Pitch slider (8mm - 18mm, default 11mm)
@@ -1274,6 +1278,7 @@
       return count;
     }
     const initialPinCount = rebuildHexPinGrid(11);
+    hexGridGroup.visible = true;
 
     // Thin circular rim around the dish (height 1.8 = 18mm anti-splash lip)
     const rimProfile = [
@@ -1298,6 +1303,56 @@
     const cobPointLight = new THREE.PointLight(0xffe7c2, 1.8, 22, 1.4);
     cobPointLight.position.set(0, 2.2, 0);
     layerDish.add(cobPointLight);
+
+    // 12 O'Clock Outer Rim External USB Webcam Dock (sits outside r=8.45 lid so lid lifts freely!)
+    const camGroup = new THREE.Group();
+    camGroup.position.set(0, 0.78, -9.62);
+    camGroup.rotation.x = -0.54; // ~31 deg upward pitch toward hand center above dish
+    layerDish.add(camGroup);
+
+    // 3D-printed cradle/collar seat on shell rim
+    const camCradle = new THREE.Mesh(
+      new THREE.BoxGeometry(2.3, 0.55, 1.35),
+      shellMat
+    );
+    camCradle.position.set(0, -0.25, -0.05);
+    camCradle.castShadow = true;
+    camGroup.add(camCradle);
+
+    const camHousing = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.78, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0x1a1d1f, roughness: 0.38, metalness: 0.2 })
+    );
+    camHousing.castShadow = true;
+    camGroup.add(camHousing);
+
+    const camBezel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.3, 0.18, 24),
+      new THREE.MeshStandardMaterial({ color: 0x2f3538, roughness: 0.25, metalness: 0.6 })
+    );
+    camBezel.rotation.x = Math.PI / 2;
+    camBezel.position.set(0, 0, 0.49);
+    camGroup.add(camBezel);
+
+    const camLens = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 16, 16),
+      new THREE.MeshPhysicalMaterial({ color: 0x0b1a22, roughness: 0.05, metalness: 0.1, clearcoat: 1.0 })
+    );
+    camLens.position.set(0, 0, 0.53);
+    camGroup.add(camLens);
+
+    // Subtle translucent FOV cone showing webcam tracking zone above dish
+    const camFovMat = new THREE.MeshBasicMaterial({
+      color: 0x5c8170,
+      transparent: true,
+      opacity: 0.09,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const camFovCone = new THREE.Mesh(new THREE.ConeGeometry(6.8, 12.5, 28, 1, true), camFovMat);
+    camFovCone.rotation.x = -Math.PI / 2;
+    camFovCone.position.set(0, 0, 6.6);
+    camGroup.add(camFovCone);
 
     // --- LAYER 7: Real-Time Deformable Ferrofluid Pool (Ø160mm, 50-80ml) ---
     const layerFluid = makeLayer('fluid', 8.82, 22.8);
@@ -1417,17 +1472,68 @@
     fluxHalo.position.y = 1.5;
     magnetHead.add(fluxHalo);
 
+    // --- LAYER 8: Elevated Clear Acrylic Top Lid (+28mm clearance above fluid) ---
+    const layerLid = makeLayer('lid', 8.85, 27.2);
+    const lidMat = new THREE.MeshPhysicalMaterial({
+      color: 0xedf6f5,
+      roughness: 0.07,
+      metalness: 0.0,
+      transmission: 0.65,
+      transparent: true,
+      opacity: 0.34,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      depthWrite: false
+    });
+    const lidEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xd9e6e4,
+      roughness: 0.18,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.65,
+      depthWrite: false
+    });
+
+    // Clear acrylic raised collar (28mm tall, sits cleanly on outer rim step)
+    const lidWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.45, 8.45, 2.8, 72, 1, true),
+      lidMat
+    );
+    lidWall.position.y = 2.4;
+    layerLid.add(lidWall);
+
+    // Top circular clear acrylic plate
+    const lidTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.48, 8.48, 0.2, 72),
+      lidMat
+    );
+    lidTop.position.y = 3.82;
+    layerLid.add(lidTop);
+
+    // Subtle frosted rim ring at top & bottom of lid for crisp glass-like silhouette
+    const lidTopRim = new THREE.Mesh(new THREE.TorusGeometry(8.45, 0.07, 10, 72), lidEdgeMat);
+    lidTopRim.rotation.x = Math.PI / 2;
+    lidTopRim.position.y = 3.82;
+    layerLid.add(lidTopRim);
+
+    const lidBotRim = new THREE.Mesh(new THREE.TorusGeometry(8.45, 0.07, 10, 72), lidEdgeMat);
+    lidBotRim.rotation.x = Math.PI / 2;
+    lidBotRim.position.y = 1.02;
+    layerLid.add(lidBotRim);
+
     // =========================================================================
     // 4. 3D Callout Annotations
     // =========================================================================
     const labelsLayer = document.getElementById('labels-layer');
     const CALLOUT_DEFS = [
-      { id: 'c-fluid', text: '油基磁流體液面', sub: 'Ø160mm · 50~80ml', color: '#1b2022', anchor: layerFluid, local: new THREE.Vector3(-7.6, 0.6, 0), align: 'left' },
-      { id: 'c-dish', text: '2mm 黑盤 + 六角軟鐵導磁點陣 + 12V COB', sub: '間距 14mm 原地鎖定尖刺', color: '#e8b35a', anchor: layerDish, local: new THREE.Vector3(7.4, 0.9, -2.5), align: 'right' },
-      { id: 'c-magnet', text: 'Z 軸槓桿 + N52 釹磁鐵組', sub: 'MG90S (5V) 行程 20mm', color: '#2b7bb9', anchor: magnetHead, local: new THREE.Vector3(0, 1.0, 0), align: 'right' },
-      { id: 'c-polar', text: 'r 軸貫穿直徑齒條滑軌', sub: '-65 ~ +65mm', color: '#658e7b', anchor: layerPolar, local: new THREE.Vector3(-8.2, 0.6, 0), align: 'left' },
+      { id: 'c-lid', text: '架高透明壓克力上蓋', sub: '離液面 +28mm · 防塵防誤觸', color: '#7ea89b', anchor: layerLid, local: new THREE.Vector3(6.2, 3.8, 4.0), align: 'right' },
+      { id: 'c-cam', text: '12點鐘外接 USB 鏡頭座', sub: '預留外接槽 · 不擋透明上蓋', color: '#2b5f56', anchor: camGroup, local: new THREE.Vector3(0, 0.45, 0.3), align: 'left' },
+      { id: 'c-fluid', text: '油基磁流體 + 薄玻璃隔離層', sub: 'Ø160mm · 約 65~75ml', color: '#1b2022', anchor: layerFluid, local: new THREE.Vector3(-7.6, 0.6, 0), align: 'left' },
+      { id: 'c-dish', text: '六角導磁鐵點網格 + 12V COB', sub: 'Ø216mm 外殼 · 尖刺原地長高', color: '#e8b35a', anchor: layerDish, local: new THREE.Vector3(7.8, 0.9, 1.5), align: 'right' },
+      { id: 'c-magnet', text: 'Z 軸升降 + N52 釹磁鐵組', sub: 'MG90S (5V) 行程 20mm', color: '#2b7bb9', anchor: magnetHead, local: new THREE.Vector3(0, 1.0, 0), align: 'right' },
+      { id: 'c-polar', text: 'r 軸碳纖滑桿 + GT2 皮帶', sub: '無磁五金 · -61 ~ +61mm', color: '#658e7b', anchor: layerPolar, local: new THREE.Vector3(-8.2, 0.6, 0), align: 'left' },
       { id: 'c-theta', text: 'θ 軸旋轉底盤 + 12V NEMA 17', sub: '0° ~ 180° 靜音步進', color: '#3b4248', anchor: layerTheta, local: new THREE.Vector3(5.2, 0.5, 2.5), align: 'right' },
-      { id: 'c-elec', text: 'Arduino Uno + TMC2209 + 12V→5V', sub: '雙軌供電 + 1000µF 電容', color: '#0b7a82', anchor: layerElec, local: new THREE.Vector3(-6.2, 0.6, 4.2), align: 'left' }
+      { id: 'c-elec', text: 'Arduino + TMC2209 + 筆電連線', sub: 'USB 收手心座標 · 12V/5V', color: '#0b7a82', anchor: layerElec, local: new THREE.Vector3(-6.2, 0.6, 4.2), align: 'left' }
     ];
 
     const calloutEls = CALLOUT_DEFS.map(def => {
@@ -1444,6 +1550,8 @@
     const state = {
       xray: false,
       xrayCurrent: 0,
+      showLid: true,
+      lidCurrent: 1,
       explodeTarget: 0,
       explodeCurrent: 0,
       hexGridMode: true,
@@ -1524,6 +1632,7 @@
     // 6. UI Bindings
     // =========================================================================
     const btnXray = document.getElementById('btn-xray');
+    const btnLid = document.getElementById('btn-lid');
     const btnGrid = document.getElementById('btn-grid');
     const btnAuto = document.getElementById('btn-auto');
     const btnLabels = document.getElementById('btn-labels');
@@ -1551,7 +1660,7 @@
     function setAutoDemo(active) {
       state.autoDemo = active;
       btnAuto.setAttribute('aria-pressed', String(active));
-      modeLabel.textContent = active ? '自動展示路徑（8字巡航）' : (state.pointerPressed ? '按住增強磁場（貼近盤底）' : '游標模擬上方手部');
+      modeLabel.textContent = active ? '自動展示路徑（8字巡航）' : (state.pointerPressed ? '手掌靠近盤面（增強磁場）' : '鏡頭追蹤手心位置');
     }
 
     btnXray.addEventListener('click', () => {
@@ -1559,10 +1668,16 @@
       btnXray.setAttribute('aria-pressed', String(state.xray));
     });
 
+    btnLid.addEventListener('click', () => {
+      state.showLid = !state.showLid;
+      btnLid.setAttribute('aria-pressed', String(state.showLid));
+      btnLid.textContent = state.showLid ? '◌ 透明上蓋' : '◌ 上蓋已取下';
+    });
+
     btnGrid.addEventListener('click', () => {
       state.hexGridMode = !state.hexGridMode;
       btnGrid.setAttribute('aria-pressed', String(state.hexGridMode));
-      btnGrid.textContent = state.hexGridMode ? '⬡ 導磁網格' : '○ 光滑盤底';
+      btnGrid.textContent = state.hexGridMode ? '⬡ 六角導磁鐵點網格' : '○ 光滑玻璃底（無鐵點）';
       hexGridGroup.visible = state.hexGridMode;
     });
 
@@ -1798,6 +1913,14 @@
       shellEdges.visible = state.xrayCurrent > 0.04;
       shellEdges.material.opacity = state.xrayCurrent * 0.35;
 
+      // Smooth Lid toggle & Webcam FOV cone visibility
+      state.lidCurrent += ((state.showLid ? 1 : 0) - state.lidCurrent) * (1 - Math.exp(-dt * 8));
+      layerLid.visible = state.lidCurrent > 0.02;
+      lidMat.opacity = 0.34 * state.lidCurrent;
+      lidEdgeMat.opacity = 0.65 * state.lidCurrent;
+      camFovCone.visible = state.xrayCurrent > 0.1 || state.explodeCurrent > 0.1 || state.pointerOverDish;
+      camFovMat.opacity = (state.xrayCurrent > 0.1 || state.explodeCurrent > 0.1) ? 0.12 : 0.05;
+
       // Smooth Exploded View separation
       state.explodeCurrent += (state.explodeTarget - state.explodeCurrent) * (1 - Math.exp(-dt * 7));
       for (const key in layers) {
@@ -1833,7 +1956,7 @@
       fieldMeter.style.width = `${pct}%`;
 
       if (!state.autoDemo) {
-        modeLabel.textContent = state.pointerPressed ? '按住增強磁場（貼近盤底）' : '游標模擬上方手部';
+        modeLabel.textContent = state.pointerPressed ? '手掌靠近盤面（增強磁場）' : '鏡頭追蹤手心位置';
       }
 
       // Project 3D callout labels to 2D (clamped safely away from right inspector)
@@ -1880,6 +2003,5 @@
 
     animate();
   </script>
-  <script src="../shared/stats.js" defer></script>
 </body>
 </html>
