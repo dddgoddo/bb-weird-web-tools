@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四季壓卡片｜怪怪網頁工具箱</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍃</text></svg>">
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<style>
+:root{
+  --bg:#eeebe6;
+  --paper:#f6f3ee;
+  --ink:#213d3a;
+  --ink-soft:#4a6b67;
+  --teal:#37766e;
+  --teal-deep:#25554f;
+  --pink:#e386b0;
+  --pink-soft:#f3bfd7;
+  --gold:#d69b27;
+  --blue:#4a73c9;
+  --panel:rgba(247,244,239,.94);
+  --serif:"Noto Serif TC","Songti TC","PMingLiU","Georgia",serif;
+  --sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+#stage{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:none;touch-action:none}
+video{display:none}
+
+/* ===== 肆季開場頁 ===== */
+#intro{
+  position:fixed;inset:0;display:grid;place-items:center;z-index:10;
+  background:
+    radial-gradient(circle at 18% 20%,rgba(67,134,124,.22),transparent 42%),
+    radial-gradient(circle at 86% 14%,rgba(232,208,142,.24),transparent 36%),
+    radial-gradient(circle at 82% 84%,rgba(232,148,186,.34),transparent 48%),
+    var(--bg);
+}
+.intro-wrap{position:relative;width:min(680px,92vw)}
+.intro-backplate{
+  position:absolute;inset:14px -14px -14px 14px;
+  background:var(--teal);opacity:.9;border-radius:4px;
+  box-shadow:0 18px 44px rgba(37,85,79,.16);
+}
+.intro-pinkstrip{
+  position:absolute;left:-18px;top:36px;bottom:36px;width:10px;
+  background:linear-gradient(180deg,var(--pink-soft),var(--pink));
+}
+.card{
+  position:relative;padding:34px 38px 30px;border-radius:4px;
+  background:var(--panel);border:1.5px solid rgba(55,118,110,.32);
+  box-shadow:0 12px 36px rgba(33,61,58,.1);
+}
+.kicker{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-size:12px;letter-spacing:.14em;color:var(--teal);font-weight:600;
+  border-bottom:1px solid rgba(227,134,176,.45);padding-bottom:10px;margin-bottom:18px;
+}
+.title-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+h1{
+  font-family:var(--serif);font-size:54px;line-height:1;margin:0;
+  color:var(--teal-deep);letter-spacing:.06em;
+  text-shadow:3px 4px 14px rgba(227,134,176,.55);
+}
+.sub-en{
+  font-family:var(--serif);font-style:italic;font-size:20px;color:var(--pink);
+  letter-spacing:.04em;font-weight:600;
+}
+.card p{font-size:15.5px;line-height:1.7;margin:0 0 12px;color:var(--ink)}
+.steps{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 20px;
+}
+.step{
+  padding:11px 12px;border-radius:4px;background:rgba(255,255,255,.72);
+  border:1px solid rgba(55,118,110,.2);font-size:13.5px;line-height:1.5;
+}
+.step b{display:block;color:var(--teal-deep);font-size:14px;margin-bottom:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 12px}
+button{
+  font:inherit;font-size:16px;font-weight:600;padding:12px 26px;min-height:46px;
+  border-radius:999px;border:0;background:var(--teal);color:#fff;cursor:pointer;
+  transition:transform .12s,background .15s;
+}
+button:hover{background:var(--teal-deep)}
+button:active{transform:scale(.98)}
+button.ghost{
+  background:rgba(255,255,255,.7);color:var(--teal-deep);
+  border:1.5px solid rgba(55,118,110,.45);font-weight:600;
+}
+button.ghost:hover{background:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+small,.note{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+#status{min-height:1.4em;color:#b83d73;font-size:14px;font-weight:600}
+
+/* ===== 底部 HUD 與後台預覽 ===== */
+#hud{
+  position:fixed;left:16px;bottom:10px;font-size:12px;line-height:1.55;
+  color:rgba(33,61,58,.62);z-index:3;pointer-events:none;white-space:pre;
+}
+#adminBox{
+  position:fixed;left:16px;top:16px;z-index:5;width:270px;
+  padding:12px 14px;border-radius:4px;background:rgba(246,243,238,.94);
+  border:1.5px solid var(--teal);box-shadow:4px 4px 0 rgba(227,134,176,.5);
+  font-size:12.5px;line-height:1.55;color:var(--ink);pointer-events:none;
+}
+#adminBox[hidden]{display:none}
+#adminBox .ah{font-weight:700;color:var(--teal-deep);margin-bottom:4px;display:flex;justify-content:space-between}
+#adminBox .abig{font-family:var(--serif);font-size:26px;font-weight:800;color:var(--teal-deep);line-height:1.15}
+
+/* ===== 結果面板（肆季拼貼卡風格） ===== */
+#result{
+  position:fixed;right:4.5vw;top:50%;transform:translateY(-50%);
+  width:min(420px,41vw);max-height:88vh;overflow-y:auto;
+  padding:24px 26px;border-radius:4px;
+  background:var(--panel);border:1.5px solid rgba(55,118,110,.38);
+  box-shadow:10px 10px 0 rgba(55,118,110,.88),-4px -4px 24px rgba(227,134,176,.28);
+  z-index:4;
+}
+#result[hidden],#calib[hidden]{display:none}
+.rid{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;letter-spacing:.1em;color:var(--teal);font-weight:700;
+  border-bottom:1px solid rgba(227,134,176,.45);padding-bottom:8px;
+}
+#rname{
+  font-family:var(--serif);font-size:38px;line-height:1.12;margin:10px 0 4px;
+  color:var(--teal-deep);
+}
+.rseason{font-size:14px;color:var(--ink-soft);margin-bottom:14px}
+.rsec-title{
+  font-size:12px;letter-spacing:.08em;color:var(--teal);font-weight:700;
+  margin:12px 0 6px;text-transform:uppercase;
+}
+.rworks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rchip{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;
+  border-radius:999px;background:#fff;border:1.5px solid var(--c);
+  font-size:12.5px;color:var(--ink);
+}
+.rchip img{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block}
+.bar{
+  display:grid;grid-template-columns:6.6em minmax(0,1fr) 2.8em;
+  align-items:center;gap:8px;font-size:12.5px;margin:4px 0;color:var(--ink);
+}
+.bar i{display:block;height:8px;border-radius:99px;min-width:2px}
+.bar b{text-align:right;font-weight:600;color:var(--ink-soft)}
+.qr{
+  display:flex;gap:14px;align-items:center;margin:16px 0 14px;
+  padding:12px;border-radius:4px;background:rgba(255,255,255,.78);
+  border:1px solid rgba(55,118,110,.2);
+}
+.qr canvas{width:116px;height:116px;border-radius:4px;flex:none;background:#fff}
+.qr p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink)}
+
+a.back{position:fixed;right:16px;top:16px;z-index:11;padding:8px 14px;border-radius:999px;background:rgba(246,243,238,.9);border:1px solid var(--teal);color:var(--teal-deep);text-decoration:none;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
+a.back:hover{background:var(--teal);color:#fff}
+a.back:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+/* ===== 校正面板 ===== */
+#calib{
+  position:fixed;right:0;top:0;bottom:0;width:340px;overflow-y:auto;
+  padding:22px 22px 28px;background:var(--panel);
+  border-left:2px solid var(--teal);z-index:6;cursor:auto;
+}
+#calib h3{margin:0 0 6px;font-size:22px;font-family:var(--serif);color:var(--teal-deep)}
+#calib label{display:block;margin:14px 0 0;font-size:14px;color:var(--ink)}
+#calib label span{display:flex;justify-content:space-between;gap:8px}
+#calib output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:700}
+#calib input[type=range]{width:100%;margin-top:6px;accent-color:var(--teal)}
+#calib select{
+  width:100%;margin-top:6px;font:inherit;font-size:15px;padding:8px;
+  border-radius:6px;background:#fff;color:var(--ink);border:1.5px solid rgba(55,118,110,.35);
+}
+#calib .row{margin-top:18px}
+#calib button{font-size:15px;padding:9px 18px;min-height:42px}
+
+@media(max-width:760px){
+  .steps{grid-template-columns:1fr}
+  #result{left:4vw;right:4vw;width:auto;top:auto;bottom:2.5vh;transform:none;padding:18px;max-height:54vh}
+  #rname{font-size:28px}
+  #calib{width:100%;top:auto;height:55vh}
+}
+</style>
+</head>
+<body>
+<a class="back" href="../">← 所有工具</a>
+<canvas id="stage"></canvas>
+<video id="cam" playsinline muted></video>
+
+<div id="adminBox" hidden>
+  <div class="ah"><span>後台即時試算（M 切換）</span><span id="admRec">0 筆</span></div>
+  <div id="admBody">尚未放上作品</div>
+</div>
+
+<div id="intro">
+  <div class="intro-wrap">
+    <div class="intro-backplate" aria-hidden="true"></div>
+    <div class="intro-pinkstrip" aria-hidden="true"></div>
+    <div class="card">
+      <div class="kicker">
+        <span>東海工業設計學系 · THUID 37th</span>
+        <span>2026 產品設計期末展 · 12/23–12/28</span>
+      </div>
+      <div class="title-row">
+        <h1>肆季</h1>
+        <span class="sub-en">Try at will · 液壓月份貼紙</span>
+      </div>
+      <p>把展場裡「桌上的風景」同學作品隨意混搭，透過液壓機壓印成專屬的密封卡包，再親手撕開，領取屬於這趟看展的 12 月份貼紙。</p>
+      <div class="steps">
+        <div class="step"><b>① 抓作品上壓台</b>握拳抓起兩側作品，張開放上中央承壓台（可放任意多件）。</div>
+        <div class="step"><b>② 轉軸液壓成包</b>握拳抓住右側轉軸手把，順時針畫圈加壓至滿格。</div>
+        <div class="step"><b>③ 撕開領取貼紙</b>握拳抓住卡包頂端撕口往右拉開，揭曉月份貼紙並掃 QR。</div>
+      </div>
+      <div class="row">
+        <button id="goCam">開啟鏡頭開始</button>
+        <button id="goMouse" class="ghost">先用滑鼠試玩</button>
+      </div>
+      <div id="status"></div>
+      <small>建議用 Chrome。F 全螢幕　V 鏡頭淡影　C 校正鏡頭　M 後台月份預覽　R 重來　G 隨機壓包測試　P 重播揭曉　H 隱藏左下說明</small>
+    </div>
+  </div>
+</div>
+
+<aside id="result" hidden>
+  <div class="rid">
+    <span id="rid">#01 / 12</span>
+    <span>肆季 · TRY AT WILL</span>
+  </div>
+  <h2 id="rname"></h2>
+  <div class="rseason" id="rseason"></div>
+  <div class="rsec-title">這次混搭的作品配方</div>
+  <div class="rworks" id="rworks"></div>
+  <div id="rbars"></div>
+  <div class="qr">
+    <canvas id="qr" width="232" height="232"></canvas>
+    <p><b>掃描保存月份貼紙</b><br>
+      <span class="note">對著「再壓一張」握拳即可重來。</span><br>
+      <span class="note">原型 QR 編入月份與作品配方；正式展出時換成去背貼紙下載網址。</span>
+    </p>
+  </div>
+  <div id="rcount" class="note" style="min-height:1.4em;margin:-4px 0 8px;color:var(--teal-deep);font-weight:600"></div>
+  <div class="row" style="margin:0">
+    <button id="again">再壓一張</button>
+    <button id="dl" class="ghost">下載紀念卡</button>
+  </div>
+</aside>
+
+<aside id="calib" hidden>
+  <h3>鏡頭與手勢校正</h3>
+  <p class="note">請一個人站上展場腳印當玩家，後面找人走動。調到<b style="color:#2e8b57">只有玩家的手是綠框</b>，後面的人都是灰框。握拳、張開各做幾次，把門檻設在兩者之間。</p>
+  <label><span>鏡頭</span><select id="camSel"><option value="">（先開啟鏡頭）</option></select></label>
+  <div id="sliders"></div>
+  <div class="row">
+    <button id="calibDone">完成（C）</button>
+    <button id="calibReset" class="ghost">恢復預設</button>
+  </div>
+</aside>
+
+<div id="hud"></div>
+
+<script>
+{
+/* ===== 校正與基本設定 ===== */
+const DEF={minSize:.06,ignoreTop:.15,fistT:1.25,openT:1.5,zx:.12,zy0:.12,zy1:.82,cam:''};
+const ST=Object.assign({},DEF);
+try{Object.assign(ST,JSON.parse(localStorage.getItem('shiji-settings')||'{}'))}catch(e){}
+const saveST=()=>{try{localStorage.setItem('shiji-settings',JSON.stringify(ST))}catch(e){}};
+
+const CFG={
+  PER_ZONE:3,          // 四個分類區每區同時顯示 3 件（共 12 件）
+  CRANK_TURNS:2.2,     // 順時針轉 2.2 圈滿壓
+  TEAR_SNAP:0.72,      // 撕開進度超過 72% 自動完全撕開
+  LEAVE_MS:12000,      // 操作中人離開多久重置
+  RESULT_LEAVE_MS:60000,
+  RESULT_MAX:120,
+  HIST_MAX:1500,
+  SEED_PLAYS:4000
+};
+
+/* ===== 肆季 45 件作品資料與四大類（完全對齊 作品向量圖.html） ===== */
+// [檔名, 作者, 作品名, 風格]
+const DATA=[
+  ['08','陳○賓','FIREWALL 防火牆屏風','Q'],['05','謝○安','','Q'],['032','張○寧','老時光','E'],
+  ['039','陳○宇','','S'],['041','林○帆','靈感遊樂場','Q'],['02','羅○妍','一碗好削','Q'],
+  ['047','陳○瑜','桌築計畫','Q'],['040','黃○葳','開工寫字','Q'],['045','李○瑜','海月陪伴燈','Q'],
+  ['030','林○薰','','Q'],['017','徐○薇','城市杯墊','Q'],['01','郭○','','O'],
+  ['023','黃○學','','E'],['024','郭○呈','','E'],['07','曾○耀','百平海葵系列筆筒','E'],
+  ['016','簡○云','','S'],['x01','王○羽','','E'],['026','葉○同','','Q'],
+  ['013','莊○淵','','E'],['011','張○瑄','星棲','E'],['04','吳○元','','O'],
+  ['x02','李○','海中花','Q'],['010','程○安','LILI','O'],['035','蕭○駿','HORIZON','S'],
+  ['03','羅○晴','神奇海螺','O'],['025','蔡○妤','串・記','Q'],['034','郭○為','','O'],
+  ['022','許○瀚','','Q'],['027','黃○容','','E'],['09','陳○帆','','E'],
+  ['014','劉○鈞','','E'],['018','陳○恩','','O'],['028','陳○宜','模具','S'],
+  ['015','祝○柔','童心香氛泡泡機','Q'],['020','游○佩','幕影','E'],['021','蔣○丞','境界面上的疊層拉升','S'],
+  ['x03','王○嘉','煙庭','E'],['036','陳○翎','','E'],['031','林○伶','','Q'],
+  ['012','劉○瑩','落層','E'],['019','胡○心','Eventide','O'],['06','翁○竣','筆擱見日','E'],
+  [null,'賴○莉','','E'],['044','陳○怡','','O'],[null,'（未填）','','E']
+];
+
+const STY={
+  Q:{k:'Q',n:'童趣高飽和',short:'童趣',season:'春',m:[3,4,5],c:'#e45d8c',soft:'#f8d0df',packBg:'#f4c6d9',packInk:'#7c2348'},
+  O:{k:'O',n:'自然',short:'自然',season:'夏',m:[6,7,8],c:'#388f7b',soft:'#c9e6de',packBg:'#bfe0d6',packInk:'#1c4d43'},
+  E:{k:'E',n:'幾何',short:'幾何',season:'秋',m:[9,10,11],c:'#d69b27',soft:'#f3e2b8',packBg:'#efe0b4',packInk:'#6a490c'},
+  S:{k:'S',n:'特別',short:'特別',season:'冬',m:[12,1,2],c:'#4a73c9',soft:'#cddbf8',packBg:'#c7d7f4',packInk:'#1e366b'}
+};
+const KEYS=['Q','O','E','S'];
+const MONTH_ZH=['','一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const MONTH_EN=['','JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const SEASON_OF=m=>m>=3&&m<=5?'Q':m>=6&&m<=8?'O':m>=9&&m<=11?'E':'S';
+
+const FONT_SANS='"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif';
+const FONT_SERIF='"Noto Serif TC","Songti TC","PMingLiU","Georgia",serif';
+
+/* ===== 作品資料與預載圖片 ===== */
+const works=DATA.map(([f,a,n,s],i)=>{
+  const w={file:f,author:a,name:n,s,idx:i,h:((i+1)*0.6180339887)%1,imgSrc:f?'作品/縮圖/'+f+'.jpg':null,img:null,ready:false};
+  if(w.imgSrc){
+    const im=new Image();
+    im.onload=()=>{w.ready=true};
+    im.src=w.imgSrc;
+    w.img=im;
+  }
+  return w;
+});
+// 貼紙圖預留：若資料夾內有 貼紙/01.png ~ 12.png 會自動載入，沒有則繪製肆季刀模貼紙
+const stickerImgs={};
+for(let m=1;m<=12;m++){
+  const im=new Image();
+  const mm=String(m).padStart(2,'0');
+  im.onload=()=>{stickerImgs[m]=im};
+  im.src=`貼紙/${mm}.png`;
+}
+
+/* ===== 月份核心演算邏輯（完全移植自 作品向量圖.html） =====
+   1. 季節：壓台上哪一類作品最多；平手時先放進壓台的那一類贏。
+   2. 月份：依 (件數 N, 主類占比 purity, 作品組合小數 hs) 排名，
+      對照該季歷史紀錄切成三等分（前1/3、中1/3、後1/3），隨真實遊玩自動校正。
+   每件作品權重皆為 1，不看體積。 */
+const hist={Q:[],O:[],E:[],S:[]};
+let realRecorded=0;
+
+function evalSel(items){
+  let N=0,hs=0;const byS={Q:0,O:0,E:0,S:0},first={};
+  items.forEach((it,i)=>{
+    N+=it.n;byS[it.w.s]+=it.n;hs+=it.n*it.w.h;
+    if(first[it.w.s]===undefined)first[it.w.s]=i;
+  });
+  if(!N)return null;
+  let season=null;
+  KEYS.forEach(k=>{
+    if(!byS[k])return;
+    if(season===null||byS[k]>byS[season]||(byS[k]===byS[season]&&first[k]<first[season]))season=k;
+  });
+  const purity=byS[season]/N;
+  const key=N*1e7+Math.round(purity*1000)*1e3+Math.floor((hs%1)*999);
+  return{N,byS,season,purity,key};
+}
+function monthOf(ev){
+  const a=hist[ev.season];let less=0,eq=0;
+  for(const k of a){if(k<ev.key)less++;else if(k===ev.key)eq++}
+  const f=a.length?(less+0.5*eq)/a.length:0.5;
+  const idx=f<1/3?0:f<2/3?1:2;
+  return{f,idx,m:STY[ev.season].m[idx],hn:a.length};
+}
+function seedHist(){
+  let loaded=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem('shiji-hist-v1')||'null');
+    if(saved&&saved.Q&&saved.O&&saved.E&&saved.S){
+      KEYS.forEach(k=>hist[k]=saved[k].slice(-CFG.HIST_MAX));
+      realRecorded=saved.rec||0;loaded=true;
+    }
+  }catch(e){}
+  if(loaded)return;
+  // 固定種子隨機，讓每次啟動初始切點一致
+  const rnd=rng32(20261223);
+  for(let t=0;t<CFG.SEED_PLAYS;t++){
+    const n=1+Math.floor(rnd()*6),map=new Map();
+    for(let i=0;i<n;i++){
+      const k=KEYS[Math.floor(rnd()*4)],pool=works.filter(w=>w.s===k),w=pool[Math.floor(rnd()*pool.length)];
+      map.set(w,(map.get(w)||0)+1);
+    }
+    const ev=evalSel([...map].map(([w,c])=>({w,n:c})));
+    hist[ev.season].push(ev.key);
+  }
+}
+function recordPlay(ev){
+  const a=hist[ev.season];
+  a.push(ev.key);
+  if(a.length>CFG.HIST_MAX)a.shift();
+  realRecorded++;
+  try{localStorage.setItem('shiji-hist-v1',JSON.stringify({Q:hist.Q,O:hist.O,E:hist.E,S:hist.S,rec:realRecorded}))}catch(e){}
+}
+
+/* ===== 工具 ===== */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const easeOut=t=>1-Math.pow(1-clamp(t),3);
+const hx=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const rgba=(h,a)=>{const[r,g,b]=hx(h);return`rgba(${r},${g},${b},${a})`};
+const rng32=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const $=id=>document.getElementById(id);
+function rrect(c,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+function drawStarburst(c,x,y,rOut,rIn,pts,rot=0){
+  c.beginPath();
+  for(let i=0;i<pts*2;i++){
+    const a=rot+i*Math.PI/pts,r=i%2?rIn:rOut;
+    const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
+    if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
+  }
+  c.closePath();
+}
+
+/* ===== 紙張噪點紋理（肆季設計精隨） ===== */
+let grainPat=null;
+function buildGrain(){
+  const g=document.createElement('canvas');g.width=140;g.height=140;
+  const x=g.getContext('2d'),im=x.createImageData(140,140),d=im.data;
+  for(let i=0;i<d.length;i+=4){
+    const v=Math.random()>0.5?255:45;
+    d[i]=v;d[i+1]=v;d[i+2]=v;d[i+3]=Math.floor(Math.random()*16);
+  }
+  x.putImageData(im,0,0);
+  grainPat=ctx.createPattern(g,'repeat');
+}
+
+/* ===== 狀態 ===== */
+const cv=$('stage'),ctx=cv.getContext('2d'),video=$('cam'),hud=$('hud');
+let W=1280,H=720,S=720,TILE=76,floorY=650;
+// 液壓機幾何參數
+const PR={cx:640,w:320,platenY:580,topY:220,ramRestY:290,ramMaxY:520,crankX:860,crankY:430,crankR:62};
+// 四個分類區貨架幾何
+let ZONES={};
+// 階段：collect -> press_boom -> tear -> reveal -> result
+let phase='collect',resultT=0,stampSeq=0;
+let curResult=null; // {N,byS,season,purity,key,f,idx,m,hn,items,packId}
+const press={p:0,ang:0,tick:0,wob:0,shake:0,handId:null,prevA:null,flash:0};
+const tear={p:0,snapped:false,handId:null,stripFly:0,packScale:0,packY:0,glow:0};
+const rv={scrim:0,burst:0,stickerS:0,stickerY:0,shine:-1,flash:0,starT:0};
+let tl=null,shineTw=null;
+
+const hands=new Map(),parts=[],sparkles=[];
+let msg='',msgT=0,showVideo=true,hudOn=true,introOn=true,calibOn=false,adminOn=false,dirty=false;
+let landmarker=null,camOn=false,lastVT=-1,fps=60,hudT=0,dets=[],lastSeen=performance.now(),nid=0,supplyT=0,acc=0;
+
+// 每個分類的輪替佇列（確保 43 件作品公平出場）
+const queues={Q:[],O:[],E:[],S:[]};
+function nextWork(cat){
+  if(!queues[cat].length){
+    const pool=works.filter(w=>w.s===cat&&w.imgSrc);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    queues[cat]=pool;
+  }
+  return queues[cat].pop();
+}
+
+/* ===== 物理世界（Matter.js） ===== */
+if(!window.Matter){$('status').textContent='物理引擎載入失敗，請確認有連上網路後重新整理。'}
+const {Engine,Bodies,Body,Composite,Constraint}=window.Matter||{};
+const engine=window.Matter?Engine.create({positionIterations:8,velocityIterations:6}):null;
+let statics=[],dyn=[];
+
+function resize(){
+  const dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  S=Math.min(H,W*0.62);
+  TILE=clamp(S*0.105,54,88);
+  floorY=H*0.91;
+
+  // 中央液壓機尺寸（含右側轉軸整體置中，避免轉軸與右側作品區重疊）
+  PR.w=clamp(S*0.4,220,340);
+  PR.crankR=clamp(S*0.08,44,66);
+  PR.cx=W*0.5-PR.crankR*0.65;
+  PR.platenY=floorY-S*0.07;
+  PR.topY=clamp(H*0.21,120,185);
+  PR.ramRestY=PR.topY+S*0.12;
+  PR.ramMaxY=PR.platenY-S*0.065;
+  PR.crankX=PR.cx+PR.w*0.5+PR.crankR*1.38;
+  PR.crankY=PR.topY+(PR.platenY-PR.topY)*0.56;
+
+  // 四個分類區（左：Q 上、O 下；右：E 上、S 下），依左右剩餘空間自動留白
+  const leftAvail=PR.cx-PR.w*0.5-24;
+  const rightAvail=W-(PR.crankX+PR.crankR+28);
+  const sideW=clamp(Math.min(leftAvail,rightAvail)-14,160,300);
+  const lx=sideW*0.5+14,rx=W-sideW*0.5-14;
+  const upperY=H*0.48,lowerY=floorY;
+  ZONES={
+    Q:{x:lx,y:upperY,w:sideW-10,side:'L'},
+    O:{x:lx,y:lowerY,w:sideW-10,side:'L'},
+    E:{x:rx,y:upperY,w:sideW-10,side:'R'},
+    S:{x:rx,y:lowerY,w:sideW-10,side:'R'}
+  };
+
+  if(!sparkles.length){
+    for(let i=0;i<26;i++){
+      sparkles.push({x:Math.random(),y:Math.random(),r:2+Math.random()*5,p:Math.random()*6.28,sp:.4+Math.random()*.8,pink:Math.random()>.45});
+    }
+  }
+  if(!grainPat)buildGrain();
+  if(engine)buildStatics();
+  dyn.forEach(b=>{
+    if(b.position.y>floorY)Body.setPosition(b,{x:clamp(b.position.x,TILE,W-TILE),y:floorY-TILE});
+  });
+}
+
+function buildStatics(){
+  Composite.remove(engine.world,statics);statics=[];
+  const o={isStatic:true,friction:.85,restitution:.12},T=300;
+  // 地板與四面牆
+  statics.push(Bodies.rectangle(W/2,floorY+T/2,W*3,T,o));
+  statics.push(Bodies.rectangle(-T/2,-H,T,H*5,o),Bodies.rectangle(W+T/2,-H,T,H*5,o));
+  statics.push(Bodies.rectangle(W/2,-H*1.5-T/2,W*3,T,o));
+  // 左上 Q 貨架 & 右上 E 貨架（帶小檔邊防止滑落）
+  ['Q','E'].forEach(k=>{
+    const z=ZONES[k];
+    statics.push(Bodies.rectangle(z.x,z.y+7,z.w,14,o));
+    statics.push(Bodies.rectangle(z.x-z.w/2+5,z.y-16,10,36,o));
+    statics.push(Bodies.rectangle(z.x+z.w/2-5,z.y-16,10,36,o));
+  });
+  // 中央液壓機承壓台（左右帶擋緣，可穩穩堆疊任意多件）
+  const pw=PR.w*0.86,lipH=S*0.09;
+  statics.push(Bodies.rectangle(PR.cx,PR.platenY+14,pw,28,o));
+  statics.push(Bodies.rectangle(PR.cx-pw/2-7,PR.platenY-lipH/2+14,14,lipH,o));
+  statics.push(Bodies.rectangle(PR.cx+pw/2+7,PR.platenY-lipH/2+14,14,lipH,o));
+  Composite.add(engine.world,statics);
+}
+
+function spawnWork(w,zoneKey,slotIdx){
+  if(!w||!engine)return null;
+  const z=ZONES[zoneKey];
+  const spread=(slotIdx-1)*(z.w*0.29)+(Math.random()-.5)*14;
+  const x=clamp(z.x+spread,TILE*0.7,W-TILE*0.7);
+  const y=zoneKey==='Q'||zoneKey==='E'?z.y-TILE*1.3-Math.random()*60:z.y-TILE*1.6-Math.random()*90;
+  const b=Bodies.rectangle(x,y,TILE,TILE,{
+    restitution:.16,friction:.75,frictionStatic:.95,frictionAir:.016,density:.0018,
+    chamfer:{radius:10}
+  });
+  Body.setAngle(b,(Math.random()-.5)*0.32);
+  b.work=w;b.zone=zoneKey;b.onPress=false;b.pressT=0;b.order=0;b.heldBy=null;
+  Composite.add(engine.world,b);dyn.push(b);return b;
+}
+function removeBody(b){
+  if(b.heldBy)release(b.heldBy,true);
+  Composite.remove(engine.world,b);
+  const i=dyn.indexOf(b);if(i>=0)dyn.splice(i,1);
+}
+function spawnAll(){
+  KEYS.forEach(k=>{
+    for(let s=0;s<CFG.PER_ZONE;s++)spawnWork(nextWork(k),k,s);
+  });
+}
+function supplyZones(){
+  KEYS.forEach(k=>{
+    const count=dyn.filter(b=>b.zone===k&&!b.onPress).length;
+    if(count<CFG.PER_ZONE){
+      spawnWork(nextWork(k),k,count);
+    }
+  });
+}
+
+/* ===== 壓台上的作品集合與即時試算 ===== */
+function onPressBodies(){
+  return dyn.filter(b=>b.onPress).sort((a,b)=>a.order-b.order);
+}
+function calcPress(){
+  const arr=onPressBodies();
+  if(!arr.length)return null;
+  const map=new Map();
+  arr.forEach(b=>map.set(b.work,(map.get(b.work)||0)+1));
+  const items=[...map].map(([w,n])=>({w,n}));
+  const ev=evalSel(items);
+  if(!ev)return null;
+  return Object.assign(ev,monthOf(ev),{items});
+}
+function blendColor(ev){
+  if(!ev||!ev.N)return'#37766e';
+  const c=[0,0,0];
+  KEYS.forEach(k=>{
+    const rgb=hx(STY[k].c);
+    [0,1,2].forEach(i=>c[i]+=rgb[i]*ev.byS[k]/ev.N);
+  });
+  return'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+}
+
+/* ===== 手勢與物理抓取 / 轉軸 / 撕卡包 ===== */
+function newHand(id,kind,x,y){
+  return{id,kind,x,y,tx:x,ty:y,vx:0,vy:0,fist:false,closed:false,openN:0,ratio:2,seen:performance.now(),held:null,con:null};
+}
+function pickBody(x,y){
+  let best=null,bdist=TILE*0.72;
+  for(const b of dyn){
+    if(b.heldBy)continue;
+    const m=b.bounds;
+    const d=Math.hypot(Math.max(m.min.x-x,0,x-m.max.x),Math.max(m.min.y-y,0,y-m.max.y))+Math.hypot(b.position.x-x,b.position.y-y)*0.01;
+    if(d<bdist){bdist=d;best=b}
+  }
+  return best;
+}
+function nearCrank(x,y){
+  return Math.hypot(x-PR.crankX,y-PR.crankY)<PR.crankR*1.65;
+}
+function grabBody(h){
+  const b=pickBody(h.x,h.y);if(!b)return false;
+  h.con=Constraint.create({pointA:{x:h.x,y:h.y},bodyB:b,pointB:{x:0,y:0},stiffness:.26,damping:.09,length:0});
+  Composite.add(engine.world,h.con);h.held=b;b.heldBy=h;b.onPress=false;b.pressT=0;dirty=true;
+  return true;
+}
+function release(h,quiet){
+  if(press.handId===h.id){press.handId=null;press.prevA=null}
+  if(tear.handId===h.id){tear.handId=null}
+  const b=h.held;if(!b)return;
+  Composite.remove(engine.world,h.con);h.con=null;h.held=null;b.heldBy=null;
+  if(quiet)return;
+  const v=b.velocity,sp=Math.hypot(v.x,v.y),k=Math.min(1.25,40/(sp||1));
+  Body.setVelocity(b,{x:v.x*k,y:v.y*k});
+}
+function looseOnPress(b){
+  return !b.heldBy&&Math.abs(b.position.x-PR.cx)<PR.w*0.46&&b.position.y>PR.topY&&b.position.y<PR.platenY+24;
+}
+
+function packRect(){
+  const pw=clamp(S*0.42,230,330),ph=pw*1.42;
+  return{cx:W/2,cy:H*0.52+tear.packY,w:pw,h:ph,tearY:H*0.52+tear.packY-ph*0.36};
+}
+
+function updateHand(h,dt){
+  const ox=h.x,oy=h.y;
+  if(h.kind==='mouse'){h.x=h.tx;h.y=h.ty}else{const k=Math.min(1,dt*18);h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k}
+  h.vx=h.vx*.7+(h.x-ox)/dt*.3;h.vy=h.vy*.7+(h.y-oy)/dt*.3;
+  const closed=h.closed;h.closed=false;
+
+  if(calibOn){if(h.held)release(h,true);return}
+
+  if(phase==='collect'){
+    if(!h.fist){
+      if(h.held)release(h);
+      if(press.handId===h.id){press.handId=null;press.prevA=null}
+    }
+    if(closed&&!h.held&&!press.handId){
+      // 優先判斷是否抓轉軸（只要壓台上有作品）
+      if(onPressBodies().length>0&&nearCrank(h.x,h.y)){
+        press.handId=h.id;
+        press.prevA=Math.atan2(h.y-PR.crankY,h.x-PR.crankX);
+        dirty=true;
+      }else{
+        grabBody(h);
+      }
+    }
+    // 握拳轉動液壓轉軸
+    if(press.handId===h.id&&h.fist&&onPressBodies().length>0){
+      const dx=h.x-PR.crankX,dy=h.y-PR.crankY;
+      if(Math.hypot(dx,dy)>14){
+        const a=Math.atan2(dy,dx);
+        if(press.prevA!=null){
+          let d=a-press.prevA;
+          d=Math.atan2(Math.sin(d),Math.cos(d));
+          if(Math.abs(d)<1.25){
+            // 順時針為正加壓，逆時針為負洩壓
+            const delta=d/(CFG.CRANK_TURNS*Math.PI*2);
+            const prevP=press.p;
+            press.p=clamp(press.p+delta,0,1);
+            press.ang+=d;
+            // 棘輪喀嚓回饋
+            const prevStep=Math.floor(prevP*18),curStep=Math.floor(press.p*18);
+            if(curStep>prevStep){
+              press.tick=1;press.shake=Math.min(1,0.3+press.p*0.7);
+              burst(PR.crankX+Math.cos(press.ang)*PR.crankR,PR.crankY+Math.sin(press.ang)*PR.crankR,press.p>0.75?'#e386b0':'#37766e',4);
+            }
+            if(press.p>=1)triggerPressBoom();
+          }
+        }
+        press.prevA=a;
+      }
+    }
+  }else if(phase==='tear'){
+    if(h.held)release(h,true);
+    const pr=packRect();
+    const nearTear=Math.abs(h.y-pr.tearY)<pr.h*0.2&&h.x>pr.cx-pr.w*0.72&&h.x<pr.cx+pr.w*0.72;
+    if(!h.fist&&tear.handId===h.id)tear.handId=null;
+    if(closed&&!tear.handId&&nearTear){tear.handId=h.id;dirty=true}
+    if(tear.handId===h.id&&h.fist&&!tear.snapped){
+      const leftX=pr.cx-pr.w*0.48,rightX=pr.cx+pr.w*0.48;
+      const np=clamp((h.x-leftX)/(rightX-leftX),0,1);
+      if(np>tear.p){
+        if(Math.random()<0.45){
+          burst(leftX+np*(rightX-leftX),pr.tearY,STY[curResult.season].c,2);
+        }
+        tear.p=np;
+        if(tear.p>=CFG.TEAR_SNAP)finishTear();
+      }
+    }
+  }else if(phase==='result'&&closed){
+    const b=$('again').getBoundingClientRect();
+    if(h.x>b.left-18&&h.x<b.right+18&&h.y>b.top-18&&h.y<b.bottom+18)restart();
+  }else{
+    if(h.held)release(h,true);
+  }
+}
+
+/* ===== 流程轉場：壓合 → 卡包 → 撕開 → 揭曉 ===== */
+function burst(x,y,col,n){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,v=S*(0.18+Math.random()*0.65);
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-S*0.18,g:S*1.6,life:0,max:.55+Math.random()*.45,col,r:S*(0.005+Math.random()*0.009),star:Math.random()>.4});
+  }
+}
+function stopTimelines(){
+  if(tl)tl.kill();if(shineTw)shineTw.kill();tl=shineTw=null;
+  if(window.gsap){gsap.killTweensOf(rv);gsap.killTweensOf(tear);gsap.killTweensOf(press);gsap.killTweensOf($('result'))}
+  $('result').hidden=true;$('result').style.opacity='';
+}
+
+function triggerPressBoom(customItems){
+  stopTimelines();
+  hands.forEach(h=>release(h,true));
+  let res;
+  if(customItems){
+    const ev=evalSel(customItems);
+    res=Object.assign(ev,monthOf(ev),{items:customItems});
+  }else{
+    res=calcPress();
+  }
+  if(!res)return;
+  // 記錄進該季歷史，讓 12 個月隨展場遊玩自動平衡
+  recordPlay(res);
+  res.packId=String(realRecorded).padStart(4,'0');
+  curResult=res;
+
+  // 清空壓台上的作品（爆出粒子）
+  onPressBodies().forEach(b=>{
+    burst(b.position.x,b.position.y,STY[b.work.s].c,8);
+    removeBody(b);
+  });
+
+  phase='press_boom';dirty=true;
+  Object.assign(tear,{p:0,snapped:false,handId:null,stripFly:0,packScale:0.2,packY:90,glow:0});
+  press.flash=0;
+
+  if(!window.gsap){
+    press.p=0;tear.packScale=1;tear.packY=0;phase='tear';return;
+  }
+  tl=gsap.timeline({onComplete:()=>{phase='tear'}});
+  tl.to(press,{flash:1,duration:.14,ease:'power2.in'})
+    .add(()=>{burst(PR.cx,PR.platenY-30,STY[res.season].c,28);burst(PR.cx,PR.platenY-30,'#e386b0',14)})
+    .to(press,{flash:0,p:0,duration:.55,ease:'power2.out'})
+    .to(tear,{packScale:1,packY:0,glow:1,duration:.65,ease:'back.out(1.4)'},'-=0.35');
+}
+
+function finishTear(){
+  if(tear.snapped)return;
+  tear.snapped=true;tear.handId=null;
+  const pr=packRect();
+  burst(pr.cx,pr.tearY,STY[curResult.season].c,24);
+  burst(pr.cx,pr.tearY,'#ffffff',16);
+  if(!window.gsap){tear.p=1;tear.stripFly=1;playReveal();return}
+  gsap.to(tear,{p:1,stripFly:1,duration:.36,ease:'power2.out',onComplete:()=>playReveal()});
+}
+
+function playReveal(){
+  stopTimelines();
+  if(!curResult)return;
+  phase='reveal';dirty=true;
+  Object.assign(rv,{scrim:0,burst:0,stickerS:0,stickerY:60,shine:-1,flash:0,starT:0});
+  if(!window.gsap){
+    Object.assign(rv,{scrim:1,burst:1,stickerS:1,stickerY:0});
+    phase='result';resultT=0;showResultPanel();return;
+  }
+  tl=gsap.timeline({onComplete:()=>{phase='result';resultT=0}});
+  tl.to(rv,{flash:.85,scrim:1,duration:.18,ease:'power1.in'})
+    .addLabel('open')
+    .to(rv,{flash:0,duration:.65,ease:'power2.out'},'open')
+    .to(rv,{burst:1,duration:.9,ease:'power3.out'},'open')
+    .to(rv,{stickerS:1,stickerY:0,duration:.85,ease:'back.out(1.5)'},'open+=0.08')
+    .add(()=>{
+      showResultPanel();
+      shineTw=gsap.fromTo(rv,{shine:-1},{shine:1.8,duration:1.3,ease:'power1.inOut',repeat:-1,repeatDelay:2.5});
+    },'open+=0.75');
+}
+
+function randomTestPack(){
+  const n=1+Math.floor(Math.random()*5);
+  const pool=works.filter(w=>w.imgSrc);
+  const map=new Map();
+  for(let i=0;i<n;i++){
+    const w=pool[Math.floor(Math.random()*pool.length)];
+    map.set(w,(map.get(w)||0)+1);
+  }
+  triggerPressBoom([...map].map(([w,c])=>({w,n:c})));
+}
+
+function restart(){
+  stopTimelines();
+  hands.forEach(h=>release(h,true));
+  [...dyn].forEach(removeBody);
+  phase='collect';curResult=null;resultT=0;dirty=false;lastSeen=performance.now();
+  Object.assign(press,{p:0,ang:0,tick:0,wob:0,shake:0,handId:null,prevA:null,flash:0});
+  Object.assign(tear,{p:0,snapped:false,handId:null,stripFly:0,packScale:0,packY:0,glow:0});
+  $('result').hidden=true;
+  spawnAll();
+}
+function flashMsg(t){msg=t;msgT=1.6}
+
+/* ===== 結果面板與 QR Code ===== */
+function showResultPanel(){
+  const r=curResult,S0=STY[r.season],mm=String(r.m).padStart(2,'0');
+  $('rid').textContent=`#${mm} / 12 · No.${r.packId}`;
+  $('rname').textContent=`${MONTH_ZH[r.m]}貼紙`;
+  $('rseason').textContent=`${S0.season}季・以「${S0.n}」為主調（共混搭 ${r.N} 件作品）`;
+  $('rworks').innerHTML=r.items.map(it=>{
+    const col=STY[it.w.s].c;
+    const img=it.w.imgSrc?`<img src="${it.w.imgSrc}" alt="">`:'';
+    const label=(it.w.name||it.w.author)+(it.n>1?' ×'+it.n:'');
+    return`<span class="rchip" style="--c:${col}">${img}<span>${label}</span></span>`;
+  }).join('');
+  $('rbars').innerHTML=KEYS.map(k=>{
+    const pct=Math.round(r.byS[k]/r.N*100);
+    return`<div class="bar"><span>${STY[k].short}（${STY[k].season}）</span><i style="width:${pct}%;background:${STY[k].c}"></i><b>${pct}%</b></div>`;
+  }).join('');
+  const qrText=`SHIJI-2026 | M${mm} (${S0.season}) | #${r.packId} | `+r.items.map(it=>(it.w.name||it.w.author)+'x'+it.n).join(', ');
+  drawQR(qrText);
+  const pn=$('result');pn.hidden=false;
+  if(window.gsap)gsap.fromTo(pn,{opacity:0,y:16},{opacity:1,y:0,duration:.55,ease:'power2.out'});
+}
+function drawQR(text){
+  const c=$('qr'),g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);
+  if(typeof qrcode!=='function'){g.fillStyle='#25554f';g.font='18px sans-serif';g.textAlign='center';g.fillText('QR 載入失敗',c.width/2,c.height/2);return}
+  const q=qrcode(0,'M');q.addData(text);q.make();
+  const n=q.getModuleCount(),cell=Math.floor(c.width/(n+4)),off=(c.width-cell*n)/2;
+  g.fillStyle='#25554f';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(off+k*cell,off+r*cell,cell,cell);
+}
+
+/* ===== 繪製：肆季背景（紙感噪點＋青綠粉紅漸層＋底角三弧線＋星芒連線） ===== */
+function drawShijiBackdrop(c,w,h,t){
+  c.fillStyle='#eeebe6';c.fillRect(0,0,w,h);
+  // 左上青綠霧光
+  let g=c.createRadialGradient(w*0.14,h*0.16,10,w*0.14,h*0.16,Math.max(w,h)*0.42);
+  g.addColorStop(0,'rgba(64,132,122,0.22)');g.addColorStop(1,'rgba(64,132,122,0)');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  // 右上暖金霧光
+  g=c.createRadialGradient(w*0.86,h*0.12,10,w*0.86,h*0.12,Math.max(w,h)*0.34);
+  g.addColorStop(0,'rgba(232,208,142,0.25)');g.addColorStop(1,'rgba(232,208,142,0)');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  // 右下粉紅霧光
+  g=c.createRadialGradient(w*0.84,h*0.85,20,w*0.84,h*0.85,Math.max(w,h)*0.48);
+  g.addColorStop(0,'rgba(232,148,186,0.34)');g.addColorStop(1,'rgba(232,148,186,0)');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+
+  // 左下三條淡粉紅弧線（呼應主視覺 bottom_curves）
+  c.save();
+  c.strokeStyle='rgba(227,134,176,0.34)';
+  for(let i=0;i<3;i++){
+    c.lineWidth=2.2-i*0.4;
+    c.beginPath();
+    c.moveTo(-20,h*0.72+i*12);
+    c.quadraticCurveTo(w*0.11,h*0.92+i*8,w*0.28,h+20);
+    c.stroke();
+  }
+  // 細粉紅星象連線（背景裝飾）
+  c.strokeStyle='rgba(216,132,168,0.28)';c.lineWidth=1;
+  c.beginPath();
+  c.moveTo(w*0.08,h*0.18);c.lineTo(w*0.26,h*0.12);c.lineTo(w*0.74,h*0.14);c.lineTo(w*0.92,h*0.24);
+  c.stroke();
+  // 背景星芒微光
+  sparkles.forEach(sp=>{
+    const a=0.22+0.25*Math.sin(t*sp.sp+sp.p);
+    c.fillStyle=sp.pink?`rgba(227,134,176,${a})`:`rgba(55,118,110,${a*0.8})`;
+    drawStarburst(c,sp.x*w,sp.y*h,sp.r*1.8,sp.r*0.45,4,t*0.15+sp.p);
+    c.fill();
+  });
+  // 細緻紙張噪點
+  if(grainPat){c.fillStyle=grainPat;c.fillRect(0,0,w,h)}
+  c.restore();
+
+  // 展覽角落排版資訊（呼應海報原稿）
+  c.save();
+  c.fillStyle='rgba(37,85,79,0.58)';
+  c.font=`600 ${clamp(S*0.017,11,14)}px ${FONT_SANS}`;
+  c.textAlign='right';c.textBaseline='top';
+  c.fillText('東海工業設計學系 · THUID 37th',w-20,16);
+  c.textAlign='right';c.textBaseline='bottom';
+  c.fillText('展區：工設系館 ID102 · 12/23–12/28',w-20,h-14);
+  c.restore();
+}
+
+/* ===== 繪製：四分類區貨架 ===== */
+function drawZones(){
+  KEYS.forEach(k=>{
+    const z=ZONES[k],S0=STY[k];
+    ctx.save();
+    // 貨架底板與淡色底光
+    if(k==='Q'||k==='E'){
+      const g=ctx.createLinearGradient(z.x-z.w/2,z.y,z.x+z.w/2,z.y);
+      g.addColorStop(0,rgba(S0.c,.18));g.addColorStop(.5,rgba(S0.c,.32));g.addColorStop(1,rgba(S0.c,.18));
+      ctx.fillStyle=g;rrect(ctx,z.x-z.w/2,z.y,z.w,12,6);ctx.fill();
+      ctx.strokeStyle=rgba(S0.c,.55);ctx.lineWidth=1.5;ctx.stroke();
+    }else{
+      // 地板區柔光地墊
+      const g=ctx.createRadialGradient(z.x,z.y,8,z.x,z.y,z.w*0.58);
+      g.addColorStop(0,rgba(S0.c,.22));g.addColorStop(1,rgba(S0.c,0));
+      ctx.fillStyle=g;ctx.fillRect(z.x-z.w*0.6,z.y-28,z.w*1.2,34);
+    }
+    // 分類標籤（僅顯示四類顏色與名稱，不爆雷月份）
+    const ly=k==='Q'||k==='E'?z.y+28:z.y+22;
+    ctx.fillStyle=S0.c;ctx.beginPath();ctx.arc(z.x-34,ly,5,0,7);ctx.fill();
+    ctx.font=`700 ${clamp(S*0.02,12,15)}px ${FONT_SANS}`;
+    ctx.fillStyle='rgba(33,61,58,0.82)';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText(S0.n,z.x-24,ly);
+    ctx.restore();
+  });
+}
+
+/* ===== 繪製：中央液壓機（肆季青綠＋粉紅細線風格） ===== */
+function drawPress(t,pressInfo){
+  const pw=PR.w,cx=PR.cx,topY=PR.topY,platY=PR.platenY;
+  const colW=clamp(pw*0.065,14,22);
+  const ramY=PR.ramRestY+(PR.ramMaxY-PR.ramRestY)*press.p;
+  const shX=press.shake>0?(Math.random()-.5)*6*press.shake:0;
+  const shY=press.shake>0?(Math.random()-.5)*4*press.shake:0;
+
+  ctx.save();
+  ctx.translate(shX,shY);
+
+  // 壓台後方青綠拼貼底塊（呼應海報 green_frame）
+  ctx.fillStyle='rgba(55,118,110,0.08)';
+  rrect(ctx,cx-pw*0.54,topY-16,pw*1.08,platY-topY+62,6);ctx.fill();
+
+  // 若壓台上有作品：散發四類混合底光！
+  if(pressInfo&&pressInfo.N>0){
+    const col=blendColor(pressInfo);
+    const gl=ctx.createRadialGradient(cx,platY-40,12,cx,platY-40,pw*0.68);
+    gl.addColorStop(0,rgba(col,0.34+press.p*0.26));
+    gl.addColorStop(1,rgba(col,0));
+    ctx.fillStyle=gl;ctx.beginPath();ctx.arc(cx,platY-40,pw*0.68,0,7);ctx.fill();
+  }
+
+  // 雙側導柱
+  [-1,1].forEach(side=>{
+    const px=cx+side*(pw*0.46)-colW/2;
+    const cg=ctx.createLinearGradient(px,0,px+colW,0);
+    cg.addColorStop(0,'#2b615a');cg.addColorStop(.45,'#55968d');cg.addColorStop(1,'#244f49');
+    ctx.fillStyle=cg;rrect(ctx,px,topY,colW,platY-topY+24,4);ctx.fill();
+  });
+
+  // 頂部橫樑
+  ctx.fillStyle='#2f6b64';
+  rrect(ctx,cx-pw*0.52,topY-22,pw*1.04,34,6);ctx.fill();
+  ctx.strokeStyle='#f3bfd7';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(cx-pw*0.46,topY-5);ctx.lineTo(cx+pw*0.46,topY-5);ctx.stroke();
+
+  // 液壓缸主軸（隨壓頭下降伸長）
+  const rodW=clamp(pw*0.14,32,48);
+  const rg=ctx.createLinearGradient(cx-rodW/2,0,cx+rodW/2,0);
+  rg.addColorStop(0,'#c9c4bc');rg.addColorStop(.4,'#fbfaf7');rg.addColorStop(1,'#9e988e');
+  ctx.fillStyle=rg;ctx.fillRect(cx-rodW/2,topY+12,rodW,ramY-topY-12);
+  ctx.strokeStyle='rgba(37,85,79,0.45)';ctx.lineWidth=1.5;ctx.strokeRect(cx-rodW/2,topY+12,rodW,ramY-topY-12);
+
+  // 上壓頭（Ram）
+  const ramW=pw*0.84,ramH=24;
+  ctx.fillStyle='#25554f';
+  rrect(ctx,cx-ramW/2,ramY-ramH,ramW,ramH,4);ctx.fill();
+  // 壓頭底面粉紅警示條紋
+  ctx.fillStyle=press.p>0.7?'#e45d8c':'#e386b0';
+  ctx.fillRect(cx-ramW/2+6,ramY-5,ramW-12,5);
+
+  // 承壓台（Platen）
+  const wobY=Math.sin(t*28)*3*press.wob;
+  const platW=pw*0.88;
+  ctx.save();ctx.translate(0,wobY);
+  ctx.fillStyle='#f7f4ef';
+  rrect(ctx,cx-platW/2,platY,platW,26,4);ctx.fill();
+  ctx.strokeStyle='#2f6b64';ctx.lineWidth=2.5;ctx.stroke();
+  // 承壓台左右小擋緣
+  ctx.fillStyle='#37766e';
+  rrect(ctx,cx-platW/2-8,platY-S*0.07,10,S*0.07+26,3);ctx.fill();
+  rrect(ctx,cx+platW/2-2,platY-S*0.07,10,S*0.07+26,3);ctx.fill();
+  // 底座支撐
+  ctx.fillStyle='#25554f';
+  rrect(ctx,cx-pw*0.48,platY+26,pw*0.96,floorY-platY-26,4);ctx.fill();
+  // 承壓台中央標示
+  ctx.font=`700 ${clamp(S*0.018,11,14)}px ${FONT_SANS}`;
+  ctx.fillStyle='#2f6b64';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(pressInfo&&pressInfo.N?`已放上 ${pressInfo.N} 件作品`:'把作品放上承壓台',cx,platY+13);
+  ctx.restore();
+
+  // ===== 右側壓力錶 + 轉軸手把 =====
+  const hasWorks=pressInfo&&pressInfo.N>0;
+  // 連接管線
+  ctx.strokeStyle='rgba(55,118,110,0.6)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(cx+pw*0.46,PR.crankY);ctx.lineTo(PR.crankX,PR.crankY);ctx.stroke();
+
+  // 壓力錶（位於轉軸上方）
+  const gx=PR.crankX,gy=PR.crankY-PR.crankR*1.55,gr=PR.crankR*0.58;
+  ctx.fillStyle='#fbf9f5';ctx.beginPath();ctx.arc(gx,gy,gr,0,7);ctx.fill();
+  ctx.strokeStyle='#2f6b64';ctx.lineWidth=3;ctx.stroke();
+  // 壓力錶紅區
+  ctx.strokeStyle='#e45d8c';ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(gx,gy,gr-6,-Math.PI*0.25,Math.PI*0.2);ctx.stroke();
+  // 指針
+  const ga=-Math.PI*1.2+press.p*Math.PI*1.4;
+  ctx.strokeStyle=press.p>0.75?'#e45d8c':'#213d3a';ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+Math.cos(ga)*(gr-9),gy+Math.sin(ga)*(gr-9));ctx.stroke();
+  ctx.fillStyle='#25554f';ctx.beginPath();ctx.arc(gx,gy,4,0,7);ctx.fill();
+  ctx.font=`700 11px ${FONT_SANS}`;ctx.fillStyle='#4a6b67';ctx.textAlign='center';
+  ctx.fillText(Math.round(press.p*100)+'%',gx,gy+gr+13);
+
+  // 轉軸手把（Handwheel）
+  const kx=PR.crankX,ky=PR.crankY,kr=PR.crankR*(1+0.04*press.tick);
+  // 若壓台已有作品且還沒滿壓：脈衝提示環
+  if(hasWorks&&phase==='collect'){
+    const pulse=0.5+0.5*Math.sin(t*4.5);
+    ctx.strokeStyle=rgba('#e386b0',0.35+0.4*pulse);ctx.lineWidth=3;
+    ctx.setLineDash([7,6]);
+    ctx.beginPath();ctx.arc(kx,ky,kr+12+pulse*5,0,7);ctx.stroke();
+    ctx.setLineDash([]);
+    // 順時針箭頭弧
+    ctx.strokeStyle='#e45d8c';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(kx,ky,kr+18,-Math.PI*0.65,Math.PI*0.1);ctx.stroke();
+    const ax=kx+Math.cos(Math.PI*0.1)*(kr+18),ay=ky+Math.sin(Math.PI*0.1)*(kr+18);
+    ctx.fillStyle='#e45d8c';ctx.beginPath();ctx.arc(ax,ay,4.5,0,7);ctx.fill();
+  }
+  // 轉輪外框與輻條
+  ctx.save();ctx.translate(kx,ky);ctx.rotate(press.ang);
+  ctx.strokeStyle=hasWorks?'#2f6b64':'rgba(55,118,110,0.45)';ctx.lineWidth=8;
+  ctx.beginPath();ctx.arc(0,0,kr,0,7);ctx.stroke();
+  ctx.lineWidth=4;
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*kr,Math.sin(a)*kr);ctx.stroke();
+  }
+  // 中心軸
+  ctx.fillStyle='#f6f3ee';ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
+  ctx.strokeStyle='#25554f';ctx.lineWidth=3;ctx.stroke();
+  // 握把紅粉圓頭
+  ctx.fillStyle=press.handId?'#e45d8c':(hasWorks?'#e386b0':'#a8bab7');
+  ctx.beginPath();ctx.arc(kr,0,13,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.restore();
+
+  // 轉軸下方文字提示
+  ctx.font=`700 ${clamp(S*0.018,11,14)}px ${FONT_SANS}`;
+  ctx.fillStyle=hasWorks?'#25554f':'rgba(33,61,58,0.45)';ctx.textAlign='center';
+  ctx.fillText(hasWorks?'握拳順時針轉動':'放作品後可轉動',kx,ky+kr+28);
+
+  ctx.restore();
+}
+
+/* ===== 繪製：作品物理卡片（帶四類底光） ===== */
+function drawWorkBody(b,outline){
+  const w=b.work,S0=STY[w.s];
+  // 壓頭下降時，壓台上的作品微微被壓扁
+  const squash=b.onPress?clamp(press.p*0.42,0,0.42):0;
+  ctx.save();
+  ctx.translate(b.position.x,b.position.y);
+  ctx.rotate(b.angle);
+  ctx.scale(1+squash*0.28,1-squash);
+
+  const half=TILE/2;
+  // 四類底光（玩家分辨分類的核心線索）
+  ctx.save();
+  ctx.shadowColor=S0.c;
+  ctx.shadowBlur=b.onPress||b.heldBy?24:15;
+  ctx.shadowOffsetY=7;
+  ctx.fillStyle='#ffffff';
+  rrect(ctx,-half,-half,TILE,TILE,10);ctx.fill();
+  ctx.restore();
+
+  // 照片（等比例 cover 裁切）
+  ctx.save();
+  rrect(ctx,-half+3,-half+3,TILE-6,TILE-6,8);ctx.clip();
+  if(w.ready&&w.img){
+    const iw=w.img.naturalWidth||1,ih=w.img.naturalHeight||1;
+    const sc=Math.max((TILE-6)/iw,(TILE-6)/ih);
+    const dw=iw*sc,dh=ih*sc;
+    ctx.drawImage(w.img,-dw/2,-dh/2,dw,dh);
+  }else{
+    ctx.fillStyle=S0.soft;ctx.fillRect(-half,-half,TILE,TILE);
+    ctx.fillStyle=S0.c;ctx.font=`700 13px ${FONT_SANS}`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(w.author,0,0);
+  }
+  ctx.restore();
+
+  // 細白刀模外框 + 底部類別色條
+  rrect(ctx,-half,-half,TILE,TILE,10);
+  ctx.strokeStyle=b.heldBy?S0.c:'#ffffff';ctx.lineWidth=b.heldBy?3:2;ctx.stroke();
+  ctx.fillStyle=S0.c;
+  rrect(ctx,-half+10,half-5,TILE-20,4,2);ctx.fill();
+
+  ctx.restore();
+
+  if(outline){
+    ctx.strokeStyle=b.onPress?'#2e9e5b':'rgba(33,61,58,.4)';ctx.lineWidth=1.5;
+    ctx.beginPath();b.vertices.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.closePath();ctx.stroke();
+  }
+}
+
+/* ===== 繪製：密封卡包與撕開互動（寶可夢 TCG Pocket 風格＋肆季美學） ===== */
+function drawPack(t){
+  if(!curResult)return;
+  const S0=STY[curResult.season],pr=packRect();
+  const pw=pr.w*tear.packScale,ph=pr.h*tear.packScale;
+  const x=pr.cx-pw/2,y=pr.cy-ph/2,tearLineY=y+ph*0.14;
+
+  // 背景淡霧遮罩，聚焦卡包
+  ctx.fillStyle=`rgba(238,235,230,${0.76*clamp(tear.packScale)})`;
+  ctx.fillRect(0,0,W,H);
+
+  // 卡包後方星芒光暈
+  const gl=ctx.createRadialGradient(pr.cx,pr.cy,10,pr.cx,pr.cy,pw*1.1);
+  gl.addColorStop(0,rgba(S0.c,0.34));gl.addColorStop(1,rgba(S0.c,0));
+  ctx.fillStyle=gl;ctx.beginPath();ctx.arc(pr.cx,pr.cy,pw*1.1,0,7);ctx.fill();
+
+  ctx.save();
+  // 卡包本體（下半部）
+  ctx.shadowColor='rgba(33,61,58,0.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=14;
+  const bg=ctx.createLinearGradient(x,y,x+pw,y+ph);
+  bg.addColorStop(0,mix(S0.packBg,'#ffffff',.35));
+  bg.addColorStop(.55,S0.packBg);
+  bg.addColorStop(1,mix(S0.c,'#ffffff',.35));
+  ctx.fillStyle=bg;
+  rrect(ctx,x,tearLineY,pw,ph*0.86,8);ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+
+  // 卡包表面肆季視覺元素
+  ctx.save();
+  rrect(ctx,x,tearLineY,pw,ph*0.86,8);ctx.clip();
+  if(grainPat){ctx.fillStyle=grainPat;ctx.fillRect(x,tearLineY,pw,ph*0.86)}
+  // 青綠／主色幾何塊與星芒線框
+  ctx.strokeStyle=rgba(S0.packInk,0.22);ctx.lineWidth=1.5;
+  drawStarburst(ctx,pr.cx,pr.cy+ph*0.04,pw*0.38,pw*0.16,10,t*0.12);ctx.stroke();
+  ctx.fillStyle=rgba('#ffffff',0.42);
+  drawStarburst(ctx,pr.cx,pr.cy+ph*0.04,pw*0.26,pw*0.11,10,-t*0.08);ctx.fill();
+  // 肆季字樣（不爆雷月份）
+  ctx.fillStyle=S0.packInk;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=`700 ${pw*0.24}px ${FONT_SERIF}`;
+  ctx.fillText('肆季',pr.cx,pr.cy-ph*0.02);
+  ctx.font=`600 ${pw*0.068}px ${FONT_SERIF}`;
+  ctx.fillText('Try at will · 2026',pr.cx,pr.cy+ph*0.16);
+  ctx.font=`700 ${pw*0.056}px ${FONT_SANS}`;
+  ctx.fillStyle=rgba(S0.packInk,0.75);
+  ctx.fillText(`${S0.season}季密封包 · 撕開揭曉月份`,pr.cx,pr.cy+ph*0.28);
+  // 底部鋁箔封口壓紋
+  ctx.fillStyle=rgba(S0.packInk,0.14);
+  ctx.fillRect(x,y+ph-18,pw,18);
+  ctx.restore();
+
+  // 撕開裂口處發出的白光
+  if(tear.p>0.02){
+    const openW=pw*tear.p;
+    const lg=ctx.createLinearGradient(x,tearLineY-16,x,tearLineY+18);
+    lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.5,'rgba(255,255,255,0.95)');lg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=lg;ctx.fillRect(x,tearLineY-16,openW,32);
+  }
+
+  // 卡包頂部撕條（隨 tear.p 掀開飛走）
+  ctx.save();
+  const pivotX=x+pw,pivotY=tearLineY;
+  ctx.translate(pivotX,pivotY);
+  ctx.rotate(tear.p*0.42+tear.stripFly*0.9);
+  ctx.translate(-pivotX,-pivotY-tear.stripFly*110);
+  ctx.globalAlpha=1-tear.stripFly;
+  ctx.fillStyle=mix(S0.c,'#ffffff',.48);
+  rrect(ctx,x,y,pw,ph*0.14,6);ctx.fill();
+  ctx.strokeStyle=S0.packInk;ctx.lineWidth=1.5;ctx.stroke();
+  // 鋸齒撕線
+  ctx.setLineDash([6,5]);ctx.strokeStyle='#ffffff';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(x+4,tearLineY);ctx.lineTo(x+pw-4,tearLineY);ctx.stroke();
+  ctx.setLineDash([]);
+  // 左側抓取撕口耳
+  const pulse=0.5+0.5*Math.sin(t*6);
+  const grabX=x+pw*tear.p;
+  ctx.fillStyle='#e45d8c';
+  ctx.beginPath();ctx.arc(grabX,tearLineY,13+pulse*3,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('→',grabX,tearLineY+1);
+  ctx.restore();
+
+  // 橫向拉開導引箭頭
+  if(phase==='tear'&&!tear.snapped){
+    ctx.font=`700 ${clamp(S*0.022,13,17)}px ${FONT_SANS}`;
+    ctx.fillStyle='#25554f';ctx.textAlign='center';
+    ctx.fillText('握拳抓住紅點，往右一口氣撕開 ━━━▶',pr.cx,y-26);
+  }
+
+  ctx.restore();
+}
+
+/* ===== 繪製：揭曉 12 月份刀模貼紙（支援真實 PNG 或肆季原生繪製） ===== */
+function revealCenter(){
+  return W>=H*1.12?{x:Math.min(W*0.34,W-470-S*0.22),y:H*0.5}:{x:W/2,y:H*0.33};
+}
+function drawStickerArt(c,cx,cy,size,res,t,shine){
+  const S0=STY[res.season],mm=String(res.m).padStart(2,'0');
+  const img=stickerImgs[res.m];
+  c.save();
+  c.translate(cx,cy);
+
+  if(img){
+    // 若組員已放入 貼紙/01.png ~ 12.png，直接繪製帶刀模白光與立體陰影
+    const sc=size/Math.max(img.naturalWidth||1,img.naturalHeight||1);
+    const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+    c.shadowColor='rgba(33,61,58,0.22)';c.shadowBlur=28;c.shadowOffsetY=14;
+    c.drawImage(img,-dw/2,-dh/2,dw,dh);
+    c.restore();return;
+  }
+
+  // 肆季專屬刀模貼紙（白色厚刀模邊＋青綠／季節色拼貼＋星芒＋雷射掃光）
+  const w=size*0.76,h=size*0.96,rad=size*0.07;
+  // 白色刀模外框＋實體貼紙陰影
+  c.save();
+  c.shadowColor='rgba(33,61,58,0.22)';c.shadowBlur=30;c.shadowOffsetY=14;
+  c.fillStyle='#ffffff';
+  rrect(c,-w/2-12,-h/2-12,w+24,h+24,rad+10);c.fill();
+  c.restore();
+
+  // 貼紙內頁裁切
+  c.save();
+  rrect(c,-w/2,-h/2,w,h,rad);c.clip();
+  const bg=c.createLinearGradient(-w/2,-h/2,w/2,h/2);
+  bg.addColorStop(0,'#f7f4ee');
+  bg.addColorStop(.55,S0.soft);
+  bg.addColorStop(1,mix(S0.c,'#ffffff',.42));
+  c.fillStyle=bg;c.fillRect(-w/2,-h/2,w,h);
+  if(grainPat){c.fillStyle=grainPat;c.fillRect(-w/2,-h/2,w,h)}
+
+  // 肆季星芒線框裝飾
+  c.strokeStyle=rgba(S0.c,0.34);c.lineWidth=1.8;
+  drawStarburst(c,0,-h*0.04,w*0.48,w*0.21,12,0.12);c.stroke();
+  c.fillStyle=rgba('#ffffff',0.68);
+  drawStarburst(c,0,-h*0.04,w*0.32,w*0.14,12,-0.12);c.fill();
+
+  // 頂部膠帶與標籤
+  c.fillStyle=S0.c;
+  rrect(c,-w*0.36,-h*0.42,w*0.72,h*0.085,99);c.fill();
+  c.fillStyle='#fff';c.font=`700 ${size*0.036}px ${FONT_SANS}`;
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillText(`肆季 · ${S0.season}季 · ${MONTH_EN[res.m]}`,0,-h*0.378);
+
+  // 超大月份數字
+  c.fillStyle='#213d3a';
+  c.font=`800 ${size*0.26}px ${FONT_SERIF}`;
+  c.fillText(mm,0,-h*0.03);
+  c.fillStyle=S0.c;
+  c.font=`700 ${size*0.068}px ${FONT_SERIF}`;
+  c.fillText(`${MONTH_ZH[res.m]}貼紙`,0,h*0.19);
+
+  // 底部展覽字樣
+  c.fillStyle='rgba(33,61,58,0.62)';
+  c.font=`600 ${size*0.032}px ${FONT_SANS}`;
+  c.fillText('THUID 37th · Try at will',0,h*0.34);
+  c.font=`600 ${size*0.028}px ${FONT_SANS}`;
+  c.fillText(`#${mm} / 12`,0,h*0.41);
+
+  // 雷射亮膜反光掃過
+  if(shine>-1&&shine<1.8){
+    c.rotate(-0.42);
+    const sx=(shine-0.4)*w*1.6;
+    const sg=c.createLinearGradient(sx-w*0.22,0,sx+w*0.22,0);
+    sg.addColorStop(0,'rgba(255,255,255,0)');
+    sg.addColorStop(.5,'rgba(255,255,255,0.42)');
+    sg.addColorStop(1,'rgba(255,255,255,0)');
+    c.fillStyle=sg;c.fillRect(-w*2,-h*2,w*4,h*4);
+  }
+  c.restore();
+
+  // 內細線框
+  rrect(c,-w/2,-h/2,w,h,rad);
+  c.strokeStyle=rgba(S0.c,0.5);c.lineWidth=2;c.stroke();
+
+  c.restore();
+}
+
+function drawRevealLayer(c,cx,cy,size,w,h,t,st){
+  if(!curResult)return;
+  const S0=STY[curResult.season];
+  c.fillStyle=`rgba(238,235,230,${0.86*st.scrim})`;
+  c.fillRect(0,0,w,h);
+
+  if(st.burst>0){
+    const b=clamp(st.burst,0,1.4);
+    const g=c.createRadialGradient(cx,cy,10,cx,cy,size*0.72*b);
+    g.addColorStop(0,rgba(S0.c,0.28));g.addColorStop(.6,rgba('#e386b0',0.12));g.addColorStop(1,rgba(S0.c,0));
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+    // 肆季細線星芒（靜穩優雅，不高速亂轉）
+    c.save();c.translate(cx,cy);c.globalAlpha=0.45*b;
+    c.strokeStyle='#37766e';c.lineWidth=1.5;
+    drawStarburst(c,0,0,size*0.54*b,size*0.28*b,12,t*0.05);c.stroke();
+    c.strokeStyle='#e386b0';c.lineWidth=1.2;
+    drawStarburst(c,0,0,size*0.62*b,size*0.34*b,12,-t*0.04);c.stroke();
+    c.restore();
+  }
+
+  if(st.stickerS>0){
+    drawStickerArt(c,cx,cy+st.stickerY,size*0.62*st.stickerS,curResult,t,st.shine);
+  }
+  if(st.flash>0){
+    c.fillStyle=`rgba(255,252,248,${st.flash})`;c.fillRect(0,0,w,h);
+  }
+}
+
+/* ===== 頂部引導文字 ===== */
+function hint(now){
+  if(phase==='reveal'||phase==='result'||phase==='press_boom')return['',''];
+  if(phase==='tear')return['壓印完成！親手撕開你的《肆季》卡包','握拳抓住頂端紅點往右拉開'];
+  if(dirty&&now-lastSeen>3000)return['玩家離開了？',Math.ceil((CFG.LEAVE_MS-(now-lastSeen))/1000)+' 秒後重置'];
+  const c=onPressBodies().length;
+  if(!c)return['握拳抓起兩側作品，放上中央承壓台','每件作品下方底光代表四種風格，可以隨意混搭多件'];
+  if(press.p>0.05)return['液壓加壓中…… '+Math.round(press.p*100)+'%','繼續順時針轉動右側手把（反轉可洩壓）'];
+  return['選好了嗎？握拳順時針轉動右側手把加壓','目前壓台上有 '+c+' 件作品，也可以再多放幾件'];
+}
+
+/* ===== 更新迴圈 ===== */
+function update(dt,now){
+  for(const[id,h]of hands){
+    const ttl=h.kind==='mouse'?(h.fist?1e9:4000):450;
+    if(now-h.seen>ttl){release(h);hands.delete(id)}
+  }
+  hands.forEach(h=>updateHand(h,dt));
+
+  if(engine&&phase==='collect'){
+    acc+=dt;let n=0;
+    while(acc>=1/60&&n<4){
+      hands.forEach(h=>{if(h.con){h.con.pointA={x:h.x,y:h.y};Body.setAngularVelocity(h.held,h.held.angularVelocity*.88)}});
+      Engine.update(engine,1000/60);acc-=1/60;n++;
+    }
+    if(n===4)acc=0;
+  }
+
+  // 判斷作品是否穩穩落在壓台上
+  for(const b of[...dyn]){
+    const x=b.position.x,y=b.position.y;
+    if(y>H+400||x<-400||x>W+400){removeBody(b);continue}
+    const inside=!b.heldBy&&Math.abs(x-PR.cx)<PR.w*0.43&&y>PR.topY+20&&y<PR.platenY+12;
+    if(!b.onPress){
+      if(inside&&Math.hypot(b.velocity.x,b.velocity.y)<4.5){
+        b.pressT+=dt;
+        if(b.pressT>0.28){
+          b.onPress=true;b.order=++stampSeq;press.wob=1;
+          burst(x,y,STY[b.work.s].c,10);
+          flashMsg('+ '+(b.work.name||b.work.author));
+        }
+      }else b.pressT=0;
+    }else if(!looseOnPress(b)){b.onPress=false;b.pressT=0}
+  }
+
+  supplyT-=dt;
+  if(supplyT<0&&phase==='collect'){supplyT=0.55;supplyZones()}
+
+  if(phase==='collect'&&onPressBodies().length===0&&press.p>0){
+    press.p=Math.max(0,press.p-dt*1.2);
+  }
+  press.tick=Math.max(0,press.tick-dt*6);
+  press.wob=Math.max(0,press.wob-dt*3);
+  press.shake=Math.max(0,press.shake-dt*3);
+
+  if(phase==='result'){
+    resultT+=dt;
+    if(resultT>CFG.RESULT_MAX)restart();
+    const left=Math.ceil(Math.min(CFG.RESULT_MAX-resultT,(CFG.RESULT_LEAVE_MS-(now-lastSeen))/1000));
+    $('rcount').textContent=left<=15?left+' 秒後回到開始畫面':'';
+  }
+  const leaveMs=phase==='result'?CFG.RESULT_LEAVE_MS:CFG.LEAVE_MS;
+  if(dirty&&!calibOn&&phase!=='reveal'&&phase!=='press_boom'&&now-lastSeen>leaveMs)restart();
+
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;
+    if(p.life>p.max)parts.splice(i,1);
+  }
+  msgT-=dt;
+}
+
+/* ===== 主畫面繪製 ===== */
+function drawGame(t,now){
+  drawShijiBackdrop(ctx,W,H,t);
+
+  // 鏡頭淡影（低存在感，不干擾淺色紙感）
+  if(showVideo&&camOn&&video.readyState>=2){
+    const zw=1-2*ST.zx,zh=ST.zy1-ST.zy0;
+    ctx.save();ctx.globalAlpha=0.1;ctx.translate(W,0);ctx.scale(-1,1);
+    ctx.drawImage(video,-ST.zx/zw*W,-ST.zy0/zh*H,W/zw,H/zh);ctx.restore();
+  }
+
+  // 地板線
+  ctx.fillStyle='rgba(55,118,110,0.08)';ctx.fillRect(0,floorY,W,H-floorY);
+  ctx.fillStyle='rgba(55,118,110,0.35)';ctx.fillRect(0,floorY,W,2);
+
+  const pressInfo=calcPress();
+  drawZones();
+  drawPress(t,pressInfo);
+
+  // 繪製所有未被抓起的作品
+  dyn.forEach(b=>{if(!b.heldBy)drawWorkBody(b,calibOn)});
+  // 被抓起的作品繪製在最上層
+  dyn.forEach(b=>{if(b.heldBy)drawWorkBody(b,false)});
+
+  // 壓合閃光
+  if(press.flash>0){ctx.fillStyle=`rgba(255,252,248,${press.flash})`;ctx.fillRect(0,0,W,H)}
+
+  // 卡包階段
+  if((phase==='press_boom'&&tear.packScale>0.22)||phase==='tear')drawPack(t);
+
+  // 揭曉與結果階段
+  if((phase==='reveal'||phase==='result')&&curResult){
+    const rc=revealCenter();
+    drawRevealLayer(ctx,rc.x,rc.y,S,W,H,t,rv);
+  }
+
+  // 星芒與紙屑粒子
+  parts.forEach(p=>{
+    const a=1-p.life/p.max;
+    ctx.fillStyle=rgba(p.col,a*0.92);
+    if(p.star){drawStarburst(ctx,p.x,p.y,p.r*1.8,p.r*0.5,4,p.life*4);ctx.fill()}
+    else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
+  });
+
+  // 頂部主引導字
+  const[h1,h2]=hint(now),fs=clamp(S*0.04,20,38);
+  if(h1){
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#25554f';ctx.font=`700 ${fs}px ${FONT_SERIF}`;
+    ctx.fillText(h1,W/2,H*0.068);
+  }
+  if(h2){
+    ctx.font=`500 ${Math.max(13,fs*0.44)}px ${FONT_SANS}`;
+    ctx.fillStyle='rgba(33,61,58,0.68)';
+    ctx.fillText(h2,W/2,H*0.068+fs*0.95);
+  }
+
+  // 作品入台浮字
+  if(msgT>0&&msg){
+    ctx.save();ctx.globalAlpha=clamp(msgT*2);
+    ctx.font=`800 ${clamp(S*0.036,18,32)}px ${FONT_SANS}`;
+    ctx.fillStyle='#25554f';ctx.textAlign='center';
+    ctx.fillText(msg,PR.cx,PR.topY-36-(1.6-msgT)*22);
+    ctx.restore();
+  }
+
+  // 手部游標＋懸停作品名標籤
+  hands.forEach(h=>{
+    const r=clamp(S*0.034,18,28);
+    const tgt=h.held||(phase==='collect'?pickBody(h.x,h.y):null);
+    if(tgt){
+      const w=tgt.work,S0=STY[w.s];
+      const title=w.name?`${w.name}｜${w.author}`:w.author;
+      ctx.save();
+      ctx.font=`700 ${clamp(S*0.022,13,17)}px ${FONT_SANS}`;
+      const tw=ctx.measureText(title).width+24;
+      const tx=clamp(tgt.position.x,tw/2+10,W-tw/2-10);
+      const ty=Math.max(36,tgt.bounds.min.y-22);
+      ctx.fillStyle='rgba(255,255,255,0.95)';rrect(ctx,tx-tw/2,ty-15,tw,30,99);ctx.fill();
+      ctx.strokeStyle=S0.c;ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#213d3a';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(title,tx,ty);
+      if(!h.held){
+        ctx.strokeStyle=S0.c;ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.arc(tgt.position.x,tgt.position.y,TILE*0.72,0,7);ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.save();ctx.translate(h.x,h.y);ctx.lineWidth=3;
+    ctx.strokeStyle=h.fist?'#e45d8c':'#25554f';
+    ctx.fillStyle=h.fist?'rgba(228,93,140,0.26)':'rgba(255,255,255,0.45)';
+    ctx.beginPath();ctx.arc(0,0,h.fist?r*0.72:r,0,7);ctx.fill();ctx.stroke();
+    ctx.restore();
+  });
+
+  // 更新後台月份預覽（按 M 開啟）
+  if(adminOn){
+    $('admRec').textContent=`已記錄 ${realRecorded} 筆`;
+    const r=phase==='collect'?pressInfo:curResult;
+    if(!r||!r.N){
+      $('admBody').textContent='壓台上還沒有作品';
+    }else{
+      const S0=STY[r.season];
+      $('admBody').innerHTML=`<div class="abig">${r.m} 月貼紙（${S0.season}季）</div>`+
+        `主類：${S0.n}（占比 ${Math.round(r.purity*100)}%）<br>`+
+        `件數：${r.N} 件｜排名位置：${Math.round(r.f*100)}%（${r.hn} 筆）`;
+    }
+  }
+}
+
+/* ===== 手勢辨識（MediaPipe HandLandmarker，與原原型一致） ===== */
+function detect(now){
+  if(!landmarker||video.readyState<2||video.currentTime===lastVT)return;
+  lastVT=video.currentTime;
+  let r;try{r=landmarker.detectForVideo(video,now)}catch(e){return}
+  const asp=(video.videoWidth||16)/(video.videoHeight||9);
+  dets=(r.landmarks||[]).map(lm=>{
+    let px=0,py=0;[0,5,9,13,17].forEach(j=>{px+=lm[j].x;py+=lm[j].y});px/=5;py/=5;
+    const d=(a,b)=>Math.hypot((a.x-b.x)*asp,a.y-b.y),size=d(lm[0],lm[9])||1e-3;
+    const ratio=[8,12,16,20].reduce((s,j)=>s+d(lm[j],lm[0]),0)/4/size;
+    return{lm,px,py,size,ratio,ok:false};
+  });
+  let c=dets.filter(d=>d.size>=ST.minSize&&d.py>=ST.ignoreTop).sort((a,b)=>b.size-a.size);
+  if(c.length){const m=c[0];c=c.filter((d,i)=>i===0||(d.size>=m.size*0.6&&Math.abs(d.px-m.px)<0.4)).slice(0,2)}
+  c.forEach(d=>d.ok=true);
+  if(c.length)lastSeen=now;
+  const tracks=[...hands.values()].filter(h=>h.kind==='cam'),used=new Set();
+  c.forEach(d=>{
+    const tx=clamp((1-d.px-ST.zx)/(1-2*ST.zx))*W,ty=clamp((d.py-ST.zy0)/(ST.zy1-ST.zy0))*H;
+    let best=null,bdist=S*0.4;
+    tracks.forEach(h=>{if(used.has(h))return;const dd=Math.hypot(h.tx-tx,h.ty-ty);if(dd<bdist){bdist=dd;best=h}});
+    if(!best){best=newHand('cam'+(nid++),'cam',tx,ty);hands.set(best.id,best)}
+    used.add(best);best.tx=tx;best.ty=ty;best.seen=now;best.ratio=d.ratio;
+    if(best.fist){if(d.ratio>ST.openT){if(++best.openN>=2){best.fist=false;best.openN=0}}else best.openN=0}
+    else if(d.ratio<ST.fistT){best.fist=true;best.closed=true}
+  });
+}
+
+function drawCalib(){
+  ctx.fillStyle='#1d2e2c';ctx.fillRect(0,0,W,H);
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(!(camOn&&video.readyState>=2)){ctx.fillStyle='#f6f3ee';ctx.font=`600 20px ${FONT_SANS}`;ctx.fillText('尚未開啟鏡頭：請重新整理並按「開啟鏡頭開始」',30,60);return}
+  const pw=W>760?W-340:W,ph=W>760?H:H*0.45,vw=video.videoWidth,vh=video.videoHeight;
+  const sc=Math.min((pw-40)/vw,(ph-40)/vh),w=vw*sc,h=vh*sc,x=(pw-w)/2,y=(ph-h)/2;
+  ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(video,0,0,w,h);ctx.restore();
+  ctx.fillStyle='rgba(228,93,140,.32)';ctx.fillRect(x,y,w,h*ST.ignoreTop);
+  ctx.font=`600 14px ${FONT_SANS}`;ctx.fillStyle='#fff';if(ST.ignoreTop>.03)ctx.fillText('忽略區（後方路人）',x+10,y+22);
+  ctx.setLineDash([8,6]);ctx.strokeStyle='#f3bfd7';ctx.lineWidth=2;
+  ctx.strokeRect(x+w*ST.zx,y+h*ST.zy0,w*(1-2*ST.zx),h*(ST.zy1-ST.zy0));ctx.setLineDash([]);
+  ctx.fillStyle='#f3bfd7';ctx.fillText('操作範圍',x+w*ST.zx+8,y+h*ST.zy1-8);
+  dets.forEach(d=>{
+    const col=d.ok?'#4ade80':'rgba(210,210,210,.85)';let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    ctx.fillStyle=col;
+    d.lm.forEach(p=>{const X=x+(1-p.x)*w,Y=y+p.y*h;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y);ctx.beginPath();ctx.arc(X,Y,3,0,7);ctx.fill()});
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.strokeRect(x0-8,y0-8,x1-x0+16,y1-y0+16);
+    const label=`${d.ok?'玩家':'忽略'} 大小 ${d.size.toFixed(3)} 握拳值 ${d.ratio.toFixed(2)}`;
+    ctx.font=`600 13px ${FONT_SANS}`;const tw=ctx.measureText(label).width;
+    ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(x0-8,y0-32,tw+14,22);ctx.fillStyle=col;ctx.fillText(label,x0-1,y0-16);
+  });
+}
+
+/* ===== 主迴圈 ===== */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,Math.max(0.001,(now-last)/1000));last=now;fps=fps*0.95+(1/dt)*0.05;
+  detect(now);update(dt,now);
+  if(calibOn)drawCalib();else drawGame(now/1000,now);
+  hudT-=dt;
+  if(hudT<0){
+    hudT=.25;
+    const n=[...hands.values()].filter(h=>h.kind==='cam').length,main=dets.filter(d=>d.ok)[0];
+    hud.textContent=hudOn&&!calibOn?
+      `鏡頭 ${camOn?(landmarker?'開':'載入中'):'關'} · 手 ${n}（共 ${dets.length}） · 手掌 ${main?main.size.toFixed(3):'—'} · 握拳 ${main?main.ratio.toFixed(2):'—'} · ${Math.round(fps)} fps\nF 全螢幕　V 鏡頭　C 校正　M 後台月份　R 重來　G 隨機壓包　P 重播揭曉　H 隱藏說明`:'';
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ===== 鏡頭與校正控制 ===== */
+const setStatus=t=>$('status').textContent=t;
+async function startCam(deviceId){
+  if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());
+  const v={width:{ideal:1280},height:{ideal:720}};
+  if(deviceId)v.deviceId={exact:deviceId};else v.facingMode='user';
+  const st=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
+  video.srcObject=st;await video.play();camOn=true;lastVT=-1;
+  const cur=st.getVideoTracks()[0].getSettings().deviceId||'';
+  const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+  const sel=$('camSel');sel.textContent='';
+  ds.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('鏡頭 '+(i+1));sel.appendChild(o)});
+  sel.value=cur;
+}
+$('camSel').onchange=async e=>{ST.cam=e.target.value;saveST();try{await startCam(ST.cam)}catch(err){flashMsg('這顆鏡頭打不開')}};
+$('goMouse').onclick=()=>{$('intro').style.display='none';introOn=false};
+$('goCam').onclick=async()=>{
+  setStatus('正在開啟鏡頭……');
+  try{await startCam(ST.cam||null)}catch(e){
+    try{await startCam(null)}catch(e2){setStatus('打不開鏡頭（'+(e2.name||e2)+'），請先用滑鼠試玩。');return}
+  }
+  setStatus('正在載入手勢辨識模型（第一次約 5–15 秒）……');
+  try{
+    const mod=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const V=mod.HandLandmarker?mod:mod.default;
+    const fsr=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:4,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+    try{landmarker=await V.HandLandmarker.createFromOptions(fsr,opts('GPU'))}catch(e){landmarker=await V.HandLandmarker.createFromOptions(fsr,opts('CPU'))}
+    $('intro').style.display='none';introOn=false;
+  }catch(e){setStatus('模型載入失敗，請確認網路連線（'+(e.message||e)+'）。')}
+};
+
+const SL=[
+  ['minSize','最小手掌大小（只認近的人）',.02,.2,.005],
+  ['ignoreTop','忽略畫面上緣',0,.6,.01],
+  ['fistT','握拳門檻（低於它＝握拳）',.8,1.6,.01],
+  ['openT','張開門檻（高於它＝張開）',1.1,2.2,.01],
+  ['zx','操作範圍左右留白',0,.3,.01],
+  ['zy0','操作範圍上緣',0,.5,.01],
+  ['zy1','操作範圍下緣',.5,1,.01]
+];
+function buildSliders(){
+  const box=$('sliders');box.textContent='';
+  SL.forEach(([k,label,min,max,step])=>{
+    const l=document.createElement('label'),top=document.createElement('span'),t=document.createElement('span'),o=document.createElement('output'),i=document.createElement('input');
+    t.textContent=label;o.textContent=ST[k];Object.assign(i,{type:'range',min,max,step,value:ST[k],id:'s_'+k});
+    i.oninput=()=>{
+      ST[k]=+i.value;o.textContent=i.value;
+      if(k==='fistT'&&ST.openT<ST.fistT+.1)ST.openT=+(ST.fistT+.1).toFixed(2);
+      if(k==='openT'&&ST.fistT>ST.openT-.1)ST.fistT=+(ST.openT-.1).toFixed(2);
+      saveST();syncSliders();
+    };
+    top.append(t,o);l.append(top,i);box.appendChild(l);
+  });
+}
+function syncSliders(){SL.forEach(([k])=>{const i=$('s_'+k);if(i&&+i.value!==ST[k]){i.value=ST[k];i.previousSibling.lastChild.textContent=ST[k]}})}
+function toggleCalib(on){calibOn=on;$('calib').hidden=!on;cv.style.cursor=on?'auto':'none'}
+$('calibDone').onclick=()=>toggleCalib(false);
+$('calibReset').onclick=()=>{const cam=ST.cam;Object.assign(ST,DEF,{cam});saveST();buildSliders()};
+
+/* ===== 滑鼠、鍵盤與下載紀念卡 ===== */
+function mouseHand(e){
+  let h=hands.get('mouse');
+  if(!h){h=newHand('mouse','mouse',e.clientX,e.clientY);hands.set('mouse',h)}
+  h.tx=e.clientX;h.ty=e.clientY;h.seen=performance.now();lastSeen=h.seen;return h;
+}
+addEventListener('pointermove',e=>{if(!introOn&&!calibOn)mouseHand(e)});
+cv.addEventListener('pointerdown',e=>{
+  if(introOn||calibOn)return;
+  const h=mouseHand(e);h.x=h.tx;h.y=h.ty;h.fist=true;h.closed=true;
+});
+addEventListener('pointerup',()=>{const h=hands.get('mouse');if(h){h.fist=false;h.seen=performance.now()}});
+
+addEventListener('keydown',e=>{
+  if(/INPUT|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==='f'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+  else if(k==='v')showVideo=!showVideo;
+  else if(k==='c')toggleCalib(!calibOn);
+  else if(k==='m'){adminOn=!adminOn;$('adminBox').hidden=!adminOn}
+  else if(k==='r')restart();
+  else if(k==='g')randomTestPack();
+  else if(k==='p'&&curResult)playReveal();
+  else if(k==='h')hudOn=!hudOn;
+});
+
+$('again').onclick=restart;
+$('dl').onclick=()=>{
+  if(!curResult)return;
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;
+  const g=c.getContext('2d');
+  drawShijiBackdrop(g,1080,1350,0);
+  drawStickerArt(g,540,620,820,curResult,0,-1);
+  g.fillStyle='#25554f';g.font=`700 32px ${FONT_SERIF}`;g.textAlign='center';
+  g.fillText(`肆季 · Try at will · ${MONTH_ZH[curResult.m]}貼紙`,540,1220);
+  g.fillStyle='rgba(33,61,58,0.65)';g.font=`500 22px ${FONT_SANS}`;
+  g.fillText('東海工業設計學系 THUID 37th · 2026 產品設計期末展',540,1268);
+  const a=document.createElement('a');
+  a.href=c.toDataURL('image/png');
+  a.download=`shiji-month-${String(curResult.m).padStart(2,'0')}-${curResult.packId}.png`;
+  a.click();
+};
+
+addEventListener('resize',resize);
+seedHist();buildSliders();resize();
+if(engine){spawnAll();requestAnimationFrame(loop)}
+}
+</script>
+<script src="../shared/stats.js" defer></script>
+</body>
+</html>

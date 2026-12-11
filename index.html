@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f5ef">
 <title>怪怪網頁工具箱｜瀏覽器創作實驗室</title>
-<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 52 個免費工具。">
+<meta name="description" content="從線形 3D 創作、字體與影像特效，到水豚疊疊樂。打開瀏覽器，動手玩 53 個免費工具。">
 <meta property="og:title" content="怪怪網頁工具箱｜瀏覽器創作實驗室">
-<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 52 個免費工具和互動作品。">
+<meta property="og:description" content="在瀏覽器裡做設計、玩遊戲、試奇怪的點子。逛 53 個免費工具和互動作品。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232539d9'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='white'%3E✳%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="shared/home.css">
 <script src="shared/hero-art.js" defer></script>
@@ -27,7 +27,7 @@
     <div class="hero-copy">
       <p class="kicker">瀏覽器創作實驗室</p>
       <h1 id="home-title">怪怪網頁<span>工具箱</span></h1>
-      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。52 個免費工具和互動實驗，打開就能玩。</p>
+      <p class="lede">在瀏覽器裡畫立體作品、改造影像，或花一分鐘疊水豚。53 個免費工具和互動實驗，打開就能玩。</p>
       <div class="hero-actions">
         <a class="button button--primary" href="#tools">探索全部工具</a>
         <a class="button button--outline" href="designshowcase/">看互動展演</a>
@@ -56,9 +56,13 @@
         <button type="button" data-f="toy" aria-pressed="false">互動玩具</button>
         <button type="button" data-f="gen" aria-pressed="false">趣味生成</button>
       </div>
-      <p class="count" id="result-count" role="status">52 個工具</p>
+      <p class="count" id="result-count" role="status">53 個工具</p>
     </div>
     <div class="grid">
+      <a class="card" data-cat="toy game gen" href="fourseasons/">
+        <canvas data-demo="fourseasons" aria-hidden="true"></canvas>
+        <div class="txt"><div><span class="category">互動玩具</span><h3>四季壓卡片</h3><p>用手勢或滑鼠把作品抓上壓台、轉軸液壓成卡包，再撕開領一張月份貼紙。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+      </a>
       <a class="card" data-cat="toy game gen" href="bowlbloom/">
         <canvas data-demo="bowlbloom" aria-hidden="true"></canvas>
         <div class="txt"><div><span class="category">互動玩具</span><h3>碗裡開花</h3><p>用手勢或滑鼠抓食材丟進碗裡攪拌，種出一朵只屬於你的花。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
@@ -349,6 +353,37 @@
     g.fill();
   }
   const draw = {
+    fourseasons(g,w,h,t) {
+      previewFill(g,w,h,'#eeebe6');
+      g.fillStyle='#37766e'; g.fillRect(w*.08,h*.12,w*.84,h*.06);
+      g.fillStyle='#e386b0'; g.fillRect(w*.08,h*.82,w*.84,h*.04);
+      const cyc=t%6, press=Math.min(1,Math.max(0,(cyc-1)/2)), tear=Math.min(1,Math.max(0,(cyc-3.6)/1.2));
+      const cx=w*.5, ph=h*.5*(1-press*.55), py=h*.7-ph;
+      g.fillStyle='#25554f'; g.fillRect(cx-w*.2,h*.7,w*.4,h*.05);
+      const cols=['#d69b27','#4a73c9','#e386b0','#37766e'];
+      if(press<1){
+        for(let i=0;i<4;i++){
+          const bob=Math.sin(t*2+i)*h*.01;
+          g.fillStyle=cols[i];
+          g.fillRect(cx-w*.16+i*w*.08,py+ph*(.15+i%2*.25)+bob,w*.07,ph*.4*(1-press*.5));
+        }
+      } else {
+        g.fillStyle='#f6f3ee'; g.fillRect(cx-w*.15,h*.32,w*.3,h*.38);
+        g.strokeStyle='#37766e'; g.lineWidth=Math.max(2,h*.012); g.strokeRect(cx-w*.15,h*.32,w*.3,h*.38);
+        g.fillStyle='#f3bfd7'; g.fillRect(cx-w*.15+tear*w*.3,h*.32,w*.3*(1-tear),h*.06);
+        if(tear>0){
+          previewDisc(g,cx,h*.52,h*.11*tear,'#e386b0');
+          g.fillStyle='#fff'; g.font=`bold ${Math.round(h*.09)}px sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+          g.globalAlpha=tear; g.fillText('12',cx,h*.525); g.globalAlpha=1;
+        }
+      }
+      g.fillStyle='#4a6b67'; g.fillRect(cx-w*.22,py-h*.04,w*.44,h*.04);
+      const a=t*2.4, kx=w*.82, ky=h*.45;
+      g.strokeStyle='#25554f'; g.lineWidth=Math.max(2,h*.02);
+      g.beginPath(); g.arc(kx,ky,h*.09,0,Math.PI*2); g.stroke();
+      g.beginPath(); g.moveTo(kx,ky); g.lineTo(kx+Math.cos(a)*h*.09,ky+Math.sin(a)*h*.09); g.stroke();
+      previewDisc(g,kx+Math.cos(a)*h*.09,ky+Math.sin(a)*h*.09,h*.025,'#d69b27');
+    },
     bowlbloom(g,w,h,t) {
       const bg=g.createRadialGradient(w*.5,h*.55,h*.08,w*.5,h*.5,w*.75);
       bg.addColorStop(0,'#3b2150'); bg.addColorStop(.6,'#21122f'); bg.addColorStop(1,'#120a1b');
