@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏍️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@600;700&display=swap" />
   <title>MOTO CITY: TAICHUNG RUSH — 東海大學 → 臺中火車站 10.5KM 實景狂飆</title>
-  <script type="module" crossorigin src="./assets/index-Cofqh-6N.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CPkSrNo9.css">
+  <script type="module" crossorigin src="./assets/index-Chyyw7qI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CAegIJT4.css">
 </head>
 <body class="on-title">
   <!-- 3D Three.js r187 Viewport -->
@@ -22,6 +26,7 @@
     <div class="load-logo">MOTO CITY : TAICHUNG</div>
     <div class="load-bar-wrap"><div id="load-bar"></div></div>
     <div id="load-text">初始化臺中 10.5 KM 實景城市…</div>
+    <noscript><div class="load-tip">這個遊戲需要開啟 JavaScript。</div></noscript>
   </div>
 
   <!-- Top-Left: Taipei-Rush Red Seal + Location + Altitude + Close-Range Relay GPS -->
@@ -116,6 +121,7 @@
 
   <!-- Clean Title Screen Showcase over Live 3D Luce Chapel -->
   <div id="title-overlay">
+    <a class="back-link" href="../">← 所有工具</a>
     <div class="title-card">
       <div class="title-badge">東海工設 1:1 實體龍頭專案 · THREE.JS R187</div>
       <h1 class="title-h1">MOTO CITY<br /><span>TAICHUNG RUSH</span></h1>
@@ -144,6 +150,7 @@
         <div class="ws-box"><div class="ws-label">最高極速</div><div class="ws-val" id="w-max">0 KM/H</div></div>
       </div>
       <div id="w-time" hidden></div>
+      <div id="w-best"></div>
       <div id="w-countdown"></div>
       <div id="w-retry">
         <div class="w-hold-hint">長按龍頭喇叭或空白鍵 1.2 秒重開</div>
@@ -168,6 +175,7 @@
       <span class="map-chips-label">⚡ 快速實景傳送：</span>
     </div>
   </dialog>
-
+
+  <script src="../shared/stats.js" defer></script>
 </body>
 </html>
