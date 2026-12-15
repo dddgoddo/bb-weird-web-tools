@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@600;700&display=swap" />
   <title>MOTO CITY: TAICHUNG RUSH — 東海大學 → 臺中火車站 10.5KM 實景狂飆</title>
-  <script type="module" crossorigin src="./assets/index-Dt-W6qz7.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CNm5ki2L.css">
+  <script type="module" crossorigin src="./assets/index-Dz5iROfa.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-4fMK8a7m.css">
 </head>
 <body class="on-title">
   <!-- 3D Three.js r187 Viewport -->
@@ -157,6 +157,7 @@
       <div class="title-sub">路思義教堂 → 東海大學校門 → 筏子溪 → 七期歌劇院 → 科博館 → 臺中火車站</div>
       <div class="title-route">10.5 KM 實景開放路網・大肚山 184m → 火車站 85m・19 站短距接力</div>
       <button id="btn-start">🏁 按龍頭喇叭或空白鍵開始</button>
+      <div class="title-hint">開始前會帶你校正龍頭、試煞車和喇叭（約 15 秒）</div>
       <div class="title-keys">
         <span class="key-chip"><b>A / D</b> 龍頭轉向</span>
         <span class="key-chip"><b>S / ↓</b> 煞車減速</span>
@@ -164,6 +165,22 @@
         <span class="key-chip"><b>M</b> 全市傳送</span>
         <span class="key-chip">地圖資料 © OpenStreetMap 貢獻者（ODbL）</span>
       </div>
+    </div>
+  </div>
+
+  <!-- Pre-ride setup: calibrate the handlebar + learn brake and horn -->
+  <div id="prep-overlay" hidden>
+    <div class="prep-card">
+      <div class="prep-kicker">開騎前準備</div>
+      <ol id="prep-steps"></ol>
+      <div id="prep-title"></div>
+      <div id="prep-sub"></div>
+      <div id="prep-meter" hidden>
+        <span class="pm-l">左</span><span class="pm-c"></span><span class="pm-r">右</span>
+        <div id="prep-needle"></div>
+      </div>
+      <div id="prep-warn"></div>
+      <div class="prep-foot">工作人員：Enter 跳過・Esc 回標題・標題畫面按 K 只校正龍頭</div>
     </div>
   </div>
 
