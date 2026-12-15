@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MOTO CITY: TAICHUNG RUSH — 東海大學 → 臺中火車站 10.5KM 實景狂飆</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8F%8D%3C/text%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-CbggjyoZ.js"></script>
+  <script type="module" crossorigin src="./assets/index-Cofqh-6N.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CPkSrNo9.css">
 </head>
 <body class="on-title">
@@ -31,17 +30,17 @@
     <div class="loc-card">
       <div class="loc-row-top">
         <span id="hud-district">西屯區 · 東海大學</span>
-        <span id="hud-clock">16:12 · 31°</span>
+        <span id="hud-clock">17:45 · 27°</span>
       </div>
       <div class="loc-row-mid">
-        <span id="hud-road">臺灣大道四段</span>
-        <span id="hud-elev">海拔 188m ↘ 下坡</span>
+        <span id="hud-road">約農路</span>
+        <span id="hud-elev">海拔 184m</span>
       </div>
       <div class="gps-target-bar">
         <span class="gps-label">📍 下一站</span>
-        <span id="hud-target-name">臺中榮民總醫院</span>
-        <span id="hud-target-dist">482 m</span>
-        <span id="hud-relay-count">0 / 18</span>
+        <span id="hud-target-name">東海大學校門</span>
+        <span id="hud-target-dist">527 m</span>
+        <span id="hud-relay-count">0 / 19</span>
       </div>
     </div>
   </div>
@@ -49,7 +48,6 @@
   <!-- Top-Right: Toolbar -->
   <div id="hud-top-right" class="game-hud">
     <button id="btn-map" class="hud-btn" title="開啟 10.5KM 臺中實景全圖 (M)">🗺️ 臺中全圖</button>
-    <button id="btn-atmos" class="hud-btn" title="切換天色 (V)">☀️ 午後暖陽</button>
     <button id="btn-arduino" class="hud-btn" title="連接 1:1 Arduino 機車龍頭 (Web Serial)">🔌 連接龍頭</button>
     <button id="btn-sound" class="hud-btn">🔊 音效開</button>
     <button id="btn-sim-toggle" class="hud-btn" title="收合／顯示底部龍頭模擬器 (H)">🎛️ 模擬器</button>
@@ -60,9 +58,9 @@
 
   <!-- Strong Golden Checkpoint Arrival Celebration Banner -->
   <div id="checkpoint-banner">
-    <div id="cb-kicker">★ CHECKPOINT 抵達</div>
-    <div id="cb-title">臺中榮民總醫院</div>
-    <div id="cb-sub">TAICHUNG VGH ｜ +NT$1,000 ｜ 連擊 +1.0x</div>
+    <div id="cb-kicker">★ 抵達接力站</div>
+    <div id="cb-title">東海大學校門</div>
+    <div id="cb-sub">過站獎勵 ｜ +NT$1,000 ｜ 連擊 +1.0x</div>
   </div>
 
   <!-- Bottom-Left: Circular Dark-Glass GPS Radar Minimap -->
@@ -80,7 +78,7 @@
       <input id="sim-steer" type="range" min="-1" max="1" step="0.02" value="0" />
     </div>
     <button id="sim-brake" class="sim-action-btn">🛑 [S/↓] 煞車拉桿</button>
-    <button id="sim-horn" class="sim-action-btn">📢 [SPACE] 叭叭喇叭</button>
+    <button id="sim-horn" class="sim-action-btn">📢 [空白鍵] 喇叭</button>
     <div id="sim-telemetry">S:0.00  H:0  B:0</div>
   </div>
 
@@ -101,7 +99,7 @@
       <div class="sp-center">
         <span id="hud-speed">0</span>
         <span class="speed-unit">KM/H</span>
-        <span id="brake-pill">BRAKE</span>
+        <span id="brake-pill">煞車</span>
       </div>
     </div>
     <div class="hp-row">
@@ -118,18 +116,16 @@
 
   <!-- Clean Title Screen Showcase over Live 3D Luce Chapel -->
   <div id="title-overlay">
-    <a href="../" style="position:absolute;top:16px;right:20px;z-index:2;color:#fff;font-weight:700;text-decoration:none;text-shadow:0 1px 4px #000">← 所有工具</a>
     <div class="title-card">
       <div class="title-badge">東海工設 1:1 實體龍頭專案 · THREE.JS R187</div>
       <h1 class="title-h1">MOTO CITY<br /><span>TAICHUNG RUSH</span></h1>
-      <div class="title-sub">東海大學 → 筏子溪 → 七期歌劇院 → 科博館 → 臺中火車站</div>
-      <div class="title-route">10.5 KM 實景開放路網・真實大肚山 188m → 80m 下坡高程・18 站短距接力</div>
+      <div class="title-sub">路思義教堂 → 東海大學校門 → 筏子溪 → 七期歌劇院 → 科博館 → 臺中火車站</div>
+      <div class="title-route">10.5 KM 實景開放路網・大肚山 184m → 火車站 85m・19 站短距接力</div>
       <button id="btn-start">🏁 按龍頭喇叭或空白鍵開始</button>
       <div class="title-keys">
         <span class="key-chip"><b>A / D</b> 龍頭轉向</span>
         <span class="key-chip"><b>S / ↓</b> 煞車減速</span>
         <span class="key-chip"><b>空白鍵</b> 喇叭清道</span>
-        <span class="key-chip"><b>V</b> 切換天色</span>
         <span class="key-chip"><b>M</b> 全市傳送</span>
         <span class="key-chip">地圖資料 © OpenStreetMap 貢獻者（ODbL）</span>
       </div>
@@ -139,11 +135,11 @@
   <!-- WASTED Screen -->
   <div id="wasted-overlay" class="hidden">
     <div class="wasted-card">
-      <div class="wasted-title">WASTED</div>
+      <div class="wasted-title">爆車了</div>
       <div id="w-rank">🛵 東海菜鳥外送員</div>
       <div class="wasted-stats">
         <div class="ws-box"><div class="ws-label">總得分</div><div class="ws-val" id="w-score">NT$0</div></div>
-        <div class="ws-box"><div class="ws-label">抵達站數</div><div class="ws-val" id="w-stops">0 / 18 站</div></div>
+        <div class="ws-box"><div class="ws-label">抵達站數</div><div class="ws-val" id="w-stops">0 / 19 站</div></div>
         <div class="ws-box"><div class="ws-label">累計里程</div><div class="ws-val" id="w-dist">0.00 KM</div></div>
         <div class="ws-box"><div class="ws-label">最高極速</div><div class="ws-val" id="w-max">0 KM/H</div></div>
       </div>
@@ -152,7 +148,7 @@
       <div id="w-retry">
         <div class="w-hold-hint">長按龍頭喇叭或空白鍵 1.2 秒重開</div>
         <div class="w-hold-track"><div id="w-restart-bar"></div></div>
-        <button id="btn-restart">🔄 立即重返東海大學 (R)</button>
+        <button id="btn-restart">🔄 立即重返路思義教堂 (R)</button>
       </div>
       <div id="w-finish-hint" hidden>放開喇叭後再按一下，立即回到標題畫面</div>
     </div>
@@ -163,7 +159,7 @@
     <div class="map-header">
       <div>
         <div class="map-title">🗺️ 臺中 10.5 KM 實景地形與接力全圖（東海 → 臺中火車站）</div>
-        <div class="map-subtitle">單擊地標設定 GPS 光柱導航・雙擊地標或點下方捷徑直接傳送實景打卡</div>
+        <div class="map-subtitle">單擊地標設定 GPS 光圈導航・雙擊地標或點下方捷徑直接傳送實景打卡</div>
       </div>
       <button id="btn-map-close" class="hud-btn">✕ 關閉 (M / Esc)</button>
     </div>
@@ -173,6 +169,5 @@
     </div>
   </dialog>
 
-<script src="../shared/stats.js"></script>
 </body>
 </html>
