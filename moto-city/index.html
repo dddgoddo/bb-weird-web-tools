@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Oswald:wght@600;700&display=swap" />
   <title>MOTO CITY: TAICHUNG RUSH — 東海大學 → 臺中火車站 10.5KM 實景狂飆</title>
-  <script type="module" crossorigin src="./assets/index-Chyyw7qI.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CAegIJT4.css">
+  <script type="module" crossorigin src="./assets/index-Dt-W6qz7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CNm5ki2L.css">
 </head>
 <body class="on-title">
   <!-- 3D Three.js r187 Viewport -->
@@ -78,12 +78,41 @@
 
   <!-- Bottom-Center: Toggleable Arduino 1:1 Handlebar Simulator (Steer + Brake Lever + Pure Horn) -->
   <div id="sim-dock" class="game-hud">
-    <div class="sim-steer-wrap">
-      <div class="sim-label-row"><span>[A/←] 左轉</span><span>1:1 龍頭轉向</span><span>右轉 [D/→]</span></div>
-      <input id="sim-steer" type="range" min="-1" max="1" step="0.02" value="0" />
+    <svg id="sim-bar-svg" viewBox="0 -28 480 210" aria-label="機車龍頭模擬：拖曳轉向、按住左拉桿煞車、紅鈕喇叭">
+      <!-- 不轉的部分：左右提示、喇叭聲波 -->
+      <text class="hb-key" x="8" y="-8">◀ A / ←</text>
+      <text class="hb-key" x="472" y="-8" text-anchor="end">D / → ▶</text>
+      <g id="hb-waves" class="hb-waves">
+        <path d="M206 40 Q240 18 274 40" />
+        <path d="M194 26 Q240 -2 286 26" />
+      </g>
+      <!-- 會轉的龍頭：轉軸在中央 (240,100) -->
+      <g id="sim-bar">
+        <path class="hb-bar" d="M30 104 Q130 92 200 98 L280 98 Q350 92 450 104" />
+        <!-- 左握把＋左拉桿＝煞車（S / ↓），實體龍頭只有這支 -->
+        <rect class="hb-grip" x="18" y="92" width="82" height="26" rx="11" />
+        <g id="sim-brake" class="hb-brake">
+          <rect x="0" y="56" width="120" height="44" fill="transparent" />
+          <path class="hb-lever" d="M104 86 L108 80 Q60 70 22 76 L22 82 Q62 78 100 88 Z" />
+        </g>
+        <!-- 右握把（油門） -->
+        <rect class="hb-grip" x="380" y="92" width="82" height="26" rx="11" />
+        <!-- 中央儀表殼 -->
+        <rect class="hb-cowl" x="178" y="70" width="124" height="58" rx="20" />
+        <!-- 中央紅色喇叭鈕（空白鍵） -->
+        <g id="sim-horn" class="hb-horn">
+          <circle class="hb-horn-ring" cx="240" cy="99" r="25" />
+          <circle class="hb-horn-cap" cx="240" cy="99" r="19" />
+          <text x="240" y="105" text-anchor="middle">叭</text>
+        </g>
+      </g>
+      <text class="hb-brake-tag" x="60" y="178" text-anchor="middle">煞車 S / ↓</text>
+      <text class="hb-horn-tag" x="240" y="178" text-anchor="middle">喇叭 空白鍵</text>
+    </svg>
+    <div class="hb-info">
+      <span id="hb-source">鍵盤</span>
+      <span id="hb-angle">0.00</span>
     </div>
-    <button id="sim-brake" class="sim-action-btn">🛑 [S/↓] 煞車拉桿</button>
-    <button id="sim-horn" class="sim-action-btn">📢 [空白鍵] 喇叭</button>
     <div id="sim-telemetry">S:0.00  H:0  B:0</div>
   </div>
 
@@ -115,7 +144,7 @@
     </div>
     <div class="score-row">
       <span id="hud-score">NT$0</span>
-      <span id="hud-combo">×1.0</span>
+      <span id="hud-combo">🪙 0</span>
     </div>
   </div>
 
@@ -144,7 +173,7 @@
       <div class="wasted-title">爆車了</div>
       <div id="w-rank">🛵 東海菜鳥外送員</div>
       <div class="wasted-stats">
-        <div class="ws-box"><div class="ws-label">總得分</div><div class="ws-val" id="w-score">NT$0</div></div>
+        <div class="ws-box"><div class="ws-label">總得分</div><div class="ws-val" id="w-score">NT$0</div><div id="w-score-break"></div></div>
         <div class="ws-box"><div class="ws-label">抵達站數</div><div class="ws-val" id="w-stops">0 / 19 站</div></div>
         <div class="ws-box"><div class="ws-label">累計里程</div><div class="ws-val" id="w-dist">0.00 KM</div></div>
         <div class="ws-box"><div class="ws-label">最高極速</div><div class="ws-val" id="w-max">0 KM/H</div></div>
