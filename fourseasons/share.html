@@ -126,12 +126,24 @@ body{
 }
 .ig-guide[hidden]{display:none}
 .ig-guide b{color:var(--pink-strong)}
-.ig-open-link{
-  display:inline-flex;align-items:center;gap:8px;margin-top:10px;
-  padding:11px 16px;min-height:48px;background:var(--teal-soft);color:#fff;text-decoration:none;
-  font-weight:800;font-size:17.5px;border:1.5px solid var(--ink);
-  box-shadow:3px 3px 0 var(--pink);
+.ig-guide-actions{
+  display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;
 }
+.ig-open-link{
+  flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 16px;min-height:52px;
+  background:linear-gradient(120deg var(--in-oklab), #cc4d88, #d96b43 55%, #287c70);
+  color:#fff;text-decoration:none;
+  font-weight:800;font-size:18px;border:1.5px solid var(--ink);
+  box-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--teal-soft);
+}
+.ig-copy-btn{
+  flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 14px;min-height:52px;background:#fff;color:var(--ink);
+  font:inherit;font-weight:800;font-size:16.5px;border:1.5px solid var(--teal-soft);
+  box-shadow:3px 3px 0 var(--pink);cursor:pointer;
+}
+.ig-copy-btn:hover{background:var(--pink-glow)}
 
 #toast{
   min-height:1.6em;text-align:center;font-size:17.5px;line-height:1.5;font-weight:800;
@@ -191,10 +203,13 @@ body{
     </div>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="igGuide" class="ig-guide" hidden>
-      <div><b>IG 限動快速發布步驟：</b><br>
-      ① 照片已存下（iPhone 也可長按上方照片點「加入照片」）。<br>
-      ② 點下方開啟 IG 限動，從左下角相簿選取這張 9:16 照片並標記 <b>@thuid_37th</b>！</div>
-      <a class="ig-open-link" href="instagram://story-camera">開啟 Instagram 限動相機 ↗</a>
+      <div id="igGuideText"><b>IG 限動快速發布（網頁限制需兩步）：</b><br>
+      ① 先將 9:16 照片存入相簿（iPhone 請長按上方照片點「儲存到照片」，或在分享選單點「儲存影像」）。<br>
+      ② 點下方按鈕直接開啟 Instagram 限動相機，從左下角相簿選剛存好的照片並標記 <b>@thuid_37th</b>！</div>
+      <div class="ig-guide-actions">
+        <a class="ig-open-link" id="btnOpenIgApp" href="instagram://story-camera">開啟 IG 限動相機 ↗</a>
+        <button type="button" class="ig-copy-btn" id="btnCopyTag">複製 @thuid_37th</button>
+      </div>
     </div>
   </section>
 
@@ -434,77 +449,161 @@ function renderPhoto(mode){
   return c;
 }
 
-let curMode='story',curBlob=null,curUrl=null;
+let curMode='story',curBlob=null,curUrl=null,storyBlob=null,storyUrl=null;
 const setToast=t=>{$('toast').textContent=t};
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+
+async function renderBlob(mode){
+  const cv=renderPhoto(mode);
+  return await new Promise(res=>cv.toBlob(res,'image/png'));
+}
 
 async function rebuild(mode){
   curMode=mode;
   $('tabStory').setAttribute('aria-pressed',mode==='story'?'true':'false');
   $('tabCard').setAttribute('aria-pressed',mode==='card'?'true':'false');
-  const cv=renderPhoto(mode);
-  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
-  if(curUrl)URL.revokeObjectURL(curUrl);
+  const blob=(mode==='story'&&storyBlob)?storyBlob:await renderBlob(mode);
+  if(mode==='story'&&!storyBlob){
+    storyBlob=blob;
+    storyUrl=URL.createObjectURL(blob);
+  }
+  if(curUrl&&curUrl!==storyUrl)URL.revokeObjectURL(curUrl);
   curBlob=blob;
-  curUrl=URL.createObjectURL(blob);
+  curUrl=(mode==='story'&&storyUrl)?storyUrl:URL.createObjectURL(blob);
   $('photoPreview').src=curUrl;
 }
 
-function downloadCurrent(){
-  if(!curUrl)return;
+function downloadBlob(url,mode){
+  if(!url)return;
   const a=document.createElement('a');
-  a.href=curUrl;
-  a.download=`shiji-${curMode}-m${mm}-${packId}.png`;
+  a.href=url;
+  a.download=`shiji-${mode}-m${mm}-${packId}.png`;
   a.click();
 }
 
+function showIgGuide(msg){
+  const box=$('igGuide');
+  const txt=$('igGuideText');
+  if(IS_IOS){
+    txt.innerHTML=
+      '<b>iPhone 發 IG 限動（網頁無法直接帶圖進 IG，2 步完成）：</b><br>'+
+      '① 在剛剛的分享選單點<b>「儲存影像」</b>，或直接<b>長按上方照片 → 儲存到照片</b>。<br>'+
+      '② 存好後點下方按鈕<b>直接跳進 IG 限動相機</b>，從左下角相簿挑這張 9:16 照片！';
+  }else if(IS_ANDROID){
+    txt.innerHTML=
+      '<b>Android 發 IG 限動：</b><br>'+
+      '① 可在系統分享選單直接選 <b>Instagram → 限時動態</b>（若機型未顯示，點「儲存照片」存進相簿）。<br>'+
+      '② 或點下方按鈕<b>直接跳進 IG 限動相機</b>，從相簿選取這張 9:16 照片並標記 <b>@thuid_37th</b>！';
+  }
+  box.hidden=false;
+  if(msg)setToast(msg);
+  try{box.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+}
+
 async function shareImage(preferIg){
-  if(preferIg&&curMode!=='story')await rebuild('story');
-  if(!curBlob)return;
-  const fname=`shiji-${curMode}-m${mm}-${packId}.png`;
-  const file=new File([curBlob],fname,{type:'image/png'});
-  const sharePayload={
+  const mode=preferIg?'story':curMode;
+  const blob=preferIg?(storyBlob||curBlob):curBlob;
+  const url=preferIg?(storyUrl||curUrl):curUrl;
+  if(!blob)return;
+  if(preferIg&&curMode!=='story'){
+    // 畫面同步切回 9:16，但不 await 避免耗掉 iOS 瀏覽器手勢時效
+    curMode='story';
+    $('tabStory').setAttribute('aria-pressed','true');
+    $('tabCard').setAttribute('aria-pressed','false');
+    if(storyUrl)$('photoPreview').src=storyUrl;
+  }
+  const fname=`shiji-${mode}-m${mm}-${packId}.png`;
+  const file=new File([blob],fname,{type:'image/png'});
+  const fullPayload={
     files:[file],
     title:`《肆季》${MONTH_ZH[month]}貼紙`,
     text:`我在東海工設《肆季》壓出了 ${MONTH_ZH[month]}貼紙（${S0.season}季）！@thuid_37th #肆季 #TryAtWill`
   };
+
+  if(preferIg){
+    // 先把「直接開啟 IG 限動相機」兩步面板展開，不會在分享選單關閉後無下文
+    showIgGuide(IS_IOS
+      ?'請先在選單點「儲存影像」進相簿，再點下方開啟 IG 限動相機！'
+      :IS_ANDROID
+        ?'請在系統選單選擇「Instagram 限時動態」，或點下方開啟 IG 限動相機！'
+        :'已準備 9:16 限動圖！');
+
+    // 僅傳純圖片 { files:[file] }（不附 text/title），Android 才容易配對到 IG 限時動態
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file]});
+        if(IS_IOS){
+          setToast('存好照片了嗎？點下方「開啟 IG 限動相機 ↗」直接發文！');
+        }else{
+          setToast('已呼叫分享選單！若沒看到 IG 限動，點下方直接開 IG 相機');
+        }
+        return;
+      }catch(err){
+        if(err&&err.name==='AbortError')return;
+      }
+    }
+    downloadBlob(url,mode);
+    setToast('已下載 9:16 圖片！請點下方按鈕開啟 IG 限動相機');
+    return;
+  }
+
+  // 「更多分享」（LINE / Threads / AirDrop 等，附完整展覽文案＋照片）
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{
-      await navigator.share(sharePayload);
+      await navigator.share(fullPayload);
       setToast('已開啟系統分享選單！');
       return;
     }catch(err){
       if(err&&err.name==='AbortError')return;
     }
   }
-  if(preferIg){
-    downloadCurrent();
-    $('igGuide').hidden=false;
-    setToast('已下載 9:16 限動圖片！請照下方步驟貼到 IG 限時動態');
-    return;
-  }
-  // 「更多分享」若裝置不支援傳檔，退回分享網址或複製連結
   if(navigator.share){
     try{
-      await navigator.share({title:sharePayload.title,text:sharePayload.text,url:location.href});
+      await navigator.share({title:fullPayload.title,text:fullPayload.text,url:location.href});
       setToast('已分享連結！');
       return;
     }catch(err){if(err&&err.name==='AbortError')return}
   }
   try{
     await navigator.clipboard.writeText(location.href);
-    downloadCurrent();
-    setToast('此裝置不支援直接呼叫分享選單，已為你下載圖片並複製連結');
+    downloadBlob(url,mode);
+    setToast('此裝置不支援呼叫分享選單，已下載圖片並複製連結');
   }catch(e){
-    downloadCurrent();
+    downloadBlob(url,mode);
     setToast('已下載圖片，可直接傳到任何社群或通訊軟體');
   }
+}
+
+async function saveCurrentPhoto(){
+  if(!curBlob)return;
+  if(IS_IOS&&navigator.canShare){
+    const file=new File([curBlob],`shiji-${curMode}-m${mm}-${packId}.png`,{type:'image/png'});
+    if(navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file]});
+        setToast('已開啟選單，請點「儲存影像」進 iPhone 相簿！');
+        return;
+      }catch(err){if(err&&err.name==='AbortError')return}
+    }
+  }
+  downloadBlob(curUrl,curMode);
+  setToast('已開始儲存照片！（iPhone 也可直接長按上方圖片存入相簿）');
 }
 
 $('tabStory').onclick=()=>rebuild('story');
 $('tabCard').onclick=()=>rebuild('card');
 $('btnIg').onclick=()=>shareImage(true);
 $('btnMore').onclick=()=>shareImage(false);
-$('btnSave').onclick=()=>{downloadCurrent();setToast('已開始儲存照片！')};
+$('btnSave').onclick=()=>saveCurrentPhoto();
+$('btnCopyTag').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText('@thuid_37th');
+    setToast('已複製 @thuid_37th，發限動時可直接貼上標記！');
+  }catch(e){
+    setToast('請手動標記 @thuid_37th');
+  }
+};
 
 $('metaBox').innerHTML=
   `<strong>#${mm} ${MONTH_ZH[month]}貼紙</strong>（${S0.season}季・${S0.n}） · 編號 No.${packId}<br>`+
