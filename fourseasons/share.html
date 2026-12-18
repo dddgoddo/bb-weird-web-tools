@@ -959,7 +959,7 @@ async function shareImage(preferIg){
   const fullPayload={
     files:[file],
     title:`《肆季》${MONTH_ZH[month]}貼紙`,
-    text:`我在東海工設《肆季》壓出了 ${MONTH_ZH[month]}貼紙（${S0.season}季）！@thuid_37th #肆季 #TryAtWill`
+    text:`我在東海工設《肆季》壓出了 ${MONTH_ZH[month]}貼紙！@thuid_37th #肆季 #TryAtWill`
   };
 
   if(preferIg){
@@ -1047,7 +1047,7 @@ const metaRecipe=safeWorks.length
   ?(safeWorks.join('、')+(totalWorks>safeWorks.length?` 等 ${totalWorks} 件`:''))
   :'肆季隨機混搭';
 $('metaBox').innerHTML=
-  `<strong>#${mm} ${MONTH_ZH[month]}貼紙</strong>（${S0.season}季・${S0.n}） · 編號 No.${packId}<br>`+
+  `<strong>#${mm} ${MONTH_ZH[month]}貼紙</strong>（${S0.n}） · 編號 No.${packId}<br>`+
   `作品配方｜${metaRecipe}`;
 
 /* W7b 明確以 document.fonts.load() 載入三組展示字型並設 2 秒逾時 */
