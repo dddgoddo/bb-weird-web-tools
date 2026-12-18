@@ -40,10 +40,10 @@ html,body{
 }
 body{
   display:flex;flex-direction:column;align-items:center;
-  padding:16px 16px calc(28px + env(safe-area-inset-bottom));
+  padding:12px 12px calc(28px + env(safe-area-inset-bottom));
 }
 .shell{
-  width:min(460px,100%);
+  width:min(480px,100%);
   display:flex;flex-direction:column;gap:14px;
 }
 .topbar{
@@ -71,7 +71,7 @@ body{
   background:#fff;
   border:2px solid var(--teal-soft);
   box-shadow:6px 6px 0 var(--pink),11px 11px 0 var(--teal-soft);
-  padding:8px;
+  padding:6px;
 }
 .photo-frame img{
   display:block;width:100%;height:auto;
@@ -420,26 +420,26 @@ function renderPhoto(mode){
   drawBackdrop(g,w,h);
 
   // 頂部 12/16 最新《肆季》頭貼字標＋右方展期
-  const topPad=isStory?110:48;
+  const topPad=isStory?76:34;
   if(BRAND.avatarClean){
     g.save();g.globalCompositeOperation='multiply';
-    const lw=isStory?220:176,lh=lw*(BRAND.avatarClean.naturalHeight/BRAND.avatarClean.naturalWidth);
-    g.drawImage(BRAND.avatarClean,68,topPad,lw,lh);
+    const lw=isStory?205:162,lh=lw*(BRAND.avatarClean.naturalHeight/BRAND.avatarClean.naturalWidth);
+    g.drawImage(BRAND.avatarClean,58,topPad,lw,lh);
     g.restore();
   }
   g.fillStyle='#1c483c';g.textAlign='right';g.textBaseline='top';
-  g.font=`700 ${isStory?35:29}px ${FONT_SANS}`;
-  g.fillText('東海工業設計學系 · THUID 37th',w-64,topPad+14);
-  g.font=`700 ${isStory?42:34}px ${FONT_SERIF}`;
-  g.fillText('2026.12/23 — 12/28 · ID102',w-64,topPad+60);
-  g.fillStyle='#a8487a';g.font=`700 ${isStory?33:27}px ${FONT_SANS}`;
-  g.fillText('走過四季，開始肆意。',w-64,topPad+114);
+  g.font=`700 ${isStory?34:28}px ${FONT_SANS}`;
+  g.fillText('東海工業設計學系 · THUID 37th',w-58,topPad+10);
+  g.font=`700 ${isStory?40:33}px ${FONT_SERIF}`;
+  g.fillText('2026.12/23 — 12/28 · ID102',w-58,topPad+54);
+  g.fillStyle='#a8487a';g.font=`700 ${isStory?31:26}px ${FONT_SANS}`;
+  g.fillText('走過四季，開始肆意。',w-58,topPad+104);
 
   // 右側襯底微斜真實 A6 明信片
   if(BRAND.postcard){
     g.save();
-    g.translate(isStory?835:845,isStory?540:370);g.rotate(0.08);
-    const pw=isStory?260:220,ph=pw*(BRAND.postcard.naturalHeight/BRAND.postcard.naturalWidth);
+    g.translate(isStory?888:872,isStory?470:345);g.rotate(0.08);
+    const pw=isStory?246:214,ph=pw*(BRAND.postcard.naturalHeight/BRAND.postcard.naturalWidth);
     g.fillStyle='#3c8078';g.fillRect(-pw/2+10,-ph/2+10,pw,ph);
     g.fillStyle='#f0b4d0';g.fillRect(-pw/2+5,-ph/2+5,pw,ph);
     g.drawImage(BRAND.postcard,-pw/2,-ph/2,pw,ph);
@@ -447,11 +447,11 @@ function renderPhoto(mode){
     g.restore();
   }
 
-  // 主貼紙（真實 5.6×9.2 官方月曆貼紙）
-  drawSticker(g,isStory?505:485,isStory?920:595,isStory?930:740);
+  // 主貼紙（放大版真實 5.6×9.2 官方月曆貼紙）
+  drawSticker(g,isStory?515:495,isStory?874:612,isStory?1185:865);
 
   // 底部展場資訊牌（僅列作品名稱，不含人名，字體放大易讀）
-  const cardW=948,cardH=isStory?316:234,cardX=(w-cardW)/2,cardY=isStory?1468:1046;
+  const cardW=960,cardH=isStory?300:222,cardX=(w-cardW)/2,cardY=isStory?1526:1076;
   g.fillStyle='#3c8078';g.fillRect(cardX+12,cardY+12,cardW,cardH);
   g.fillStyle='#f0b4d0';g.fillRect(cardX+6,cardY+6,cardW,cardH);
   g.fillStyle='#fcfbfb';g.fillRect(cardX,cardY,cardW,cardH);
@@ -459,16 +459,16 @@ function renderPhoto(mode){
 
   g.textAlign='center';g.textBaseline='middle';
   g.fillStyle='#1c483c';g.font=`700 ${isStory?54:43}px ${FONT_SERIF}`;
-  g.fillText(`《肆季》#${mm} ${MONTH_ZH[month]}貼紙 · No.${packId}`,w/2,cardY+(isStory?76:58));
+  g.fillText(`《肆季》#${mm} ${MONTH_ZH[month]}貼紙 · No.${packId}`,w/2,cardY+(isStory?72:54));
 
   const recipe=rawWorks.length?rawWorks.join(' · '):'桌上的風景 · 隨機混搭';
   const maxChars=isStory?24:28;
   const trimmed=recipe.length>maxChars?recipe.slice(0,maxChars-1)+'…':recipe;
   g.fillStyle='#2a4b43';g.font=`700 ${isStory?38:30}px ${FONT_SANS}`;
-  g.fillText(`作品配方｜${trimmed}`,w/2,cardY+(isStory?162:122));
+  g.fillText(`作品配方｜${trimmed}`,w/2,cardY+(isStory?154:116));
 
   g.fillStyle='#287c70';g.font=`700 ${isStory?31:25}px ${FONT_SERIF}`;
-  g.fillText('TRY AT WILL · STICKER CALENDAR · @thuid_37th',w/2,cardY+(isStory?246:186));
+  g.fillText('TRY AT WILL · STICKER CALENDAR · @thuid_37th',w/2,cardY+(isStory?234:176));
 
   return c;
 }

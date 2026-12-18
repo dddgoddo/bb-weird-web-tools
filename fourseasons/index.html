@@ -2332,7 +2332,7 @@ function drawStickerArt(c,cx,cy,size,res,t,shine){
 function drawRevealLayer(c,cx,cy,size,w,h,t,st){
   if(!curResult)return;
   const S0=STY[curResult.season];
-  const stScale=isStackedLayout()?Math.min(size*0.46,H*0.36):size*0.60;
+  const stScale=isStackedLayout()?Math.min(size*0.56,H*0.44):Math.min(H*0.80,size*0.82);
   c.fillStyle=`rgba(247,245,246,${0.90*st.scrim})`;
   c.fillRect(0,0,w,h);
 
@@ -2868,7 +2868,7 @@ $('dl').onclick=()=>{
   g.fillText('2026.12/23 — 12/28 · ID102',1016,94);
 
   if(BRAND.postcard){
-    g.save();g.translate(835,360);g.rotate(0.08);
+    g.save();g.translate(860,355);g.rotate(0.08);
     const pw=220,ph=pw*(BRAND.postcard.naturalHeight/BRAND.postcard.naturalWidth);
     g.fillStyle='#3c8078';g.fillRect(-pw/2+8,-ph/2+8,pw,ph);
     g.fillStyle='#f0b4d0';g.fillRect(-pw/2+4,-ph/2+4,pw,ph);
@@ -2876,7 +2876,7 @@ $('dl').onclick=()=>{
     g.strokeStyle='#287c70';g.lineWidth=2;g.strokeRect(-pw/2,-ph/2,pw,ph);
     g.restore();
   }
-  drawStickerArt(g,490,600,720,curResult,0,-1);
+  drawStickerArt(g,490,602,850,curResult,0,-1);
 
   g.fillStyle='#f0b4d0';g.fillRect(102,1072,884,184);
   g.fillStyle='#fcfbfb';g.fillRect(94,1064,884,184);
