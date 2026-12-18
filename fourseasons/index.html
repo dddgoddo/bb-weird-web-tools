@@ -381,6 +381,7 @@ a.back{
   color:var(--teal-deep);text-decoration:none;font-size:13.5px;font-weight:700;cursor:pointer;
 }
 a.back:hover{background:var(--teal-soft);color:#fff}
+body:has(#result:not([hidden])) a.back,body:has(#calib:not([hidden])) a.back,body:has(#qrZoom:not([hidden])) a.back{opacity:0;pointer-events:none}
 
 @media (max-width:860px), (max-aspect-ratio:11/10){
   .intro-hero{grid-template-columns:1fr;text-align:center;gap:10px}
@@ -658,14 +659,14 @@ const works=DATA.map(([f,a,n,s,desc,mat,dim],i)=>{
 const worksByCat={};
 KEYS.forEach(k=>{worksByCat[k]=works.filter(w=>w.s===k&&w.imgSrc)});
 
+const STICKER_SRC={"1": "stickers/01.webp", "2": "stickers/02.webp", "3": "stickers/03.webp", "4": "stickers/04.webp", "5": "stickers/05.webp", "6": "stickers/06.webp", "7": "stickers/07.webp", "8": "stickers/08.webp", "9": "stickers/09.webp", "10": "stickers/10.webp", "11": "stickers/11.webp", "12": "stickers/12.webp"};
 const stickerImgs={};
-if(CFG.CUSTOM_STICKERS){
-  for(let m=1;m<=12;m++){
-    const im=new Image();
-    const mm=String(m).padStart(2,'0');
-    im.onload=()=>{stickerImgs[m]=im};
-    im.src=`貼紙/${mm}.png`;
-  }
+for(let m=1;m<=12;m++){
+  const src=STICKER_SRC[String(m)];
+  if(!src)continue;
+  const im=new Image();
+  im.onload=()=>{stickerImgs[m]=im};
+  im.src=src;
 }
 
 /* ===== 月份核心演算邏輯 ===== */
@@ -2242,11 +2243,33 @@ function drawStickerArt(c,cx,cy,size,res,t,shine){
   const img=stickerImgs[res.m];
   c.save();c.translate(cx,cy);
 
-  if(img){
-    const sc=size/Math.max(img.naturalWidth||1,img.naturalHeight||1);
-    const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
-    c.shadowColor='rgba(28,72,60,0.22)';c.shadowBlur=28;c.shadowOffsetY=14;
+  if(img&&img.naturalWidth){
+    const dh=size*0.96;
+    const dw=dh*(img.naturalWidth/img.naturalHeight);
+    const rim=Math.max(8,Math.round(dw*0.044));
+    const rad=Math.max(8,Math.round(dw*0.052));
+    c.save();
+    c.shadowColor='rgba(40,124,112,0.28)';c.shadowBlur=32;c.shadowOffsetY=14;
+    c.fillStyle='#ffffff';rrect(c,-dw/2-rim,-dh/2-rim,dw+rim*2,dh+rim*2,rad+rim*0.55);c.fill();
+    c.restore();
+
+    c.save();
+    rrect(c,-dw/2,-dh/2,dw,dh,rad*0.55);c.clip();
     c.drawImage(img,-dw/2,-dh/2,dw,dh);
+    if(!REDUCED_MOTION&&shine>-1&&shine<1.8){
+      c.rotate(-0.42);
+      const sx=(shine-0.4)*(dw+dh);
+      const sg=c.createLinearGradient(sx-dw*0.32,0,sx+dw*0.32,0);
+      sg.addColorStop(0,'rgba(255,255,255,0)');
+      sg.addColorStop(.48,'rgba(255,255,255,0.42)');
+      sg.addColorStop(.62,'rgba(240,180,208,0.22)');
+      sg.addColorStop(1,'rgba(255,255,255,0)');
+      c.fillStyle=sg;c.fillRect(-dh,-dh,dh*2,dh*2);
+    }
+    c.restore();
+
+    rrect(c,-dw/2,-dh/2,dw,dh,rad*0.55);
+    c.strokeStyle='rgba(28,72,60,0.14)';c.lineWidth=1.5;c.stroke();
     c.restore();return;
   }
 
