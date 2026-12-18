@@ -454,7 +454,6 @@ body.kiosk-mode #dl,body.kiosk-mode #qrPreviewLink,body.kiosk-mode a.back{displa
 </head>
 <body>
 <div class="top-tools">
-  <button type="button" id="sfxBtn" class="rchip" aria-pressed="false" title="切換音效（S）">🔊 音效</button>
   <a class="back" href="../">← 所有工具</a>
 </div>
 <main id="appMain">
@@ -486,10 +485,7 @@ body.kiosk-mode #dl,body.kiosk-mode #qrPreviewLink,body.kiosk-mode a.back{displa
         <span class="qr-zoom-hint">點擊／握拳放大掃描</span>
       </div>
       <div>
-        <p><b>掃描開啟貼紙照片頁</b><br>
-          <span class="note">掃碼後直接看照片，可一鍵分享 IG 限動或更多社群。</span>
-        </p>
-        <div class="qr-actions">
+        <div class="qr-actions" style="margin-top:0">
           <button type="button" id="qrZoomBtn" class="qr-link rchip">放大 QR ⤢</button>
           <a id="qrPreviewLink" class="qr-link" href="share.html" target="_blank" rel="noopener">預覽手機頁 ↗</a>
         </div>
@@ -505,7 +501,6 @@ body.kiosk-mode #dl,body.kiosk-mode #qrPreviewLink,body.kiosk-mode a.back{displa
     <div id="rcount" class="note" aria-live="polite" style="min-height:1.3em;margin:-2px 0 8px;color:var(--teal-deep);font-weight:700"></div>
     <div class="row">
       <button type="button" id="again">再壓一張</button>
-      <button type="button" id="dl" class="ghost">下載紀念卡</button>
     </div>
   </aside>
 
@@ -2398,13 +2393,6 @@ function drawScatteredWorks(counts,t){
     ctx.beginPath();ctx.arc(0,0,sr+5,-Math.PI/2,-Math.PI/2+shHold*Math.PI*2);ctx.stroke();
   }
   ctx.restore();
-
-  ctx.save();
-  ctx.font=`700 ${clamp(S*0.0175,12.5,14.5)}px ${FONT_SANS}`;
-  ctx.fillStyle='rgba(28,72,60,0.78)';
-  ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillText('全場重洗作品',sb.cx,sb.cy+sr+16);
-  ctx.restore();
 }
 
 /* ===== M8 靜態壓台腔室海報底圖離屏快取（網點＋顆粒＋柔焦漸層立柱） ===== */
@@ -2538,10 +2526,6 @@ function drawPressBack(t,pressInfo){
       }
     }
     ctx.setLineDash([]);
-    ctx.font=`700 ${clamp(S*0.017,11.5,14)}px ${FONT_SANS}`;
-    ctx.fillStyle=rgba('#287c70',0.58);
-    ctx.textAlign='center';ctx.textBaseline='top';
-    ctx.fillText('把作品放進這裡',0,half+8);
     ctx.restore();
   }
 
@@ -2681,10 +2665,12 @@ function drawPressBack(t,pressInfo){
     ctx.restore();
   }
 
-  ctx.font=`700 ${clamp(S*0.0175,12.5,14.5)}px ${FONT_SANS}`;
-  ctx.fillStyle=hasWorks?'#1c483c':'rgba(28,72,60,0.58)';
-  ctx.textAlign='center';ctx.textBaseline='top';
-  ctx.fillText(hasWorks?'順時針畫圈加壓':'放作品後可轉',kx,ky+kr+16);
+  if(hasWorks){
+    ctx.font=`700 ${clamp(S*0.0175,12.5,14.5)}px ${FONT_SANS}`;
+    ctx.fillStyle='#1c483c';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText('順時針畫圈加壓',kx,ky+kr+16);
+  }
 
   ctx.restore();
 }
@@ -3867,7 +3853,7 @@ function formatRecipeLines(g,items,totalN,maxW){
 }
 
 $('again').onclick=restart;
-$('dl').onclick=()=>{
+if($('dl'))$('dl').onclick=()=>{
   if(!curResult)return;
   const mc=getMonthColors(curResult.m);
   const c=document.createElement('canvas');c.width=1080;c.height=1350;
