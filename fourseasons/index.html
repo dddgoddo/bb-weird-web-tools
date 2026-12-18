@@ -48,7 +48,7 @@ html,body{
 }
 main{position:fixed;inset:0}
 #stage{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:none;touch-action:none}
-#cursorLayer{position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:9}
+#cursorLayer{position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:30}
 video{display:none}
 
 /* ===== 《肆季》海報級開場頁（全面放大字體） ===== */
@@ -227,9 +227,13 @@ button.ghost{
   border:1.5px solid var(--teal-soft);
 }
 button.ghost:hover{background:var(--pink-glow);color:var(--teal-deep)}
-button.cam-hover{
-  background:var(--pink-strong);border-color:var(--pink-strong);
+button.cam-hover,.qr-link.cam-hover{
+  background:var(--pink-strong);border-color:var(--pink-strong);color:#fff;
   box-shadow:0 0 0 4px rgba(240,180,208,.75),5px 5px 0 var(--teal-soft);
+  transform:translate(-2px,-2px);
+}
+#qr.cam-hover{
+  box-shadow:0 0 0 5px rgba(204,77,136,.78),6px 6px 0 var(--teal-soft);
   transform:translate(-2px,-2px);
 }
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{
@@ -479,7 +483,7 @@ body.kiosk-mode #dl,body.kiosk-mode #qrPreviewLink,body.kiosk-mode a.back{displa
     <div class="qr">
       <div class="qr-wrap">
         <canvas id="qr" width="360" height="360" role="img" aria-label="月份貼紙分享頁 QR Code，點擊可放大掃描" title="點擊放大 QR Code"></canvas>
-        <span class="qr-zoom-hint">點擊 QR 放大掃描</span>
+        <span class="qr-zoom-hint">點擊／握拳放大掃描</span>
       </div>
       <div>
         <p><b>掃描開啟貼紙照片頁</b><br>
@@ -635,6 +639,7 @@ const CFG={
   CRANK_SNAP_P:0.90,   // 超過 90% 自動吸滿壓到底
   CRANK_LOOSE_MS:0.30, // 鏡頭手鬆手容忍 300ms
   CAM_HOLD_SEC:0.80,   // 鏡頭握拳確認門檻（防舉手機誤觸）
+  QR_HOLD_SEC:0.45,    // 鏡頭握拳放大／關閉 QR 門檻
   CHIP_HOVER_SEC:0.60, // 結果頁鏡頭手掌懸停展開介紹
   ATTRACT_MS:20000,    // 待機 20 秒啟動示範導引
   TEAR_SNAP:0.72,      // 撕開進度超過 72% 自動完全撕開
@@ -1715,16 +1720,33 @@ function updateHand(h,dt){
     }
   }else if(phase==='result'&&h.kind==='cam'){
     if(h.held)release(h,true);
-    // W2 鏡頭手對準「再壓一張」持續握拳 0.8 秒才觸發（防舉手機掃 QR 誤重來）
-    const b=$('again').getBoundingClientRect();
-    const overAgain=h.x>b.left-18&&h.x<b.right+18&&h.y>b.top-18&&h.y<b.bottom+18;
-    if(overAgain&&h.fist){
-      if(h.holdTarget!=='again'){h.holdTarget='again';h.holdT=0;h.holdFired=false}
+    const hitEl=(el,pad=14)=>{
+      if(!el||el.hidden)return false;
+      const r=el.getBoundingClientRect();
+      return r.width>0&&r.height>0&&h.x>r.left-pad&&h.x<r.right+pad&&h.y>r.top-pad&&h.y<r.bottom+pad;
+    };
+    const zoomOpen=!$('qrZoom').hidden;
+    let wantTarget=null,wantDur=CFG.CAM_HOLD_SEC;
+    if(zoomOpen){
+      if(h.fist&&hitEl($('qrZoomClose'),20)){wantTarget='qr_close';wantDur=CFG.QR_HOLD_SEC}
+    }else{
+      if(h.fist&&hitEl($('qr'),14)){wantTarget='qr_open';wantDur=CFG.QR_HOLD_SEC}
+      else if(h.fist&&hitEl($('qrZoomBtn'),14)){wantTarget='qr_open';wantDur=CFG.QR_HOLD_SEC}
+      else if(h.fist&&hitEl($('again'),18)){wantTarget='again';wantDur=CFG.CAM_HOLD_SEC}
+    }
+    if(wantTarget){
+      if(h.holdTarget!==wantTarget){h.holdTarget=wantTarget;h.holdT=0;h.holdFired=false}
       if(!h.holdFired){
         h.holdT+=dt;
-        if(h.holdT>=CFG.CAM_HOLD_SEC){h.holdFired=true;restart();return}
+        if(h.holdT>=wantDur){
+          h.holdFired=true;
+          if(wantTarget==='qr_open'){openQrZoom();SFX.uiPop()}
+          else if(wantTarget==='qr_close'){closeQrZoom();SFX.uiPop()}
+          else if(wantTarget==='again'){restart()}
+          return;
+        }
       }
-    }else if(h.holdTarget==='again'){
+    }else if(h.holdTarget==='again'||h.holdTarget==='qr_open'||h.holdTarget==='qr_close'){
       h.holdTarget=null;h.holdT=0;h.holdFired=false;
     }
     // W9 結果頁鏡頭手掌懸停任一 .rchip 達 0.6 秒自動展開作品介紹
@@ -1787,6 +1809,9 @@ function stopTimelines(){
   if(window.gsap){gsap.killTweensOf(rv);gsap.killTweensOf(tear);gsap.killTweensOf(press);gsap.killTweensOf($('result'))}
   const pn=$('result');pn.hidden=true;pn.style.opacity='';pn.style.transform='';
   $('again').classList.remove('cam-hover');
+  $('qr').classList.remove('cam-hover');
+  $('qrZoomBtn').classList.remove('cam-hover');
+  $('qrZoomClose').classList.remove('cam-hover');
 }
 
 function spawnPixelFlowers(m,ox,oy){
@@ -3199,12 +3224,20 @@ function update(dt,now){
     // W1 揭曉 3 秒後加輕微呼吸光提示可點 QR 放大掃描
     const qrw=document.querySelector('.qr-wrap');
     if(qrw)qrw.classList.toggle('qr-pulse',resultT>=3.0&&$('qrZoom').hidden);
-    let camHover=false;
-    const btnRect=$('again').getBoundingClientRect();
-    hands.forEach(h=>{
-      if(h.kind==='cam'&&h.x>btnRect.left-18&&h.x<btnRect.right+18&&h.y>btnRect.top-18&&h.y<btnRect.bottom+18)camHover=true;
-    });
-    $('again').classList.toggle('cam-hover',camHover);
+    const zoomOpen=!$('qrZoom').hidden;
+    const hitCam=(el,pad=14)=>{
+      if(!el||el.hidden)return false;
+      const r=el.getBoundingClientRect();
+      if(!r.width||!r.height)return false;
+      for(const h of hands.values()){
+        if(h.kind==='cam'&&h.x>r.left-pad&&h.x<r.right+pad&&h.y>r.top-pad&&h.y<r.bottom+pad)return true;
+      }
+      return false;
+    };
+    $('again').classList.toggle('cam-hover',!zoomOpen&&hitCam($('again'),18));
+    $('qr').classList.toggle('cam-hover',!zoomOpen&&hitCam($('qr'),14));
+    $('qrZoomBtn').classList.toggle('cam-hover',!zoomOpen&&hitCam($('qrZoomBtn'),14));
+    $('qrZoomClose').classList.toggle('cam-hover',zoomOpen&&hitCam($('qrZoomClose'),20));
   }
 
   const anyActive=[...hands.values()].some(h=>h.fist||h.held);
@@ -3382,15 +3415,16 @@ function drawCursors(){
       cctx.fillStyle='#287c70';drawStarburst(cctx,0,0,4.8,1.8,4,0);cctx.fill();
     }
 
-    // W2 鏡頭握拳確認 0.8s 醒目圓形進度環
+    // W2 鏡頭握拳確認進度環（重來／換一批 0.8s，放大／關閉 QR 0.45s）
     if(h.kind==='cam'&&h.holdTarget&&!h.holdFired&&h.holdT>0.03){
-      const prog=clamp(h.holdT/CFG.CAM_HOLD_SEC,0,1);
+      const dur=(h.holdTarget==='qr_open'||h.holdTarget==='qr_close')?CFG.QR_HOLD_SEC:CFG.CAM_HOLD_SEC;
+      const prog=clamp(h.holdT/dur,0,1);
       const hr=r+11;
       cctx.strokeStyle='rgba(255,255,255,0.92)';cctx.lineWidth=7;
       cctx.beginPath();cctx.arc(0,0,hr,0,Math.PI*2);cctx.stroke();
       cctx.strokeStyle='#cc4d88';cctx.lineWidth=4.6;cctx.lineCap='round';
       cctx.beginPath();cctx.arc(0,0,hr,-Math.PI/2,-Math.PI/2+prog*Math.PI*2);cctx.stroke();
-      const tip=h.holdTarget==='again'?'持續握拳重來…':'持續握拳換一批…';
+      const tip=h.holdTarget==='again'?'持續握拳重來…':h.holdTarget==='qr_open'?'握拳放大 QR…':h.holdTarget==='qr_close'?'握拳關閉 QR…':'持續握拳換一批…';
       cctx.font=`700 13px ${FONT_SANS}`;
       const lw=cctx.measureText(tip).width+16;
       cctx.fillStyle='rgba(252,251,251,0.96)';cctx.fillRect(-lw/2,-hr-28,lw,22);
