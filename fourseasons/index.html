@@ -514,7 +514,7 @@ body.kiosk-mode #dl,body.kiosk-mode #qrPreviewLink,body.kiosk-mode a.back{displa
     <label for="camSel"><span class="lrow"><span>鏡頭</span></span></label>
     <select id="camSel"><option value="">（尚未開啟鏡頭）</option></select>
     <label for="shareBaseInput"><span class="lrow"><span>QR 分享頁網址（留空自動判斷）</span></span></label>
-    <input id="shareBaseInput" type="url" placeholder="https://dddgoddo.github.io/bb-weird-web-tools/fourseasons/share.html">
+    <input id="shareBaseInput" type="url" placeholder="https://bb.thuid.net/misc/shiji/share.html">
     <div id="sliders"></div>
     <div class="row">
       <button type="button" id="calibDone">完成（C / Esc）</button>
@@ -615,7 +615,7 @@ if(document.fonts&&document.fonts.ready){
 }
 
 /* ===== 校正與基本設定 ===== */
-const DEFAULT_PUBLIC_SHARE='https://dddgoddo.github.io/bb-weird-web-tools/fourseasons/share.html';
+const DEFAULT_PUBLIC_SHARE='https://bb.thuid.net/misc/shiji/share.html';
 const URL_PARAMS=new URLSearchParams(location.search);
 const KIOSK=URL_PARAMS.get('kiosk')==='1'||URL_PARAMS.get('kiosk')==='true';
 const BOOT_AT=performance.now();
@@ -1964,7 +1964,8 @@ function buildShareUrls(r){
   if(!qrBase){
     const isHttp=/^https?:$/.test(location.protocol);
     const isLocalHost=/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
-    if(isHttp&&!isLocalHost){
+    const isGithubIo=/\.github\.io$/i.test(location.hostname);
+    if(isHttp&&!isLocalHost&&!isGithubIo){
       qrBase=new URL('share.html',location.href).href.split('?')[0];
     }else{
       qrBase=DEFAULT_PUBLIC_SHARE;
