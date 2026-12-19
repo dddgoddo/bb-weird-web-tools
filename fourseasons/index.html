@@ -319,6 +319,36 @@ small,.note{font-size:13.5px;color:var(--ink-soft);line-height:1.6}
   box-shadow:4px 4px 0 var(--m-vivid);
 }
 .rchip img{width:26px;height:26px;border-radius:1px;object-fit:cover;display:block}
+.regg{
+  margin:0 0 8px;padding:8px 11px;border-radius:2px;
+  background:#fff;border:1.5px solid color-mix(in srgb, var(--m-strong) 38%, transparent);
+  border-left:5px solid var(--m-strong);
+  box-shadow:3px 3px 0 color-mix(in srgb, var(--m-vivid) 58%, transparent);
+  font-size:13.5px;line-height:1.48;color:var(--ink);
+}
+.regg[hidden]{display:none}
+.regg-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.regg-badge{
+  display:inline-flex;align-items:center;gap:3px;padding:1.5px 8px;border-radius:99px;
+  background:linear-gradient(135deg,#e5b22b,#c78b0c);color:#fff;
+  font-size:11.5px;font-weight:800;letter-spacing:.04em;
+}
+.regg-title{
+  display:inline-flex;align-items:center;padding:1px 8px;border-radius:99px;
+  background:var(--m-soft);color:var(--teal-deep);
+  border:1px solid color-mix(in srgb, var(--m-strong) 32%, transparent);
+  font-size:13px;font-weight:800;letter-spacing:.03em;
+}
+.regg-text{font-size:13.5px;line-height:1.48;font-weight:600;color:var(--ink)}
+.regg.is-rare{
+  background:linear-gradient(135deg,#fffdf4 0%,#fff6d6 100%);
+  border:2px solid #d49b1a;border-left:5px solid #d49b1a;
+  box-shadow:0 0 14px rgba(212,155,26,.28),3px 3px 0 rgba(212,155,26,.55);
+}
+.regg.is-rare .regg-title{
+  background:rgba(212,155,26,.16);color:#7a5200;border-color:rgba(212,155,26,.55);
+}
+.regg.is-rare .regg-text{color:#4a3504;font-weight:700}
 .rdetail{
   margin:0 0 8px;padding:9px 12px;border-radius:1px;
   background:#fff;border:1.5px solid rgba(60,128,120,.32);border-left:5px solid var(--c,var(--teal));
@@ -477,6 +507,7 @@ body.kiosk-mode #dl,body.kiosk-mode #qrPreviewLink,body.kiosk-mode a.back{displa
     <div class="rseason" id="rseason"></div>
     <div class="rsec-title"><span>這次混搭的作品配方</span><small>點作品看展場介紹</small></div>
     <div class="rworks" id="rworks"></div>
+    <div id="regg" class="regg" hidden></div>
     <div id="rdetail" class="rdetail" hidden></div>
     <div id="rbars"></div>
     <div class="qr">
@@ -1014,7 +1045,24 @@ const SFX=(()=>{
     g.gain.setValueAtTime(0.14,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.075);
     o.connect(g);g.connect(master);o.start(t);o.stop(t+0.08);
   }
-  return{unlock,setMuted,toggle:()=>setMuted(!muted),isMuted:()=>muted,thunk,click,impact,hydraulic,tearTick,tearRip,reveal,shuffle,uiPop};
+  function easterEgg(){
+    const c=ensure();if(!c)return;
+    const notes=[1046.50,1318.51,1567.98,1975.53,2349.32,3135.96];
+    const t0=c.currentTime+0.02;
+    notes.forEach((freq,i)=>{
+      const t=t0+i*0.055;
+      const o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();
+      o1.type='sine';o1.frequency.setValueAtTime(freq,t);
+      o2.type='triangle';o2.frequency.setValueAtTime(freq*1.5,t);
+      g2.gain.value=0.14;
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.linearRampToValueAtTime(0.18-i*0.015,t+0.014);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.62);
+      o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
+      o1.start(t);o2.start(t);o1.stop(t+0.66);o2.stop(t+0.66);
+    });
+  }
+  return{unlock,setMuted,toggle:()=>setMuted(!muted),isMuted:()=>muted,thunk,click,impact,hydraulic,tearTick,tearRip,reveal,shuffle,uiPop,easterEgg};
 })();
 const rng32=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const $=id=>document.getElementById(id);
@@ -1844,6 +1892,7 @@ function triggerPressBoom(customItems){
   if(!res)return;
   recordPlay(res);
   res.packId=String(realRecorded).padStart(4,'0');
+  res.egg=evalEasterEgg(res);
   curResult=res;
 
   // M9 被壓合的作品碎成像素方格粒子，再向中央聚合成明信片卡包
@@ -1911,6 +1960,9 @@ function playReveal(){
   if(!curResult)return;
   phase='reveal';dirty=true;
   SFX.reveal(curResult.season);
+  if(curResult.egg&&curResult.egg.rare){
+    setTimeout(()=>{if(curResult&&curResult.egg&&curResult.egg.rare)SFX.easterEgg()},360);
+  }
   Object.assign(rv,{scrim:0.78,burst:0,stickerS:0,stickerY:56,shine:-1,flash:0,curtain:0});
   if(!window.gsap||REDUCED_MOTION){
     Object.assign(rv,{scrim:1,burst:1,stickerS:1,stickerY:0,curtain:0});
@@ -1956,13 +2008,93 @@ function restart(){
     flash:0,inContact:false,wasContact:false,hitStop:0,gaugeRed:0,autoFinish:false,crankingNow:false
   });
   Object.assign(tear,{p:0,snapped:false,handId:null,stripFly:0,packScale:0,packY:0,glow:0});
+  $('regg').hidden=true;$('regg').textContent='';$('regg').classList.remove('is-rare');
   $('rdetail').hidden=true;$('rdetail').textContent='';$('qrZoom').hidden=true;
   const qrw=document.querySelector('.qr-wrap');if(qrw)qrw.classList.remove('qr-pulse');
 }
 function flashMsg(t){msg=t;msgT=2.0}
 
-/* ===== 5. QR 分享頁網址產生器（極短純 ASCII 作品代碼＋openExternalBrowser=1＋總件數 n） ===== */
+/* ===== 5. 彩蛋短評引擎與 QR 分享頁網址產生器 ===== */
 const QR_ID_MAP={};
+const EASTER_EGGS={"single_obsession": [{"code": "fw3", "id": "08", "min": 3, "rare": true, "title": "社恐結界師", "text": "連抓 {n} 個防火牆屏風，你對這面牆是真愛還是跟對面有仇？", "confession_override": ""}, {"code": "sn3", "id": "016", "min": 3, "rare": true, "title": "牌桌財神", "text": "麻將牌尺抓了 {n} 支，今晚直接約一桌摸八圈？", "confession_override": ""}, {"code": "nd3", "id": "02", "min": 3, "rare": true, "title": "宵夜批發商", "text": "杯麵削鉛筆機連塞 {n} 碗，先去吃宵夜再回來評圖吧", "confession_override": ""}, {"code": "co3", "id": "03", "min": 3, "rare": true, "title": "海螺信徒", "text": "問了 {n} 次神奇海螺，海螺只叫你快去趕模型", "confession_override": ""}, {"code": "bb3", "id": "015", "min": 3, "rare": true, "title": "泡泡派對王", "text": "整張桌子都被你吹滿 {n} 份香氛泡泡了", "confession_override": ""}], "generic_obsession": {"code": "sp3", "min": 3, "rare": true, "title": "單推鑑定", "text": "對《{name}》是真愛吧，一口氣塞了 {n} 個進去！"}, "friend_squads": [], "theme_universes": [{"code": "ct2", "ids": ["030", "040", "047"], "min": 2, "rare": true, "title": "工設工地主任", "text": "前方桌面施工請繞道，你把整座工地都搬進來了"}, {"code": "oc3", "ids": ["018", "03", "022", "027", "036", "045", "x02"], "min": 3, "rare": true, "title": "微縮海洋控", "text": "心裡住著一片海，但禮拜一還是要進系館評圖"}, {"code": "zn3", "ids": ["024", "09", "023", "014", "x03", "x01"], "min": 3, "rare": true, "title": "京都茶室派", "text": "桌上已飄出線香與竹水聲，把山海微光收進這一年"}, {"code": "fd2", "ids": ["02", "025", "018", "027"], "min": 2, "rare": true, "title": "展場吃貨鑑定", "text": "逛展逛到餓了嗎？杯麵、烤串、豆腐跟冰塊都齊了"}, {"code": "lt3", "ids": ["013", "019", "020", "032", "045", "035"], "min": 3, "rare": true, "title": "深夜點燈人", "text": "全挑發光作品，你是半夜三點還在工廠趕模型的夜貓吧"}, {"code": "td2", "ids": ["01", "025", "040"], "min": 2, "rare": true, "title": "儀式感待辦控", "text": "待辦清單被你玩出滿滿儀式感，記得還是要做完"}, {"code": "hd3", "ids": ["018", "03", "08", "021", "027", "035", "039"], "min": 3, "rare": true, "title": "硬派建材控", "text": "水泥配鋁塊，你書桌的承重還撐得住嗎？"}], "behaviors": {"eq4": {"code": "eq4", "rare": true, "title": "完美平衡狂", "text": "四類各 25% 零誤差，強迫症設計師本人無誤"}, "mn1": {"code": "mn1", "rare": false, "title": "極簡決斷王", "text": "只挑一件就果斷開壓，這份決斷力適合當評圖老師"}, "bf8": {"code": "bf8", "rare": false, "title": "展場吃到飽", "text": "一口氣塞進 {N} 件，你把液壓台當自助餐在夾嗎？"}, "pQ": {"code": "pQ", "rare": false, "title": "高飽和童心派", "text": "百分百鮮亮童趣，你的桌面絕對不會無聊"}, "pO": {"code": "pO", "rare": false, "title": "自然系漫遊者", "text": "把山海草木收進方寸之間，自帶療癒濾鏡"}, "pE": {"code": "pE", "rare": false, "title": "秩序幾何學家", "text": "俐落線條與精準結構，連放文具都要對齊"}, "pS": {"code": "pS", "rare": false, "title": "小眾秘境收藏家", "text": "專挑最特別的作品，眼光跟大家完全不同頻"}}, "defaults": [{"code": "d1", "rare": false, "title": "肆意混搭師", "text": "這組配方很有個人氣味，轉頭去 ID102 摸摸看本尊吧"}, {"code": "d2", "rare": false, "title": "桌上策展人", "text": "挑出來的幾件擺在一起意外合拍，很有展覽感"}, {"code": "d3", "rare": false, "title": "直覺系藏家", "text": "沒照套路走反而搭出新風景，走過四季開始肆意"}]};
+function fmtEggTpl(tpl,vars){
+  return String(tpl||'').replace(/\{(n|N|name|m)\}/g,(_,k)=>vars[k]!==undefined?String(vars[k]):'');
+}
+function evalEasterEgg(r){
+  const countsById=new Map(),nameById=new Map(),uniqueIds=new Set();
+  (r.items||[]).forEach(it=>{
+    const raw=it.w&&it.w.file?String(it.w.file):'';
+    const cid=QR_ID_MAP[raw]||raw;
+    if(!cid)return;
+    countsById.set(cid,(countsById.get(cid)||0)+it.n);
+    if(!nameById.has(cid))nameById.set(cid,it.w.name||'');
+    uniqueIds.add(cid);
+  });
+  // 1. friend_squads (SSR first, then minMatch)
+  const squads=Array.isArray(EASTER_EGGS.friend_squads)?EASTER_EGGS.friend_squads:[];
+  for(const sq of squads){
+    if(!sq||!Array.isArray(sq.ids)||!sq.ids.length)continue;
+    const matched=sq.ids.filter(id=>uniqueIds.has(id)).length;
+    if(sq.ssrMatch&&matched>=sq.ssrMatch){
+      return{code:`${sq.code}_ssr`,title:sq.ssrTitle||sq.title,text:fmtEggTpl(sq.ssrText||sq.text,{m:matched,N:r.N}),rare:sq.rare!==false};
+    }
+  }
+  for(const sq of squads){
+    if(!sq||!Array.isArray(sq.ids)||!sq.ids.length)continue;
+    const matched=sq.ids.filter(id=>uniqueIds.has(id)).length;
+    if(matched>=(sq.minMatch||2)){
+      return{code:sq.code,title:sq.title,text:fmtEggTpl(sq.text,{m:matched,N:r.N}),rare:sq.rare!==false};
+    }
+  }
+  // 2. single_obsession (confession_override takes priority when non-empty)
+  for(const rule of (EASTER_EGGS.single_obsession||[])){
+    const cnt=countsById.get(rule.id)||0;
+    if(cnt>=(rule.min||3)){
+      const rawTxt=(rule.confession_override&&String(rule.confession_override).trim())?String(rule.confession_override).trim():rule.text;
+      return{code:rule.code,title:rule.title,text:fmtEggTpl(rawTxt,{n:cnt,N:r.N,name:nameById.get(rule.id)||''}),rare:!!rule.rare};
+    }
+  }
+  // 3. generic_obsession
+  const gen=EASTER_EGGS.generic_obsession;
+  if(gen){
+    let bestId='',bestCnt=0;
+    countsById.forEach((cnt,cid)=>{if(cnt>bestCnt){bestCnt=cnt;bestId=cid}});
+    if(bestCnt>=(gen.min||3)){
+      return{code:gen.code||'sp3',title:gen.title,text:fmtEggTpl(gen.text,{n:bestCnt,N:r.N,name:nameById.get(bestId)||''}),rare:!!gen.rare};
+    }
+  }
+  // 4. eq4 (4 categories strictly 25% each)
+  const beh=EASTER_EGGS.behaviors||{};
+  if(beh.eq4&&r.N>=4&&r.byS&&r.byS.Q>0&&r.byS.Q===r.byS.O&&r.byS.O===r.byS.E&&r.byS.E===r.byS.S){
+    return{code:'eq4',title:beh.eq4.title,text:fmtEggTpl(beh.eq4.text,{N:r.N}),rare:!!beh.eq4.rare};
+  }
+  // 5. theme_universes
+  for(const u of (EASTER_EGGS.theme_universes||[])){
+    if(!u||!Array.isArray(u.ids))continue;
+    const matched=u.ids.filter(id=>uniqueIds.has(id)).length;
+    if(matched>=(u.min||2)){
+      return{code:u.code,title:u.title,text:fmtEggTpl(u.text,{m:matched,N:r.N}),rare:!!u.rare};
+    }
+  }
+  // 6. behaviors (mn1, bf8, pQ/pO/pE/pS)
+  if(beh.mn1&&r.N===1){
+    return{code:'mn1',title:beh.mn1.title,text:fmtEggTpl(beh.mn1.text,{N:r.N}),rare:!!beh.mn1.rare};
+  }
+  if(beh.bf8&&r.N>=8){
+    return{code:'bf8',title:beh.bf8.title,text:fmtEggTpl(beh.bf8.text,{N:r.N}),rare:!!beh.bf8.rare};
+  }
+  const pureRule=beh['p'+r.season];
+  if(pureRule&&r.N>=2&&r.byS&&r.byS[r.season]===r.N){
+    return{code:'p'+r.season,title:pureRule.title,text:fmtEggTpl(pureRule.text,{N:r.N}),rare:!!pureRule.rare};
+  }
+  // 7. defaults (deterministic by packId + recipe)
+  const defs=EASTER_EGGS.defaults||[];
+  const seedStr=String(r.packId||'0001')+'|'+[...countsById.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>k+'_'+v).join('.');
+  let h=0;
+  for(let i=0;i<seedStr.length;i++)h=((h*31)+seedStr.charCodeAt(i))>>>0;
+  const d=defs[h%Math.max(1,defs.length)]||{code:'d1',title:'肆意混搭師',text:'這組配方很有個人氣味，轉頭去 ID102 摸摸看本尊吧',rare:false};
+  return{code:d.code,title:d.title,text:d.text,rare:!!d.rare};
+}
 let lastQrUrl='';
 function buildShareQuery(r){
   const mm=String(r.m).padStart(2,'0');
@@ -1974,6 +2106,7 @@ function buildShareQuery(r){
   const q=new URLSearchParams({m:mm,s:r.season,id:r.packId});
   if(codes.length)q.set('i',codes.join('.'));
   if(r.items.length>8||r.N>8)q.set('n',String(r.N));
+  if(r.egg&&r.egg.code)q.set('e',r.egg.code);
   q.set('openExternalBrowser','1');
   return q.toString();
 }
@@ -2052,6 +2185,16 @@ function showResultPanel(){
     btn.onclick=()=>activateChip(btn,it.w,true);
     wbox.appendChild(btn);
   });
+
+  const eggBox=$('regg');
+  if(eggBox){
+    const egg=r.egg||evalEasterEgg(r);
+    r.egg=egg;
+    eggBox.classList.toggle('is-rare',!!egg.rare);
+    const badgeHtml=egg.rare?'<span class="regg-badge">★ 隱藏彩蛋解鎖</span>':'';
+    eggBox.innerHTML=`<div class="regg-head">${badgeHtml}<span class="regg-title">【${esc(egg.title)}】</span></div><div class="regg-text">${esc(egg.text)}</div>`;
+    eggBox.hidden=false;
+  }
 
   $('rbars').innerHTML=KEYS.map(k=>{
     const pct=Math.round(r.byS[k]/r.N*100);
@@ -3906,11 +4049,27 @@ window.__shijiState=()=>({
   phase,pressP:press.p,inContact:press.inContact,pressCx:PR.cx,ramRestY:PR.ramRestY,ramMaxY:PR.ramMaxY,stroke:PR.ramMaxY-PR.ramRestY,
   platenY:PR.platenY,wallH:PR.wallH,tile:TILE,rackTile:RACK_TILE,
   hudOn,kiosk:KIOSK,reducedMotion:REDUCED_MOTION,sfxMuted:SFX.isMuted(),attractAlpha,
-  lastQrUrl,curMonth:curResult?curResult.m:null,monthPal:curResult?getMonthColors(curResult.m):null,
+  lastQrUrl,curMonth:curResult?curResult.m:null,curEgg:curResult?curResult.egg:null,monthPal:curResult?getMonthColors(curResult.m):null,
   scatteredCount:scatteredSlots.length,
   scatteredByCat:Object.fromEntries(KEYS.map(k=>[k,scatteredSlots.filter(s=>s.cat===k).length])),
   onPress:onPressBodies().map(b=>({name:b.work.name,x:Math.round(b.position.x),y:Math.round(b.position.y)}))
 });
+window.__shijiTestPack=(codes,instant=true)=>{
+  const map=new Map();
+  (codes||[]).forEach(c=>{
+    const w=works.find(x=>x.file===c||(QR_ID_MAP[x.file]||x.file)===c);
+    if(w)map.set(w,(map.get(w)||0)+1);
+  });
+  if(!map.size)return null;
+  triggerPressBoom([...map].map(([w,n])=>({w,n})));
+  if(instant){
+    stopTimelines();
+    phase='result';resultT=0;
+    Object.assign(rv,{scrim:1,burst:1,stickerS:1,stickerY:0,curtain:0,flash:0,shine:-1});
+    showResultPanel();
+  }
+  return curResult;
+};
 
 $('appMain').inert=true;
 addEventListener('resize',resize);

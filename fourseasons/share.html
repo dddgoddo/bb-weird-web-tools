@@ -255,6 +255,24 @@ body{
   font-size:15.5px;line-height:1.65;color:var(--ink-soft);
 }
 .meta-card strong{color:var(--ink)}
+.meta-egg{
+  margin-top:9px;padding:9px 11px;border-radius:2px;
+  background:#fff;border:1.5px solid rgba(60,128,120,.32);
+  border-left:4px solid var(--m-accent);
+  font-size:14.5px;line-height:1.55;color:var(--ink);
+}
+.meta-egg.is-rare{
+  background:linear-gradient(135deg,#fffdf4 0%,#fff6d6 100%);
+  border:1.5px solid #d49b1a;border-left:4px solid #d49b1a;
+  color:#4a3504;
+}
+.meta-egg-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:3px;font-weight:800}
+.meta-egg-badge{
+  display:inline-flex;align-items:center;padding:1px 8px;border-radius:99px;
+  background:linear-gradient(135deg,#e5b22b,#c78b0c);color:#fff;font-size:12px;letter-spacing:.04em;
+}
+.meta-egg-title{color:var(--teal);font-weight:800}
+.meta-egg.is-rare .meta-egg-title{color:#7a5200}
 .foot{
   text-align:center;font-size:13.5px;line-height:1.55;font-weight:600;color:var(--ink-soft);margin-top:2px;
 }
@@ -366,22 +384,146 @@ const FONT_SERIF='"Cormorant Garamond","Noto Serif TC","Songti TC",Georgia,serif
 const FONT_SCRIPT='"Great Vibes","Cormorant Garamond",cursive';
 
 const WORK_NAMES={"018":"磐汐","01":"枝頭有事","02":"一碗好削","03":"神奇海螺","04":"拾秋","05":"織痕凝時-茄芷網革乾濕兩用花器","06":"筆擱見日","07":"百平海葵系列筆筒","08":"FIREWALL 防火牆屏風","09":"sandplace","010":"LILY","011":"星棲","012":"落層","013":"SunSlider","014":"越嶺","015":"Bubbloom 童心香氛泡泡機","016":"玄鱗","017":"城市杯墊","019":"Eventide","020":"幕影","021":"境界面上的疊層拉升","022":"泊浪","023":"《晷・波》","024":"驚鹿-添水竹禪意報時器","025":"串・記","026":"花火之城","027":"為海降溫 COOL THE SEA","028":"模具","030":"ROADWORKS","031":"HAVN","032":"老時光","034":"谷棲","035":"HORIZON","036":"SONARIS 聲汐","039":"Epemera& Permanence","040":"開工寫字","041":"靈感遊樂場","044":"浮漣","045":"海月陪伴燈","047":"桌築計畫","x02":"海中花","x03":"煙庭","x01":"日出月隱"};
+const WORK_CATS={"018": "O", "01": "O", "02": "Q", "03": "O", "04": "O", "05": "Q", "06": "E", "07": "E", "08": "Q", "09": "E", "010": "O", "011": "E", "012": "E", "013": "E", "014": "E", "015": "Q", "016": "S", "017": "Q", "019": "O", "020": "E", "021": "S", "022": "Q", "023": "E", "024": "E", "025": "Q", "026": "Q", "027": "E", "028": "S", "030": "Q", "031": "Q", "032": "E", "034": "O", "035": "S", "036": "E", "039": "S", "040": "Q", "041": "Q", "044": "O", "045": "Q", "047": "Q", "x02": "Q", "x03": "E", "x01": "E"};
+const EASTER_EGGS={"single_obsession": [{"code": "fw3", "id": "08", "min": 3, "rare": true, "title": "社恐結界師", "text": "連抓 {n} 個防火牆屏風，你對這面牆是真愛還是跟對面有仇？", "confession_override": ""}, {"code": "sn3", "id": "016", "min": 3, "rare": true, "title": "牌桌財神", "text": "麻將牌尺抓了 {n} 支，今晚直接約一桌摸八圈？", "confession_override": ""}, {"code": "nd3", "id": "02", "min": 3, "rare": true, "title": "宵夜批發商", "text": "杯麵削鉛筆機連塞 {n} 碗，先去吃宵夜再回來評圖吧", "confession_override": ""}, {"code": "co3", "id": "03", "min": 3, "rare": true, "title": "海螺信徒", "text": "問了 {n} 次神奇海螺，海螺只叫你快去趕模型", "confession_override": ""}, {"code": "bb3", "id": "015", "min": 3, "rare": true, "title": "泡泡派對王", "text": "整張桌子都被你吹滿 {n} 份香氛泡泡了", "confession_override": ""}], "generic_obsession": {"code": "sp3", "min": 3, "rare": true, "title": "單推鑑定", "text": "對《{name}》是真愛吧，一口氣塞了 {n} 個進去！"}, "friend_squads": [], "theme_universes": [{"code": "ct2", "ids": ["030", "040", "047"], "min": 2, "rare": true, "title": "工設工地主任", "text": "前方桌面施工請繞道，你把整座工地都搬進來了"}, {"code": "oc3", "ids": ["018", "03", "022", "027", "036", "045", "x02"], "min": 3, "rare": true, "title": "微縮海洋控", "text": "心裡住著一片海，但禮拜一還是要進系館評圖"}, {"code": "zn3", "ids": ["024", "09", "023", "014", "x03", "x01"], "min": 3, "rare": true, "title": "京都茶室派", "text": "桌上已飄出線香與竹水聲，把山海微光收進這一年"}, {"code": "fd2", "ids": ["02", "025", "018", "027"], "min": 2, "rare": true, "title": "展場吃貨鑑定", "text": "逛展逛到餓了嗎？杯麵、烤串、豆腐跟冰塊都齊了"}, {"code": "lt3", "ids": ["013", "019", "020", "032", "045", "035"], "min": 3, "rare": true, "title": "深夜點燈人", "text": "全挑發光作品，你是半夜三點還在工廠趕模型的夜貓吧"}, {"code": "td2", "ids": ["01", "025", "040"], "min": 2, "rare": true, "title": "儀式感待辦控", "text": "待辦清單被你玩出滿滿儀式感，記得還是要做完"}, {"code": "hd3", "ids": ["018", "03", "08", "021", "027", "035", "039"], "min": 3, "rare": true, "title": "硬派建材控", "text": "水泥配鋁塊，你書桌的承重還撐得住嗎？"}], "behaviors": {"eq4": {"code": "eq4", "rare": true, "title": "完美平衡狂", "text": "四類各 25% 零誤差，強迫症設計師本人無誤"}, "mn1": {"code": "mn1", "rare": false, "title": "極簡決斷王", "text": "只挑一件就果斷開壓，這份決斷力適合當評圖老師"}, "bf8": {"code": "bf8", "rare": false, "title": "展場吃到飽", "text": "一口氣塞進 {N} 件，你把液壓台當自助餐在夾嗎？"}, "pQ": {"code": "pQ", "rare": false, "title": "高飽和童心派", "text": "百分百鮮亮童趣，你的桌面絕對不會無聊"}, "pO": {"code": "pO", "rare": false, "title": "自然系漫遊者", "text": "把山海草木收進方寸之間，自帶療癒濾鏡"}, "pE": {"code": "pE", "rare": false, "title": "秩序幾何學家", "text": "俐落線條與精準結構，連放文具都要對齊"}, "pS": {"code": "pS", "rare": false, "title": "小眾秘境收藏家", "text": "專挑最特別的作品，眼光跟大家完全不同頻"}}, "defaults": [{"code": "d1", "rare": false, "title": "肆意混搭師", "text": "這組配方很有個人氣味，轉頭去 ID102 摸摸看本尊吧"}, {"code": "d2", "rare": false, "title": "桌上策展人", "text": "挑出來的幾件擺在一起意外合拍，很有展覽感"}, {"code": "d3", "rare": false, "title": "直覺系藏家", "text": "沒照套路走反而搭出新風景，走過四季開始肆意"}]};
 
 const params=new URLSearchParams(location.search);
 const month=Math.max(1,Math.min(12,parseInt(params.get('m')||'4',10)||4));
 const seasonKey=STY[params.get('s')]?params.get('s'):SEASON_OF(month);
 const packId=(params.get('id')||'0001').replace(/[^\w-]/g,'').slice(0,12)||'0001';
 const rawCodes=(params.get('i')||'').split('.').map(s=>s.trim()).filter(Boolean).slice(0,12);
-const decodedById=rawCodes.map(tok=>{
+const parsedItems=[];
+const countsById=new Map();
+const uniqueIds=new Set();
+let sumItemCount=0;
+rawCodes.forEach(tok=>{
   const [cid,cnt]=tok.split('_');
   const nm=WORK_NAMES[cid];
-  if(!nm)return '';
-  const n=parseInt(cnt||'1',10)||1;
-  return n>1?`${nm}×${n}`:nm;
-}).filter(Boolean);
+  if(!nm)return;
+  const n=Math.max(1,parseInt(cnt||'1',10)||1);
+  parsedItems.push({cid,n,name:nm,cat:WORK_CATS[cid]||''});
+  countsById.set(cid,(countsById.get(cid)||0)+n);
+  uniqueIds.add(cid);
+  sumItemCount+=n;
+});
+const decodedById=parsedItems.map(it=>it.n>1?`${it.name}×${it.n}`:it.name);
 const rawWorks=decodedById.length?decodedById:(params.get('w')||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,12);
 const totalWorksParam=parseInt(params.get('n')||'',10);
 const totalWorks=Math.max(rawWorks.length,Number.isFinite(totalWorksParam)&&totalWorksParam>0?totalWorksParam:0);
+const totalCountForEgg=Math.max(sumItemCount,totalWorks,rawWorks.length);
+
+function fmtEggTpl(tpl,vars){
+  return String(tpl||'').replace(/\{(n|N|name|m)\}/g,(_,k)=>vars[k]!==undefined?String(vars[k]):'');
+}
+function resolveEasterEgg(){
+  const eCode=(params.get('e')||'').trim();
+  const squads=Array.isArray(EASTER_EGGS.friend_squads)?EASTER_EGGS.friend_squads:[];
+  const singles=Array.isArray(EASTER_EGGS.single_obsession)?EASTER_EGGS.single_obsession:[];
+  const gen=EASTER_EGGS.generic_obsession||null;
+  const themes=Array.isArray(EASTER_EGGS.theme_universes)?EASTER_EGGS.theme_universes:[];
+  const beh=EASTER_EGGS.behaviors||{};
+  const defs=Array.isArray(EASTER_EGGS.defaults)?EASTER_EGGS.defaults:[];
+
+  // 1. Direct lookup via ?e= parameter
+  if(eCode){
+    for(const sq of squads){
+      if(!sq)continue;
+      if(eCode===`${sq.code}_ssr`){
+        const matched=Array.isArray(sq.ids)?sq.ids.filter(id=>uniqueIds.has(id)).length:0;
+        return{code:eCode,title:sq.ssrTitle||sq.title,text:fmtEggTpl(sq.ssrText||sq.text,{m:matched||sq.ssrMatch||3,N:totalCountForEgg}),rare:sq.rare!==false};
+      }
+      if(eCode===sq.code){
+        const matched=Array.isArray(sq.ids)?sq.ids.filter(id=>uniqueIds.has(id)).length:0;
+        return{code:eCode,title:sq.title,text:fmtEggTpl(sq.text,{m:matched||sq.minMatch||2,N:totalCountForEgg}),rare:sq.rare!==false};
+      }
+    }
+    for(const rule of singles){
+      if(rule&&rule.code===eCode){
+        const cnt=countsById.get(rule.id)||rule.min||3;
+        const rawTxt=(rule.confession_override&&String(rule.confession_override).trim())?String(rule.confession_override).trim():rule.text;
+        return{code:rule.code,title:rule.title,text:fmtEggTpl(rawTxt,{n:cnt,N:totalCountForEgg,name:WORK_NAMES[rule.id]||''}),rare:!!rule.rare};
+      }
+    }
+    if(gen&&eCode===(gen.code||'sp3')){
+      let bestId='',bestCnt=0;
+      countsById.forEach((cnt,cid)=>{if(cnt>bestCnt){bestCnt=cnt;bestId=cid}});
+      const cnt=bestCnt>=1?bestCnt:(gen.min||3);
+      const nm=WORK_NAMES[bestId]||(rawWorks[0]?rawWorks[0].replace(/×\d+$/,''):'這件作品');
+      return{code:eCode,title:gen.title,text:fmtEggTpl(gen.text,{n:cnt,N:totalCountForEgg,name:nm}),rare:!!gen.rare};
+    }
+    for(const u of themes){
+      if(u&&u.code===eCode){
+        const matched=Array.isArray(u.ids)?u.ids.filter(id=>uniqueIds.has(id)).length:0;
+        return{code:u.code,title:u.title,text:fmtEggTpl(u.text,{m:matched||u.min||2,N:totalCountForEgg}),rare:!!u.rare};
+      }
+    }
+    if(beh[eCode]){
+      const b=beh[eCode];
+      return{code:eCode,title:b.title,text:fmtEggTpl(b.text,{N:totalCountForEgg}),rare:!!b.rare};
+    }
+    for(const d of defs){
+      if(d&&d.code===eCode)return{code:d.code,title:d.title,text:d.text,rare:!!d.rare};
+    }
+  }
+
+  // 2. Fallback: evaluate locally from ?i= with the exact same priority as the game
+  for(const sq of squads){
+    if(!sq||!Array.isArray(sq.ids)||!sq.ids.length)continue;
+    const matched=sq.ids.filter(id=>uniqueIds.has(id)).length;
+    if(sq.ssrMatch&&matched>=sq.ssrMatch){
+      return{code:`${sq.code}_ssr`,title:sq.ssrTitle||sq.title,text:fmtEggTpl(sq.ssrText||sq.text,{m:matched,N:totalCountForEgg}),rare:sq.rare!==false};
+    }
+  }
+  for(const sq of squads){
+    if(!sq||!Array.isArray(sq.ids)||!sq.ids.length)continue;
+    const matched=sq.ids.filter(id=>uniqueIds.has(id)).length;
+    if(matched>=(sq.minMatch||2)){
+      return{code:sq.code,title:sq.title,text:fmtEggTpl(sq.text,{m:matched,N:totalCountForEgg}),rare:sq.rare!==false};
+    }
+  }
+  for(const rule of singles){
+    const cnt=countsById.get(rule.id)||0;
+    if(cnt>=(rule.min||3)){
+      const rawTxt=(rule.confession_override&&String(rule.confession_override).trim())?String(rule.confession_override).trim():rule.text;
+      return{code:rule.code,title:rule.title,text:fmtEggTpl(rawTxt,{n:cnt,N:totalCountForEgg,name:WORK_NAMES[rule.id]||''}),rare:!!rule.rare};
+    }
+  }
+  if(gen){
+    let bestId='',bestCnt=0;
+    countsById.forEach((cnt,cid)=>{if(cnt>bestCnt){bestCnt=cnt;bestId=cid}});
+    if(bestCnt>=(gen.min||3)){
+      return{code:gen.code||'sp3',title:gen.title,text:fmtEggTpl(gen.text,{n:bestCnt,N:totalCountForEgg,name:WORK_NAMES[bestId]||''}),rare:!!gen.rare};
+    }
+  }
+  const byS={Q:0,O:0,E:0,S:0};
+  parsedItems.forEach(it=>{if(it.cat&&byS[it.cat]!==undefined)byS[it.cat]+=it.n});
+  if(beh.eq4&&sumItemCount>=4&&byS.Q>0&&byS.Q===byS.O&&byS.O===byS.E&&byS.E===byS.S){
+    return{code:'eq4',title:beh.eq4.title,text:fmtEggTpl(beh.eq4.text,{N:totalCountForEgg}),rare:!!beh.eq4.rare};
+  }
+  for(const u of themes){
+    if(!u||!Array.isArray(u.ids))continue;
+    const matched=u.ids.filter(id=>uniqueIds.has(id)).length;
+    if(matched>=(u.min||2)){
+      return{code:u.code,title:u.title,text:fmtEggTpl(u.text,{m:matched,N:totalCountForEgg}),rare:!!u.rare};
+    }
+  }
+  if(beh.mn1&&totalCountForEgg===1){
+    return{code:'mn1',title:beh.mn1.title,text:fmtEggTpl(beh.mn1.text,{N:totalCountForEgg}),rare:!!beh.mn1.rare};
+  }
+  if(beh.bf8&&totalCountForEgg>=8){
+    return{code:'bf8',title:beh.bf8.title,text:fmtEggTpl(beh.bf8.text,{N:totalCountForEgg}),rare:!!beh.bf8.rare};
+  }
+  const pureRule=beh['p'+seasonKey];
+  if(pureRule&&sumItemCount>=2&&byS[seasonKey]===sumItemCount){
+    return{code:'p'+seasonKey,title:pureRule.title,text:fmtEggTpl(pureRule.text,{N:totalCountForEgg}),rare:!!pureRule.rare};
+  }
+  const seedStr=String(packId||'0001')+'|'+[...countsById.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>k+'_'+v).join('.');
+  let h=0;
+  for(let i=0;i<seedStr.length;i++)h=((h*31)+seedStr.charCodeAt(i))>>>0;
+  const d=defs[h%Math.max(1,defs.length)]||{code:'d1',title:'肆意混搭師',text:'這組配方很有個人氣味，轉頭去 ID102 摸摸看本尊吧',rare:false};
+  return{code:d.code,title:d.title,text:d.text,rare:!!d.rare};
+}
+const EGG=resolveEasterEgg();
 const S0=STY[seasonKey];
 const MP=MONTH_PAL[String(month)]||{bg:'#ede85d',accent:'#016a37',soft:'#f2f0c3'};
 const mm=String(month).padStart(2,'0');
@@ -625,9 +767,9 @@ function drawCollectorDetails(c,w,isStory,cx,cy){
   // 3. 右側淡淡的 Try / at / will 三層疊影字
   const words=['Try','at','will'];
   const rx=isStory?946:934;
-  const rStartY=isStory?740:512;
-  const rStep=isStory?82:70;
-  const rFont=isStory?66:56;
+  const rStartY=isStory?696:468;
+  const rStep=isStory?80:66;
+  const rFont=isStory?64:54;
   c.save();
   c.textAlign='center';c.textBaseline='middle';
   c.font=`italic 600 ${rFont}px ${FONT_SERIF}`;
@@ -645,7 +787,7 @@ function drawCollectorDetails(c,w,isStory,cx,cy){
   // 4. 右上精緻 No.XXXX 收藏編號角標（位於安全區右側留白，絕不遮擋貼紙）
   c.save();
   const bx=isStory?936:928;
-  const by=isStory?486:266;
+  const by=isStory?454:234;
   const bw=isStory?164:156;
   const bh=isStory?76:70;
   c.translate(bx,by);
@@ -798,6 +940,44 @@ function layoutRecipeLines(g,works,totalCount,maxW,baseSize){
   return{lines:[g.measureText(fallback).width<=maxW?fallback:fallback+'…'],fontSize:24};
 }
 
+/* 彩蛋短評依實際像素寬度排版：最多 2 行，絕不溢框 */
+function layoutEggLines(g,text,maxW,baseSize){
+  const t=String(text||'').trim();
+  if(!t)return{lines:[],fontSize:baseSize};
+  for(const sz of [baseSize,baseSize-2]){
+    g.font=`600 ${sz}px ${FONT_SANS}`;
+    if(g.measureText(t).width<=maxW)return{lines:[t],fontSize:sz};
+  }
+  let sz=Math.max(20,baseSize-3);
+  while(sz>=18){
+    g.font=`600 ${sz}px ${FONT_SANS}`;
+    let splitIdx=-1;
+    const mid=Math.floor(t.length/2);
+    // 優先在標點附近斷行
+    for(let off=0;off<=6;off++){
+      for(const idx of [mid+off,mid-off]){
+        if(idx>3&&idx<t.length-3&&'，。？、！：； '.includes(t[idx-1])){
+          const l1=t.slice(0,idx).trim(),l2=t.slice(idx).trim();
+          if(g.measureText(l1).width<=maxW&&g.measureText(l2).width<=maxW){splitIdx=idx;break}
+        }
+      }
+      if(splitIdx>0)break;
+    }
+    if(splitIdx<0){
+      for(let i=t.length-2;i>=4;i--){
+        const l1=t.slice(0,i),l2=t.slice(i);
+        if(g.measureText(l1).width<=maxW&&g.measureText(l2).width<=maxW){splitIdx=i;break}
+      }
+    }
+    if(splitIdx>0)return{lines:[t.slice(0,splitIdx).trim(),t.slice(splitIdx).trim()],fontSize:sz};
+    sz-=2;
+  }
+  g.font=`600 18px ${FONT_SANS}`;
+  let cut=t;
+  while(cut.length>6&&g.measureText(cut+'…').width>maxW)cut=cut.slice(0,-1);
+  return{lines:[cut+'…'],fontSize:18};
+}
+
 function renderPhoto(mode){
   const isStory=mode==='story';
   const w=1080,h=isStory?1920:1350;
@@ -823,8 +1003,8 @@ function renderPhoto(mode){
 
   // M3：已移除斜放明信片，讓官方月曆貼紙成為俐落唯一主角
   const stickerCx=w/2;
-  const stickerCy=isStory?888:594;
-  const stickerSize=isStory?1010:815;
+  const stickerCy=isStory?842:544;
+  const stickerSize=isStory?930:735;
 
   // M10：月份光暈、草寫英文月份、Try/at/will 三層疊影字、No.XXXX 收藏編號角標
   drawCollectorDetails(g,w,isStory,stickerCx,stickerCy);
@@ -833,7 +1013,7 @@ function renderPhoto(mode){
   drawSticker(g,stickerCx,stickerCy,stickerSize);
 
   // M2：底部展場資訊牌底緣收在 y <= 1650（含錯位影 1648 <= 1650，避開 IG 回覆列）
-  const cardW=952,cardH=isStory?244:248,cardX=(w-cardW)/2,cardY=isStory?1392:1022;
+  const cardW=952,cardH=isStory?314:306,cardX=(w-cardW)/2,cardY=isStory?1322:936;
   g.fillStyle=THEME.cardSh2;g.fillRect(cardX+12,cardY+12,cardW,cardH);
   g.fillStyle=THEME.cardSh1;g.fillRect(cardX+6,cardY+6,cardW,cardH);
   g.fillStyle='#fcfbfb';g.fillRect(cardX,cardY,cardW,cardH);
@@ -841,23 +1021,60 @@ function renderPhoto(mode){
 
   // M4 + W7a：依 cardW - 88 實際像素寬度安全排版
   const recipeMaxW=cardW-88;
-  const recipeLayout=layoutRecipeLines(g,rawWorks,totalWorks,recipeMaxW,isStory?34:30);
+  const recipeLayout=layoutRecipeLines(g,rawWorks,totalWorks,recipeMaxW,isStory?30:27);
   const twoLines=recipeLayout.lines.length>1;
 
   g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#1c483c';g.font=`700 ${isStory?48:42}px ${FONT_SERIF}`;
-  g.fillText(`《肆季》#${mm} ${MONTH_ZH[month]}貼紙 · No.${packId}`,w/2,cardY+(twoLines?48:58));
+  g.fillStyle='#1c483c';g.font=`700 ${isStory?44:39}px ${FONT_SERIF}`;
+  g.fillText(`《肆季》#${mm} ${MONTH_ZH[month]}貼紙 · No.${packId}`,w/2,cardY+(twoLines?38:44));
 
   g.fillStyle='#2a4b43';g.font=`700 ${recipeLayout.fontSize}px ${FONT_SANS}`;
   if(twoLines){
-    g.fillText(recipeLayout.lines[0],w/2,cardY+108);
-    g.fillText(recipeLayout.lines[1],w/2,cardY+148);
+    g.fillText(recipeLayout.lines[0],w/2,cardY+82);
+    g.fillText(recipeLayout.lines[1],w/2,cardY+114);
   }else{
-    g.fillText(recipeLayout.lines[0],w/2,cardY+128);
+    g.fillText(recipeLayout.lines[0],w/2,cardY+96);
   }
 
-  g.fillStyle=THEME.inkAccent;g.font=`700 ${isStory?28:25}px ${FONT_SERIF}`;
-  g.fillText('TRY AT WILL · STICKER CALENDAR · @thuid_37th',w/2,cardY+(twoLines?202:196));
+  // 彩蛋與短評內嵌卡（稀有彩蛋金色微光，一般評語柔和月份底色，全程 measureText 不溢框）
+  const eggBoxX=cardX+34,eggBoxW=cardW-68;
+  const eggBoxY=cardY+(twoLines?136:124);
+  const eggBoxH=isStory?(twoLines?122:132):(twoLines?116:126);
+  g.save();
+  rrect(g,eggBoxX,eggBoxY,eggBoxW,eggBoxH,10);
+  if(EGG.rare){
+    const eg=g.createLinearGradient(eggBoxX,eggBoxY,eggBoxX+eggBoxW,eggBoxY+eggBoxH);
+    eg.addColorStop(0,'#fffdf2');eg.addColorStop(1,'#fff4cf');
+    g.fillStyle=eg;g.fill();
+    g.strokeStyle='#d49b1a';g.lineWidth=2.6;g.stroke();
+  }else{
+    g.fillStyle=rgba(THEME.soft,0.52);g.fill();
+    g.strokeStyle=rgba(THEME.cardSh2,0.32);g.lineWidth=1.8;g.stroke();
+  }
+  const headText=EGG.rare?`★ 隱藏彩蛋【${EGG.title}】`:`【${EGG.title}】`;
+  let headSize=isStory?27:25;
+  g.font=`800 ${headSize}px ${FONT_SANS}`;
+  while(headSize>18&&g.measureText(headText).width>eggBoxW-40){
+    headSize-=2;g.font=`800 ${headSize}px ${FONT_SANS}`;
+  }
+  const eggLayout=layoutEggLines(g,EGG.text,eggBoxW-48,isStory?24:22);
+  const eggTwo=eggLayout.lines.length>1;
+  g.fillStyle=EGG.rare?'#8a5a00':THEME.inkAccent;
+  g.font=`800 ${headSize}px ${FONT_SANS}`;
+  g.fillText(headText,w/2,eggBoxY+(eggTwo?28:38));
+
+  g.fillStyle=EGG.rare?'#4a3504':'#1c483c';
+  g.font=`600 ${eggLayout.fontSize}px ${FONT_SANS}`;
+  if(eggTwo){
+    g.fillText(eggLayout.lines[0],w/2,eggBoxY+66);
+    g.fillText(eggLayout.lines[1],w/2,eggBoxY+96);
+  }else if(eggLayout.lines.length===1){
+    g.fillText(eggLayout.lines[0],w/2,eggBoxY+84);
+  }
+  g.restore();
+
+  g.fillStyle=THEME.inkAccent;g.font=`700 ${isStory?25:23}px ${FONT_SERIF}`;
+  g.fillText('TRY AT WILL · STICKER CALENDAR · @thuid_37th',w/2,cardY+cardH-(isStory?26:24));
 
   return c;
 }
@@ -1042,24 +1259,28 @@ $('btnCopyTag').onclick=async()=>{
   }
 };
 
+const escHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeWorks=rawWorks.map(s=>s.replace(/[&<>"]/g,''));
 const metaRecipe=safeWorks.length
   ?(safeWorks.join('、')+(totalWorks>safeWorks.length?` 等 ${totalWorks} 件`:''))
   :'肆季隨機混搭';
+const metaEggBadge=EGG.rare?'<span class="meta-egg-badge">★ 隱藏彩蛋解鎖</span>':'';
+const metaEggHtml=`<div class="meta-egg${EGG.rare?' is-rare':''}"><div class="meta-egg-head">${metaEggBadge}<span class="meta-egg-title">【${escHtml(EGG.title)}】</span></div><div>${escHtml(EGG.text)}</div></div>`;
 $('metaBox').innerHTML=
   `<strong>#${mm} ${MONTH_ZH[month]}貼紙</strong>（${S0.n}） · 編號 No.${packId}<br>`+
-  `作品配方｜${metaRecipe}`;
+  `作品配方｜${metaRecipe}${metaEggHtml}`;
 
 /* W7b 明確以 document.fonts.load() 載入三組展示字型並設 2 秒逾時 */
 async function loadDisplayFonts(timeoutMs=2000){
   if(!document.fonts||!document.fonts.load)return true;
   const monthWord=MONTH_FULL_EN[month]||'March';
+  const eggChars=(EGG.title+EGG.text).slice(0,40);
   const jobs=[
     document.fonts.load('700 48px "Noto Serif TC"','肆季月份貼紙作品配方走過開始意'),
     document.fonts.load('700 40px "Cormorant Garamond"','TRYATWILL0123456789No.'),
     document.fonts.load('italic 600 66px "Cormorant Garamond"','Tryatwill'),
     document.fonts.load('400 140px "Great Vibes"',monthWord),
-    document.fonts.load('700 34px "Noto Sans TC"','東海工業設計學系作品配方等件')
+    document.fonts.load('700 34px "Noto Sans TC"','東海工業設計學系作品配方等件隱藏彩蛋'+eggChars)
   ];
   let settled=false;
   const allP=Promise.allSettled(jobs).then(()=>document.fonts.ready).then(()=>{settled=true}).catch(()=>{});
