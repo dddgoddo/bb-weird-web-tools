@@ -61,7 +61,7 @@
     <div class="grid">
       <a class="card" data-cat="game 3d toy" href="moto-city/">
         <canvas data-demo="motocity" aria-hidden="true"></canvas>
-        <div class="txt"><div><span class="category">小遊戲</span><h3>臺中狂飆</h3><p>從東海大學一路衝到臺中火車站，閃車流、按喇叭開道。電腦鍵盤遊玩。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
+        <div class="txt"><div><span class="category">小遊戲</span><h3>臺中狂飆</h3><p>雨夜裡從東海大學騎到朝馬，閃車流、按喇叭開道。電腦鍵盤遊玩。</p></div><span class="card-open" aria-hidden="true">開啟</span></div>
       </a>
       <a class="card" data-cat="toy game gen" href="fourseasons/">
         <canvas data-demo="fourseasons" aria-hidden="true"></canvas>
@@ -358,15 +358,32 @@
   }
   const draw = {
     motocity(g,w,h,t) {
-      previewFill(g,w,h,'#f2a65a');
-      const hz=h*.42;
-      g.fillStyle='#35363f'; g.beginPath(); g.moveTo(w*.46,hz); g.lineTo(w*.54,hz); g.lineTo(w*.96,h); g.lineTo(w*.04,h); g.fill();
-      g.fillStyle='#fff';
-      for(let i=0;i<4;i++){ const k=((t*.7+i/4)%1)**2; g.fillRect(w*.5-w*.008*(1+k*3),hz+(h-hz)*k,w*.016*(1+k*3),h*.07*k+1); }
-      const x=w*.5+Math.sin(t*1.6)*w*.12, y=h*.74;
-      g.fillStyle='#17181d'; g.fillRect(x-w*.025,y,w*.05,h*.18);
+      previewFill(g,w,h,'#1b2233');
+      const hz=h*.42, vx=w*.5;
+      g.fillStyle='#0f1420';
+      for(let i=0;i<14;i++){ const bw=w*.075, bh=h*(.08+.16*((i*37%11)/11)); g.fillRect(i*bw,hz-bh,bw*.9,bh); }
+      g.fillStyle='#ffc46b';
+      for(let i=0;i<40;i++) if(i*53%7<3) g.fillRect((i*61%100)/100*w,hz-h*(.02+(i*29%16)/100),w*.008,h*.012);
+      g.fillStyle='#0b0e15'; g.fillRect(0,hz,w,h-hz);
+      g.fillStyle='#1c212c'; g.beginPath(); g.moveTo(w*.46,hz); g.lineTo(w*.54,hz); g.lineTo(w*.96,h); g.lineTo(w*.04,h); g.fill();
+      for(let i=0;i<5;i++){
+        const k=((t*.35+i/5)%1)**2, r=h*(.008+.03*k);
+        for(const d of [-1,1]){
+          const x=vx+d*w*(.05+.5*k), y=hz-h*(.03+.36*k);
+          g.fillStyle='#ffb057'; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+          g.globalAlpha=.28; g.fillRect(x-r*.8,hz+(h-hz)*k,r*1.6,h*(.05+.3*k)); g.globalAlpha=1;
+        }
+      }
+      g.fillStyle='#e8ecf2';
+      for(let i=0;i<4;i++){ const k=((t*.7+i/4)%1)**2; g.fillRect(vx-w*.008*(1+k*3),hz+(h-hz)*k,w*.016*(1+k*3),h*.07*k+1); }
+      const x=vx+Math.sin(t*1.6)*w*.12, y=h*.74;
+      g.fillStyle='#e23b2e'; g.globalAlpha=.35; g.fillRect(x-w*.035,y+h*.16,w*.07,h*.1); g.globalAlpha=1;
+      g.fillStyle='#05070b'; g.fillRect(x-w*.025,y,w*.05,h*.18);
       g.fillStyle='#d62828'; g.fillRect(x-w*.06,y-h*.08,w*.12,h*.12);
       g.fillStyle='#fff'; g.beginPath(); g.arc(x,y-h*.14,h*.065,0,Math.PI*2); g.fill();
+      g.strokeStyle='rgba(190,210,235,.35)'; g.lineWidth=Math.max(1,h*.005); g.beginPath();
+      for(let i=0;i<26;i++){ const rx=(i*73%100)/100*w, ry=((i*41%100)/100+t*1.6)%1*h; g.moveTo(rx,ry); g.lineTo(rx-w*.008,ry+h*.06); }
+      g.stroke();
     },
     fourseasons(g,w,h,t) {
       previewFill(g,w,h,'#eeebe6');
